@@ -1,353 +1,225 @@
+---
+title: "Contract too large to deploy in one block"
+when_to_use: "A contract with many exported circuits fails to deploy with exceeded block limit in transaction fee computation, or 1010 Transaction would exhaust the block limits, and has to go in batches"
+audience: "developers support-agents"
+owner: "mn-servicedesk"
+compiled: "2026-09-29"
+last_reviewed: "2026-11-30"
+error_strings:
+  - "exceeded block limit in transaction fee computation"
+  - "Transaction would exhaust the block limits"
+  - "Not registered on the deployed state"
+  - "is undefined for contract"
+  - "expected header tag 'midnight:verifier-key[v6]:', got 'midnight:verifier-key[v7]:'"
+review_when:
+  - "midnight-js adds a way to deploy some circuits only, or to insert several verifier keys in one transaction: use it and retire batch-deploy.ts"
+  - "A node release changes how a transaction's cost becomes block weight: re-measure the ceiling (60.7% of bytesWritten was included and 64.7% refused on node 2.1.101) and the 0.6 default headroom in both scripts"
+  - "A new ledger era: the verifier-key header, the key version both scripts use, and the package both scripts import all change"
+---
+
 # Runbook: Deploying a contract too large for one block ("exceeded block limit" / "would exhaust the block limits")
 
-A Compact contract with many exported circuits **cannot be deployed**. The deploy carries one
-verifier key per circuit, and together they overflow the **per-block bytes-written limit**. You'll
-see one of two failures:
+A contract with many exported circuits can't be deployed in one transaction: its verifier keys,
+one per circuit, write more than a block allows. Deploy it in batches: the contract with the keys
+that fit, then each remaining key in its own signed maintenance transaction. [`scripts/measure-deploy-cost.mjs`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/measure-deploy-cost.mjs)
+tells you whether you need to, offline, and
+[`scripts/batch-deploy.ts`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts)
+does it, resumably.
 
-- `deployContract()` fails while pricing or balancing the transaction, before anything is
-  submitted.
-- The node rejects the transaction as too heavy for a block.
-
-Use this runbook to confirm that this is the cause. The fix is to deploy in batches: deploy the
-contract with the keys that fit, then add the rest one at a time with signed maintenance updates.
-
-_Compiled 2026-09-29. Sources, pinned:_
-
-- _midnight-js `v4.1.1` (`5f8a5d14247cb238b52187f33ed31695a5fde85d`)_
-- _midnight-ledger `ledger-8` (`9f9842ebed66cdff0f54d3fb09efc6a7cd077ed8`)_
-- _midnight-node (`eaecadc03efd06464bcf1dbaf2c7c770967ae9e9`)_
-- _the npm packages `@midnight-ntwrk/compact-js@2.5.1` and `@midnight-ntwrk/ledger-v8@8.1.0`_
-
-_Verified end to end on a **live local stack**: midnight-node `0.22.1`, indexer-standalone `4.0.1`
-and proof-server `8.0.3`, the mainnet image set in midnight-js 4.1.1's testkit, `CFG_PRESET=dev`,
-with the same ledger limits as mainnet. The run used a 40-circuit contract. The one-shot deploy
-failed; the batched deploy succeeded after a simulated crash and a resume; every circuit was then
-callable. Not yet run on preview, preprod or mainnet: do the first real run on preview or preprod.
-Verify line references and versions against current source before asserting anything, because the
-Midnight ecosystem changes fast._
-
----
+Each fact is in Key identifiers with its source. A claim marked **measured**, **reported**,
+**inferred** or **not tested** has none, so trust it less. Measurements: a local network on the
+Mainnet versions, midnight-js 5.0.1, and a 40-circuit contract from Compact 0.36.1.
 
 ## Symptom
 
-Which error you see depends on how far over the limit the deploy is.
+midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.cause` to the reason (**measured**).
 
-- **Deploy exceeds a whole block** (≥ 100% of a block limit): `deployContract(...)` or
-  `submitDeployTx` throws while the wallet balances the transaction. Nothing is submitted. Seen
-  live:
+| If you see | Go to |
+|---|---|
+| `ProviderFailedError: balanceTx rejected the transaction`, with `exceeded block limit in transaction fee computation` on the `cause` chain | Diagnose 1 |
+| `ProviderFailedError: submitTx rejected the transaction`, with `RpcError: 1010: Invalid Transaction: Transaction would exhaust the block limits` on the `cause` chain | Diagnose 1 |
+| The deploy hangs with the CPU idle and never lands | Diagnose 1; if it fits, Stop and escalate (seen once on ledger 8, **not tested** on ledger 9) |
+| `ContractTypeError: ... is not the expected contract type. Not registered on the deployed state: <circuits>` from `findDeployedContract`, after a batched deploy | Remediation 2, step 3: batch 1 landed, the rest didn't |
+| `Operation '<circuit>' is undefined for contract '<address>'` when calling a circuit, after a batched deploy | Remediation 2, step 3 |
+| `expected header tag 'midnight:verifier-key[v6]:', got 'midnight:verifier-key[v7]:'` from `measure-deploy-cost.mjs` | Diagnose 2: your copy is the old ledger 8 script |
 
-  ```text
-  (FiberFailure) Error: exceeded block limit in transaction fee computation
-  ```
+### Not this runbook
 
-  This is ledger `FeeCalculationError::BlockLimitExceeded`, node code **155**.
-- **Deploy fits a block but is too heavy for one transaction** (about 65–100% of a block limit):
-  - The wallet balances the transaction and the node logs
-    `Validated transaction <hash> for mempool`.
-  - `author_submitAndWatchExtrinsic` then returns
-    `{"code":1010,"message":"Invalid Transaction","data":"Transaction would exhaust the block limits"}`.
-  - The SDK shows this as a generic **`Error: Transaction submission error`**. The node's reason
-    is still on the error, three levels down behind Effect's `FiberFailure`. To see it, run
-    `Cause.pretty(e[Runtime.FiberFailureCauseId], { renderErrorCause: true })` (from `effect`), or
-    follow `Cause.failures(...)` → `.cause` → `.cause` to the `RpcError: 1010 ...`. In one live
-    run it didn't surface at all: the deploy call **hung**, and no block ever included the
-    transaction.
-- The contract compiles fine, and small contracts deploy fine from the same wallet and setup. The
-  failing contract has **many exported circuits**, roughly 15 or more for small circuits.
-- Rarer relatives:
-  - `transaction too large (size: N, limit: 1048576)`: `TransactionTooLarge`, node code **111**.
-    This needs around 500 or more circuits, so the bytes-written limit binds long before it.
-  - `exceeded block limit during post-block update declaration`: node code 154.
-- **Not this runbook:** a deploy that hangs with the **CPU pinned and memory growing**. That is the
-  [WalletFacade DUST balancing hang](../wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md).
-  The 1010 hang above leaves the CPU idle. The hang runbook can also hit deploys whose constructor
-  mints a token.
+- **A call, not a deploy, rejected with `Custom error: 111`.** One call writes too much. See the
+  [1010 runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
+- **`EraMismatchError`, or `measure-deploy-cost.mjs` says the keys were built for ledger 8.** The
+  contract was compiled with Compact 0.35 or earlier (**measured**: 0.35.0 still writes ledger 8 keys). See the
+  [version mismatch runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md).
+- **The deploy hangs with the CPU pinned and memory growing.** That's the
+  [DUST balancing hang](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md).
+- **An account or rate limit.** `would exhaust the block limits` is the block's capacity: waiting
+  or switching accounts doesn't help.
 
 ## Root cause
 
-1. **Every circuit's verifier key goes into the deploy.**
-   - compact-js `ContractExecutable.initialize` loops over every provable circuit ID and writes
-     each one's verifier key into the initial `ContractState`
-     (`compact-js/dist/esm/effect/ContractExecutable.js` in 2.5.1, around line 79:
-     `Failed to find a verifier key for circuit ...`).
-   - midnight-js `deployContract` → `submitDeployTx` → `createUnprovenDeployTx`
-     (`packages/contracts/src/unproven-deploy-tx.ts`) has **no option to deploy only some
-     circuits**. `DeployContractOptionsBase` offers only constructor args, `signingKey` and
-     `additionalCoinEncPublicKeyMappings`.
-2. **The per-block `bytesWritten` limit is small.** Mainnet, preprod, preview, qanet, devnet, dev
-   and local all use the same limits (`midnight-node/res/<net>/ledger-parameters-config.json`):
+1. **Every circuit's key goes into the deploy.** midnight-js writes the verifier key of every
+   provable circuit into the contract's initial state and has no option to deploy only some. A
+   deploy writes about 1.2 times its key bytes, plus the constructor's ledger data (**measured**);
+   30,000 `bytesWritten` is about 25,000 bytes of keys.
+2. **A block allows 50,000 `bytesWritten`, and one transaction gets less.** The ledger refuses a
+   transaction over the whole limit while pricing it, which is the `balanceTx` error. The node
+   gives ordinary transactions 75% of a block's weight, minus each block's own overhead, and
+   refuses anything heavier with 1010. On node 2.1.101 a deploy at 60.7% of `bytesWritten` was
+   included and one at 64.7% refused (**measured**). Both scripts stop at 60% to keep a margin.
+3. **The ledger accepts a deploy with some circuits, and keys added later.** A maintenance update
+   signed by the contract maintenance authority (CMA) can insert the missing keys. midnight-js's
+   `submitInsertVerifierKeyTx` inserts one per transaction, costing about the key's size plus 110
+   `bytesWritten` (**measured**), which fits easily.
 
-   | limit | value |
-   |---|---|
-   | `transaction_byte_limit` | 1,048,576 B (per tx) |
-   | `block_limits.bytesWritten` | **50,000** (per block) ← the one that binds |
-   | `block_limits.blockUsage` | 1,000,000 |
-   | `block_limits.bytesChurned` | 50,000,000 |
-   | `block_limits.readTime` / `computeTime` | 2 s each (2e12 ps) |
+## Before you start
 
-   A deploy writes about **1.2 × its verifier-key bytes**.
-3. **A single transaction can use only about 65% of a block, not 100%.** Two separate checks apply:
-   1. **The ledger's fee computation** (`Transaction::fees` → `normalize(block_limits)`,
-      `ledger/src/structure.rs` around line 1841) refuses anything over 100% of a block limit. That
-      is the case-1 error.
-   2. **The node's weight check.** midnight-node converts the ledger cost into Substrate weight as
-      *largest normalized cost dimension × max block weight*: `get_transaction_cost` →
-      `scale_normalized_cost` (`midnight-node/ledger/src/ledger_8/mod.rs` around lines 1050–1073
-      and 1598–1611). Normal transactions get only `NORMAL_DISPATCH_RATIO = 75%`
-      (`runtime/src/lib.rs:308`), minus on-initialize and inherent weight. The pallet's
-      `check_weight` then returns `ExhaustsResources`, the 1010 error
-      (`pallets/midnight/src/lib.rs` around lines 541–567).
+- **You need** the compiled contract with its keys (`<out>/keys/*.verifier`; not built with
+  `--skip-zk`) from Compact 0.36 or later, where `<out>` is the compiler's output directory; and,
+  for Diagnose 3 and Remediation 2, the DApp project that already deploys the contract, on
+  midnight-js 5.0.1.
+- **Safety.** Diagnose 1 and 2 are offline. Diagnose 3 uses the DApp's providers but signs and
+  sends nothing. Remediation 2 is a dry run until you
+  pass `execute: true`; then it signs with your wallet and the CMA key, submits, and pays DUST
+  fees. The user runs it, with their own providers. Never ask for their seed, wallet or CMA key.
 
-   Measured live with node 0.22.1 and the 40-circuit test contract (compiler 0.31.1, keys of
-   1,351–2,119 B, 69,400 B in total). The `bytesWritten` figures are for the balanced transaction;
-   wallet balancing adds only about 224:
+## Diagnose
 
-   | circuits in deploy | `bytesWritten` | % of 50,000 | result |
-   |---|---|---|---|
-   | 13 | 29,795 | 59.6% | **included** |
-   | 14 | 31,291 | 62.6% | **included** |
-   | 15 | 34,067 | 68.1% | rejected: 1010 exhaust the block limits |
-   | 16 | 35,562 | 71.1% | rejected: 1010 |
-   | 40 | 84,182 | 168% | rejected by fee computation (`exceeded block limit ...`) |
-4. **The ledger itself allows deploying a subset.**
-   - A deploy may contain only some operations (circuits). `ContractState::well_formed` requires
-     only that the maintenance-authority counter is 0 and that every operation present has a key;
-     a missing key gives `VerifierKeyNotSet`, code 110 (`ledger/src/verify.rs` lines 354–391).
-   - The remaining keys can be added later with a `MaintenanceUpdate` carrying `VerifierKeyInsert`
-     entries, signed by the **contract maintenance authority (CMA)** (`ledger/src/structure.rs`
-     lines 2687–2749, `ledger/src/semantics.rs` lines 1472–1522).
-   - midnight-js exposes this as `submitInsertVerifierKeyTx`, which inserts **one** circuit per tx
-     (`packages/contracts/src/governance/submit-insert-vk-tx.ts` lines 73–103). A single insert
-     costs a fixed **3,003 `bytesWritten`** (6% of a block), because the cost model charges a flat
-     `VERIFIER_KEY_SIZE`. So each insert tx fits easily.
-
-The SDK is not defective in the deploy path; it simply has no batch mode, so the batching has to
-be done by hand. This runbook and its companion script do that. One arguable SDK/wallet defect:
-the 1010 rejection is hidden behind a generic `Transaction submission error`, and at least once it
-caused a hang. See "Upstream follow-ups" below.
-
-## Key identifiers
-
-- **Packages** (as of compile date): `@midnight-ntwrk/midnight-js-contracts@4.1.1`, plus `-types`,
-  `-protocol`, `-network-id` and `-utils` at 4.1.1. These bundle `compact-js@2.5.1`,
-  `compact-runtime@0.16.0` and `ledger-v8@8.1.0`. The matching compiler is Compact 0.31.x, whose
-  output checks `checkRuntimeVersion('0.16.0')`.
-- **SDK functions used:**
-  - `createUnprovenDeployTx`
-  - `submitTx`
-  - `submitInsertVerifierKeyTx`
-  - `findDeployedContract`
-  - `createCircuitCallTxInterface`
-  - error classes `DeployTxFailedError`, `InsertVerifierKeyTxFailedError` and `ContractTypeError`
-  - private-state provider calls `setSigningKey` and `getSigningKey`
-- **Ledger types** (`@midnight-ntwrk/midnight-js-protocol/ledger`): `ContractDeploy`
-  (address = SHA-256 of the tagged deploy, **including a random nonce**), `ContractState`,
-  `MaintenanceUpdate`, `VerifierKeyInsert`, `ContractOperationVersionedVerifierKey('v3', vk)`, and
-  `Transaction.cost(params)`, which returns a `SyntheticCost`.
-- **Default CMA:** a one-key committee with **threshold 1** (`DEFAULT_CMA_THRESHOLD = 1` in
-  compact-js 2.5.1). The key is sampled by `sampleSigningKey()` unless you pass one.
-- **Node constants:** `NORMAL_DISPATCH_RATIO = 75%`, and `BlockWeights` with a max of 2 s ref time
-  (`midnight-node/runtime/src/lib.rs`).
-- **Node error codes** (`midnight-node/ledger/src/ledger_{8,9}/types.rs`) and RPC errors:
-
-  | code | error |
-  |---|---|
-  | RPC 1010 | "Transaction would exhaust the block limits" (Substrate `ExhaustsResources`) |
-  | 107 | `VerifierKeyAlreadyPresent` |
-  | 108 | `ReplayCounterMismatch` |
-  | 110 | `VerifierKeyNotSet` |
-  | 111 | `TransactionTooLarge` |
-  | 113 | `VerifierKeyNotPresent` |
-  | 135 | `InvalidCommitteeSignature` |
-  | 136 | `ThresholdMissed` |
-  | 154 | block limit (post-block update) |
-  | 155 | fee calculation / block limit |
-- **Compiler output:** `<out>/keys/<circuit>.verifier` holds one file per provable circuit. These
-  are the bytes that go into the deploy.
-
-## Diagnose (no API key, no node)
-
-1. **Count the circuits and size the keys** from the compiler output. Do not compile with
-   `--skip-zk`, because that produces no keys.
+1. **How many keys, and how big?**
 
    ```sh
    ls <out>/keys/*.verifier | wc -l
-   cat <out>/keys/*.verifier | wc -c         # total VK bytes; > ~25,000 is suspect
+   cat <out>/keys/*.verifier | wc -c
    ```
-2. **Price the deploy exactly** with [`scripts/measure-deploy-cost.mjs`](scripts/measure-deploy-cost.mjs).
-   It needs no wallet, node or API key, and nothing is signed.
+
+   Over about 25,000 bytes of keys is near the limit: go to step 2. Well under it, the block limit
+   isn't the cause: Stop and escalate.
+
+2. **Price the deploy against the block limits.**
 
    ```sh
-   mkdir /tmp/measure && cd /tmp/measure && npm i @midnight-ntwrk/ledger-v8@8.1.0
-   cp <this-repo>/runbooks/contract-batched-deploy-runbook/scripts/measure-deploy-cost.mjs .
-   node measure-deploy-cost.mjs <out>            # exit 3 = needs batching, 0 = fits, 2 = bad input
-   # optional: a specific network's limits (<network> = mainnet | preprod | preview), pinned to the
-   # midnight-node commit in the header; switch to a newer ref only if the limits have changed
-   curl -fsSLO https://raw.githubusercontent.com/midnightntwrk/midnight-node/eaecadc03efd06464bcf1dbaf2c7c770967ae9e9/res/<network>/ledger-parameters-config.json
-   node measure-deploy-cost.mjs <out> --params ledger-parameters-config.json
+   mkdir /tmp/measure && cd /tmp/measure && npm i @midnight-ntwrk/ledger-v9@1.0.2
+   curl -fsSLO https://raw.githubusercontent.com/midnightntwrk/servicedesk/main/runbooks/contract-batched-deploy-runbook/scripts/measure-deploy-cost.mjs
+   node measure-deploy-cost.mjs <out>
    ```
 
-   Example output for the 40-circuit test contract:
+   - Exit 3, `DOES NOT FIT` or `over 60% of it`: the deploy needs batching. Go to Remediation.
+   - Exit 0 with `fits in one block`: a plain `deployContract` should work. If it prints
+     `within 10 points of the 60% headroom`, or the deploy was rejected anyway, the constructor's
+     ledger data may tip it over: go to step 3.
+   - Exit 2: bad input. The message says which: no keys (compile without `--skip-zk`), keys built
+     for ledger 8 (see Not this runbook), or a bad `--params` file (drop it).
 
-   ```text
-   bytesWritten 83261 (block limit 50000)
-   RESULT: DOES NOT FIT in one block — exceeds: bytesWritten 83261 > 50000
-   batch plan at 60% of limits (worst case: largest keys first):
-     first deploy can carry at least 12 verifier keys
-     => 1 deploy tx + at most 28 single-insert txs
-   ```
+   Without `--params` it uses the node 2.1.101 limits, the same on every network (Key
+   identifiers). The script leaves out what the constructor writes: add an estimate with
+   `--state-bytes <N>`.
 
-   12 is a worst case: the script packs the largest keys first. `batchDeploy` fills in
-   priority/compiled order and usually fits more (14 for the same contract in the live run).
+3. **Get the exact figure.** Run `batch-deploy.ts` as a dry run (Remediation 2, step 1). It runs
+   the constructor and prices the real deploy. If it puts every circuit in batch 1 and the deploy
+   was still rejected with 1010, Stop and escalate.
 
-   The default `--headroom 0.6` reflects the live ceiling of about 65%. Anything over it needs
-   batching, even when it is under 100%. The script slightly under-estimates the real deploy: it
-   leaves out the constructor's ledger data and the ~224 `bytesWritten` that wallet balancing adds.
-3. If the result is "fits", the problem is something else. Check the DUST hang runbook, wallet
-   funding, and the proof server.
+## Remediation
 
-## Remediation options (least invasive first)
+1. **Shrink the deploy.** Helpers that aren't exported, and `export pure circuit`s, get no key
+   (**measured** on Compact 0.36.1). Unexport helpers, make pure what can be, or merge
+   near-duplicate entry points into one circuit with a selector argument. Then rerun Diagnose 2.
 
-1. **Shrink the deploy (no batching needed).** Only *exported, impure* circuits get verifier keys.
-   Non-exported helpers and `export pure circuit`s get none (checked with compiler 0.31.1).
-   - Make helpers non-exported, or make them `pure` where the logic doesn't touch the ledger.
-   - Merge near-duplicate entry points into one circuit with a selector argument.
-   - Re-run the diagnostic.
+   *Trade-off:* it changes the contract's API, and a merged circuit can cost more to prove.
 
-   *Trade-off:* changes the contract API; merged circuits may cost more to prove.
-2. **Batched deploy: deploy a subset, then insert the remaining keys.** Use
-   [`scripts/batch-deploy.ts`](scripts/batch-deploy.ts); see
-   [`batch-deploy.NOTES.md`](scripts/batch-deploy.NOTES.md) for setup. The user runs it
-   **locally** with their own providers; nobody else ever handles their keys.
-   1. **Dry run first** (the default). It runs the constructor locally, builds the full deploy tx,
-      then shrinks the tx to as many circuits as fit within **60%** of the block limits, taken in
-      order (`priorityCircuits` first, then compiled order; it stops at the first that doesn't
-      fit). It prints the plan and submits nothing.
-   2. **Execute** (`execute: true`).
-      - **Batch 1:** the subset deploy. The CMA signing key, and the initial private state if the
-        contract has one, are saved to the private state provider under the new address
-        **before** submitting, and the address is printed.
-      - **Batches 2..N:** `submitInsertVerifierKeyTx` runs once per remaining circuit,
-        sequentially. On-chain state is re-checked before each insert.
-      - Live timing was about **18 s per insert** (3 blocks). The 40-circuit contract was 1 deploy
-        (14 circuits) plus 26 inserts, about 8 minutes in total.
-   3. **If it is interrupted**, re-run with `contractAddress: '<printed address>'`. It compares the
-      on-chain operations with the compiled circuits and inserts only the missing ones; live, it
-      resumed at 17/40. It stops if a circuit on chain has a *different* key, or is missing from
-      the compiled build; either means the contract was recompiled. See the caveats below.
-      **Not sure whether batch 1 landed** (the call hung, or the process died while waiting)?
-      Don't re-run with `execute: true` yet: that samples a new nonce and deploys a second
-      partial contract. First do a dry run with `contractAddress: '<printed address>'`. If it
-      throws `no contract state on chain`, nothing landed; check again after a few blocks in case
-      the tx is still pending, then re-run *without* `contractAddress`. Otherwise it prints the
-      resume plan.
-   4. **When all keys are in**, use `findDeployedContract()` as normal.
+2. **Deploy in batches with
+   [`batch-deploy.ts`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts).**
+   Try Remediation 1 first if the contract's API can still change. Copy the script into the DApp
+   project next to the code that calls `deployContract`. Setup and options are in
+   [`batch-deploy.NOTES.md`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.NOTES.md).
+   1. **Dry run** (the default). It builds the full deploy, keeps as many circuits as fit in 60% of
+      a block (`priorityCircuits` first, then compiled order) and prints the plan.
+   2. **Execute** with `execute: true`. It stores the CMA key, and the initial private state if
+      there is one, under the new address before submitting, and prints the address. Batch 1 is
+      the deploy; then one `submitInsertVerifierKeyTx` per remaining circuit, one at a time. Keep
+      the printed address with your backup of the private state store.
+   3. **If it stops part way**, wait a few blocks for any insert still in flight, then run it again
+      with `contractAddress: '<printed address>'`. It reads the chain and inserts only the missing
+      keys. If it stops with `recompiled?`, see the caveats. Not sure batch 1 landed? Dry-run with
+      the printed address first: `no contract state on chain` means it didn't (or the address is
+      wrong). Check again after a few blocks, then run without `contractAddress`. Running
+      `execute: true` blind deploys a second contract. Lost the address: Stop and escalate.
+   4. **When every key is in**, use `findDeployedContract` as usual.
 
-   *Trade-off:* 1 + (N − fit) transactions, each paying DUST fees, and they must run one after
-   another (see the caveats).
-3. **Split into several contracts.** Move groups of circuits into separate contracts that call each
-   other or share state by design.
+   *Trade-off:* one transaction per remaining circuit, each paying DUST, run one after another.
 
-   *Trade-off:* this is a redesign, with cross-contract calls and shared-state concerns. It is only
-   worth it if the contract would keep growing.
-4. **Optimization, not in the script: several inserts per maintenance tx.** The ledger accepts many
-   `VerifierKeyInsert`s in one `MaintenanceUpdate` (tested in `ledger/tests/maintenance.rs` around
-   lines 325–345). About 10 keys fit per tx at 60% headroom, since each costs a flat ~2.9 KB of
-   `bytesWritten`. midnight-js 4.1.1 has **no API** for this, so you would have to sign the update
-   yourself with the tagged CMA key. Only do it if the transaction count really matters.
+3. **Split the contract** into several that call each other or share state by design.
 
-### Operational caveats (read before `execute: true`)
+   *Trade-off:* a redesign with cross-contract calls, worth it only for a contract still growing.
 
-- **The CMA signing key is the only way to finish the deploy.** It lives in the private state
-  provider under the contract address (`getSigningKey(address)`). If it is lost after batch 1, the
-  missing circuits can **never** be added and you have to redeploy. Back up the private state store,
-  or pass your own `signingKey` and keep it safe. Never send it to anyone.
-- **Until all keys are in, the contract is partly usable.** Seen live:
-  - Circuits from batch 1 and circuits already inserted can be called normally.
-  - Calling a circuit that has no key yet fails **in the SDK, before submission**, with
-    `Operation '<circuit>' is undefined for contract state ...`. If you bypass the SDK, the ledger
-    rejects it with `VerifierKeyNotPresent` (113).
-  - `findDeployedContract()` throws `ContractTypeError`:
-    `Following operations: c17, ..., c39, are undefined or have mismatched verifier keys ...`.
-    This is because `verifyContractState` requires every compiled circuit on chain
-    (`packages/contracts/src/find-deployed-contract.ts` lines 120–135 and 271–274).
-  - To call circuits before everything is in, build the interface directly with
-    `createCircuitCallTxInterface(providers, compiledContract, address, privateStateId)`.
-  - Use `priorityCircuits` to deploy admin, pause or initialisation circuits first. Don't announce
-    the address until the final insert has landed.
-- **Batches must run in order, one at a time.** Each maintenance update signs the current CMA
-  counter, which goes up by one on success. A second update that is in flight at the same time
-  lands **on chain as a partial success, and its fee is still paid**, with
-  `the signed counter for ... did not match the expected one; likely replay attack` (108). Don't
-  run two copies of the script against the same address.
-- **An insert never overwrites a key.** Inserting a circuit that already has a key is a partial
-  success with `the verifier key for <c> version V3 was already present` (107), and the fee is
-  still paid. The script's on-chain check before each insert avoids this. To *change* a key, run
-  `submitRemoveVerifierKeyTx` first and then insert.
-- **Recompiling in the middle of a deploy changes the keys.** If you recompile (for example with a
-  new compiler version) between batches, the keys already on chain won't match the new ones. If a
-  circuit was removed or renamed, the old one stays on chain with no counterpart in the new build.
-  The script refuses to continue in either case. Either finish with the original build artefacts,
-  or remove the stale circuits with `submitRemoveVerifierKeyTx` and re-insert any that changed
-  (each remove costs one more maintenance tx). `findDeployedContract()` alone would not catch a
-  leftover circuit: it only checks that every compiled circuit is on chain.
-- **A wrong CMA key is rejected up front** (`InvalidCommitteeSignature` / well-formedness failure).
-  No fee is paid, but nothing progresses.
-- **The address is only known at execute time.** It includes a random nonce, so the dry-run
-  address is **not** the real one. Use the address printed by the `execute: true` run.
-- **If batch 1 is rejected** (1010, or any submission error), nothing is on chain. The CMA key
-  (and private state) the script stored under that unused address is harmless. Lower
-  `budget.headroom` and re-run *without* `contractAddress`.
-- **If you don't know whether batch 1 landed** (hang, killed process), don't re-run with
-  `execute: true` blindly: you'd deploy a second partial contract next to the first. Dry-run with
-  `contractAddress: '<printed address>'` first, as in step 3 above.
+4. **Insert several keys per transaction.** The ledger accepts many inserts in one maintenance
+   update, but midnight-js has no API for it.
 
-## Upstream follow-ups
+   *Trade-off:* you build and sign the update yourself with the CMA key.
 
-- [servicedesk#225](https://github.com/midnightntwrk/servicedesk/issues/225) (bug): wallet SDK
-  hides node RPC 1010 ("Transaction would exhaust the block limits") behind a generic
-  `Transaction submission error`; the hang seen once is noted there as unreproduced.
-- [servicedesk#226](https://github.com/midnightntwrk/servicedesk/issues/226) (feature): a
-  `deployContract` option to deploy a subset of circuits, a multi-insert maintenance API, and
-  optionally an SDK-level batched deploy.
+### Caveats for Remediation 2
+
+- **The CMA key is the only way to finish.** It's in the private state provider under the contract
+  address. Lose it and the missing circuits can never be added: back up the store, or pass your
+  own `signingKey`.
+- **Until every key is in, the contract is partly usable.** Circuits with a key can be called
+  through `createCircuitCallTxInterface` (**measured**). Put admin circuits in `priorityCircuits`,
+  and don't announce the address until the last insert lands.
+- **One run at a time.** Each update signs the authority's counter, so a second one in flight lands
+  as a partial success with error 108, fee still paid (**measured** on ledger 8).
+- **An insert never overwrites a key.** A key already there gives a partial success with error
+  107, fee paid (**measured** on ledger 8); the script checks the chain first. To change a key, remove it with
+  `submitRemoveVerifierKeyTx`, then insert.
+- **Don't recompile mid-deploy.** New keys won't match the ones on chain, and a removed or renamed
+  circuit stays there. Finish with the original build, or remove the stale circuits and insert the
+  new keys.
+- **The dry run's address isn't the real one** (it has a random nonce, **measured**). Use the one
+  `execute: true` prints.
+- **If batch 1 is rejected**, nothing landed. Lower `budget.headroom` (to 0.5, say) and run again
+  without `contractAddress`.
+
+## Confirm fixed
+
+- The `execute: true` run ends with `All <N> circuits have verifier keys`.
+- `findDeployedContract` returns without `ContractTypeError`.
+- A call to the last circuit inserted succeeds.
+
+## Stop and escalate
+
+Open an issue at the [servicedesk front door](https://github.com/midnightntwrk/servicedesk/issues/new/choose) when:
+
+- Diagnose says the deploy fits, but it's still rejected with a block-limit error, or hangs.
+- An insert is rejected with 1010, or with anything but 107 or 108.
+- The contract address or the CMA key is lost with circuits still missing. Don't redeploy over an
+  announced address without telling its users.
+- A source in Key identifiers disagrees with its row.
+
+Include the measure script's output, the dry-run plan, the contract address and the error's full
+`cause` chain. Never a seed, wallet file or CMA key.
+
+## Key identifiers
+
+Each row names a public source and text it must contain: a repo file (`github:`), a published package file (`npm:`), or an issue's state (`issue:`). [check-runbook.mjs](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/authoring/check-runbook.mjs) tests every row daily against each source's newest version, or the npm version a row pins. For your installed version, look under `node_modules/<package>/<path>`. If a source disagrees with a row, the source is right.
+
+| Fact this runbook relies on | Source of truth | Must contain |
+|---|---|---|
+| A block allows 50,000 bytesWritten on Mainnet | `github:midnightntwrk/midnight-node/res/mainnet/ledger-parameters-config.json` | `"bytesWritten": 50000` |
+| The same on Preprod | `github:midnightntwrk/midnight-node/res/preprod/ledger-parameters-config.json` | `"bytesWritten": 50000` |
+| The same on Preview | `github:midnightntwrk/midnight-node/res/preview/ledger-parameters-config.json` | `"bytesWritten": 50000` |
+| Ordinary transactions get 75% of a block's weight | `github:midnightntwrk/midnight-node/runtime/src/lib.rs` | `NORMAL_DISPATCH_RATIO: Perbill = Perbill::from_percent(75)` |
+| The ledger's error for a transaction over a whole block | `github:midnightntwrk/midnight-ledger/ledger/src/error.rs` | `exceeded block limit in transaction fee computation` |
+| Node error codes 107 and 108 on ledger 9 | `github:midnightntwrk/midnight-node/ledger/src/ledger_9/types.rs` | `InvalidError::VerifierKeyAlreadyPresent => 107` `InvalidError::ReplayCounterMismatch => 108` |
+| Every network runs midnight-js 5.0.1 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v5.0.1", "npmPackage": "@midnight-ntwrk/midnight-js"` |
+| Every network runs Compact 0.36.1 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"version": "0.36.1", "tag": "compactc-v0.36.1"` |
+| midnight-js inserts one key per transaction, on ledger 9 | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.d.ts` | `circuitId: Contract.ProvableCircuitId<C>, newVk: VerifierKey): Promise<Ledger9FinalizedMaintenanceTxData>;` |
+| findDeployedContract names the circuits with no key | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `Not registered on the deployed state: ` |
+| The error for a call to a circuit with no key | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `is undefined for contract '` |
+| midnight-js reports a provider's rejection with the reason on cause | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `rejected the transaction` |
+| Ledger 9 verifier keys are inserted at version v4, which both scripts use | `npm:@midnight-ntwrk/compact-js@3.0.2/dist/esm/effect/internal/ledger/v9.js` | `const CONTRACT_OPERATION_VERSION = 'v4';` |
+| The default contract maintenance authority is one key with threshold 1 | `npm:@midnight-ntwrk/compact-js@3.0.2/dist/esm/effect/internal/executable.js` | `const DEFAULT_CMA_THRESHOLD = 1;` |
+| The docs send 1010 "would exhaust the block limits" here | `github:midnightntwrk/midnight-docs/docs/troubleshoot/decode-1010-transaction-rejection-errors.mdx` | `contract-batched-deploy-runbook` |
 
 ## Reference material
 
-- **Source** (refs in the header):
-  - midnight-js `packages/contracts/src/`:
-    - `unproven-deploy-tx.ts` (`createUnprovenDeployTxFromVerifierKeys`)
-    - `utils/ledger-utils.ts` (`createUnprovenLedgerDeployTx`, which is not exported)
-    - `submit-tx.ts` (prove → balance → submit)
-    - `submit-deploy-tx.ts`
-    - `deploy-contract.ts`
-    - `governance/submit-insert-vk-tx.ts`
-    - `governance/unproven-tx.ts`
-    - `find-deployed-contract.ts`
-  - compact-js `src/effect/ContractExecutable.ts`: `initialize`, `addOrReplaceContractOperation`,
-    `createSignedMaintenanceUpdate`, `createMaintenanceAuthority`.
-  - midnight-ledger `ledger/src/`:
-    - `structure.rs` (`ContractDeploy`, `SingleUpdate`, `MaintenanceUpdate`, and the fee/normalize
-      logic around lines 1840–1860)
-    - `verify.rs` (deploy and maintenance well-formedness)
-    - `semantics.rs` (applying updates)
-    - `error.rs` (display strings)
-  - midnight-ledger tests: `ledger/tests/maintenance.rs`.
-  - midnight-node:
-    - `res/<net>/ledger-parameters-config.json` (limits)
-    - `runtime/src/lib.rs` (`NORMAL_DISPATCH_RATIO`, `BlockWeights`)
-    - `pallets/midnight/src/lib.rs` (`get_tx_weight`, `check_weight`)
-    - `ledger/src/ledger_8/mod.rs` (`get_transaction_cost`, `scale_normalized_cost`)
-    - `ledger/src/ledger_{8,9}/types.rs` (error codes)
-- **Local stack used for live verification:** midnight-js `testkit-js/compose.yml`, using the
-  images from `testkit-js/env/mainnet.env` at `v4.1.1` (Docker Hub `midnightntwrk/*`), with the
-  genesis seed `...0001` as the funded wallet.
-- **SDK tests to crib from:**
-  - midnight-js `packages/contracts/src/test/governance/*.test.ts`
-  - `testkit-js/testkit-js-e2e/test/contracts.snarkupgrade*.it.test.ts` (live insert and remove of
-    keys)
-- **Changelog context:** compact-js #182 ("Add contract maintenance operations to
-  `ContractExecutable`"). At compile date there is **no** upstream batch-deploy feature, PR or
-  issue in midnight-js or compact-js.
-- **Related, but a different problem:**
-  [WalletFacade balance/finalization hang](../wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md),
-  where the CPU is pinned and memory grows rather than the deploy being rejected.
+- **Scripts:** linked from Diagnose 2 and Remediation 2.
+- **Upstream:** [servicedesk#225](https://github.com/midnightntwrk/servicedesk/issues/225) (the
+  hidden 1010 reason) and [servicedesk#226](https://github.com/midnightntwrk/servicedesk/issues/226)
+  (subset deploy and multi-insert API), both closed as "addressed in dev tooling for now".
