@@ -15,6 +15,11 @@ relative imports need fixing:
 - `@midnight-ntwrk/midnight-js-protocol` (`/v9`, `/v9/compact-js`, `/v9/compact-runtime`)
 - `@midnight-ntwrk/midnight-js-types`
 
+Before the first real run, check that the project has one copy of the types package:
+`npm ls @midnight-ntwrk/midnight-js-types` should show a single version (deduped).
+midnight-js 5's `submitTx` refuses a transaction sealed by a different copy, and the script would
+already have stored the CMA key for an address that never gets deployed.
+
 It is written and type-checked against **midnight-js 5.0.1**, for contracts compiled with Compact
 0.36 or later (ledger 9). It doesn't handle ledger 8 contracts, which no network deploys now. On
 another midnight-js version, re-check the imports and signatures listed under "Re-verify when

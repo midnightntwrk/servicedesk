@@ -20,8 +20,8 @@
 // Preview).
 //
 // Headroom: a tx can't use a whole block. Normal txs get at most 75% of block weight, minus
-// on-initialize/inherent weight, and the node rejects a tx over about 65% of bytesWritten with
-// "1010: Transaction would exhaust the block limits". Default 0.6.
+// on-initialize/inherent weight. On node 2.1.101 a deploy at 60.7% of bytesWritten was included and
+// one at 64.7% rejected with "1010: Transaction would exhaust the block limits". Default 0.6.
 // The synthetic deploy has an empty initial ledger state and no fee inputs, so it UNDER-estimates
 // the real deploy by whatever the constructor writes to the ledger, plus what wallet balancing adds.
 // --state-bytes N adds N to bytesWritten for that. The exact figure comes from batch-deploy.ts's dry
@@ -44,7 +44,7 @@ const MAINNET_LIMITS = {
 };
 
 const USAGE =
-  'usage: node measure-deploy-cost.mjs <compiled-dir> [--headroom 0.6] [--params ledger-parameters-config.json]\n' +
+  'usage: node measure-deploy-cost.mjs <compiled-dir> [--headroom 0.6] [--state-bytes N] [--params ledger-parameters-config.json]\n' +
   'exit: 0 = fits, 3 = needs batching, 2 = bad input';
 const NEEDS_BATCHING = 3;
 const fail = (msg) => {
@@ -107,14 +107,17 @@ const vks = fs
   .sort((a, b) => b.vk.length - a.vk.length);
 if (vks.length === 0) fail(noKeys);
 const LEDGER9_KEY = 'midnight:verifier-key[v7]:';
+const LEDGER8_KEY = 'midnight:verifier-key[v6]:';
 for (const { id, vk } of vks) {
   const tag = new TextDecoder().decode(vk.slice(0, LEDGER9_KEY.length));
-  if (tag !== LEDGER9_KEY) {
+  if (tag === LEDGER8_KEY) {
     fail(
-      `${id}.verifier starts with '${tag.split(':').slice(0, 2).join(':')}:', not '${LEDGER9_KEY}'. ` +
-        'It was built for ledger 8 (Compact 0.35 or earlier), which no public network accepts now. ' +
-        'Recompile with Compact 0.36 or later and run this again.',
+      `${id}.verifier is a ledger 8 key ('${LEDGER8_KEY}'): it was built with Compact 0.35 or earlier, ` +
+        'which no public network accepts now. Recompile with Compact 0.36 or later and run this again.',
     );
+  }
+  if (tag !== LEDGER9_KEY) {
+    fail(`${id}.verifier doesn't start with '${LEDGER9_KEY}': not a ledger 9 verifier key, or a newer format this script doesn't know.`);
   }
 }
 
@@ -188,7 +191,7 @@ if (hardFail.length > 0) {
   console.log(`\nRESULT: under the raw block limit but over ${pct}% of it — the node will likely reject it with 1010 "Transaction would exhaust the block limits". Batch it.`);
 } else {
   console.log('\nRESULT: fits in one block — a normal deployContract() should work.');
-  if (over(full, headroom - 0.1).length > 0) {
+  if (headroom > 0.1 && over(full, headroom - 0.1).length > 0) {
     console.log(`        It is within 10 points of the ${pct}% headroom, and constructor state can tip it over.`);
     console.log('        Run batch-deploy.ts as a dry run: it prices the real deploy, constructor included.');
   }

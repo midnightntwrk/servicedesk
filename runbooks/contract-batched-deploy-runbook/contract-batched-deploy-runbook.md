@@ -41,26 +41,25 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 | The deploy hangs with the CPU idle and never lands | Diagnose 1; if it fits, Stop and escalate (seen once on ledger 8, **not tested** on ledger 9) |
 | `ContractTypeError: ... is not the expected contract type. Not registered on the deployed state: <circuits>` from `findDeployedContract`, after a batched deploy | Remediation 2, step 3: batch 1 landed, the rest didn't |
 | `Operation '<circuit>' is undefined for contract '<address>'` when calling a circuit, after a batched deploy | Remediation 2, step 3 |
-| `expected header tag 'midnight:verifier-key[v6]:', got 'midnight:verifier-key[v7]:'` from `measure-deploy-cost.mjs` | Diagnose 2: your copy is the old ledger 8 script |
+| `expected header tag 'midnight:verifier-key[v6]:', got 'midnight:verifier-key[v7]:'` | From `measure-deploy-cost.mjs`: an old copy, Diagnose 2. From anything else: ledger 8 tooling, see Not this runbook |
 
 ### Not this runbook
 
 - **A call, not a deploy, rejected with `Custom error: 111`.** One call writes too much. See the
   [1010 runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
 - **`EraMismatchError`, or `measure-deploy-cost.mjs` says the keys were built for ledger 8.** The
-  contract was compiled with Compact 0.35 or earlier (**measured**: 0.35.0 still writes ledger 8 keys). See the
+  contract was compiled with Compact 0.35 or earlier (**measured**). See the
   [version mismatch runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md).
 - **The deploy hangs with the CPU pinned and memory growing.** That's the
   [DUST balancing hang](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md).
-- **An account or rate limit.** `would exhaust the block limits` is the block's capacity: waiting
-  or switching accounts doesn't help.
+- **An account or rate limit.** `would exhaust the block limits` is the block's capacity, not an
+  account's.
 
 ## Root cause
 
 1. **Every circuit's key goes into the deploy.** midnight-js writes the verifier key of every
    provable circuit into the contract's initial state and has no option to deploy only some. A
-   deploy writes about 1.2 times its key bytes, plus the constructor's ledger data (**measured**);
-   30,000 `bytesWritten` is about 25,000 bytes of keys.
+   deploy writes about 1.2 times its key bytes, plus the constructor's ledger data (**measured**).
 2. **A block allows 50,000 `bytesWritten`, and one transaction gets less.** The ledger refuses a
    transaction over the whole limit while pricing it, which is the `balanceTx` error. The node
    gives ordinary transactions 75% of a block's weight, minus each block's own overhead, and
@@ -91,8 +90,8 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
    cat <out>/keys/*.verifier | wc -c
    ```
 
-   Over about 25,000 bytes of keys is near the limit: go to step 2. Well under it, the block limit
-   isn't the cause: Stop and escalate.
+   Over about 25,000 bytes, the keys alone are near the limit (**inferred**). Either way go to
+   step 2: constructor data counts too.
 
 2. **Price the deploy against the block limits.**
 
@@ -127,7 +126,7 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 
 2. **Deploy in batches with
    [`batch-deploy.ts`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts).**
-   Try Remediation 1 first if the contract's API can still change. Copy the script into the DApp
+   Try Remediation 1 first if the API can still change. Copy the script into the DApp
    project next to the code that calls `deployContract`. Setup and options are in
    [`batch-deploy.NOTES.md`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.NOTES.md).
    1. **Dry run** (the default). It builds the full deploy, keeps as many circuits as fit in 60% of
@@ -188,6 +187,7 @@ Open an issue at the [servicedesk front door](https://github.com/midnightntwrk/s
 
 - Diagnose says the deploy fits, but it's still rejected with a block-limit error, or hangs.
 - An insert is rejected with 1010, or with anything but 107 or 108.
+- `batch-deploy.ts` says the address `is a ledger 8 contract`: it was started before the fork.
 - The contract address or the CMA key is lost with circuits still missing. Don't redeploy over an
   announced address without telling its users.
 - A source in Key identifiers disagrees with its row.

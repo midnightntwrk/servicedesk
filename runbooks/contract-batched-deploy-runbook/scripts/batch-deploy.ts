@@ -53,8 +53,9 @@ export type BlockBudget = {
   /**
    * Fraction of each block limit a single (unbalanced) tx may use. Default 0.6. A tx is weighted by its
    * largest normalized cost dimension, and normal txs only get 75% of block weight (midnight-node
-   * NORMAL_DISPATCH_RATIO), minus on-initialize/inherent weight. Over about 65% of bytesWritten the
-   * node rejects the tx with 1010 "Transaction would exhaust the block limits".
+   * NORMAL_DISPATCH_RATIO), minus on-initialize/inherent weight. On node 2.1.101 a deploy at 60.7% of
+   * bytesWritten was included and one at 64.7% rejected with 1010 "Transaction would exhaust the block
+   * limits". Don't raise it.
    */
   readonly headroom: number;
 };
@@ -76,7 +77,7 @@ export type BatchDeployOptions<C extends Contract.Any> = {
   readonly compiledContract: CompiledContract.CompiledContract<C, any>;
   /** Constructor arguments, exactly as you would pass them to deployContract. */
   readonly args?: Contract.InitializeParameters<C>;
-  /** For contracts with private state: stored under `privateStateId` after the deploy succeeds. */
+  /** For contracts with private state: the constructor's state is stored under `privateStateId` before the deploy is submitted. Required with `initialPrivateState`. */
   readonly privateStateId?: PrivateStateId;
   readonly initialPrivateState?: Contract.PrivateState<C>;
   /** CMA signing key. If omitted a fresh one is sampled (as deployContract does). */
@@ -176,11 +177,17 @@ export async function batchDeploy<C extends Contract.Any>(
   let deployed: string[] = [];
 
   if (contractAddress === undefined) {
+    if (options.initialPrivateState !== undefined && options.privateStateId === undefined) {
+      // midnight-js's own deploy refuses this too: the constructor's private state would be lost.
+      throw new Error('initialPrivateState needs a privateStateId to store it under');
+    }
     const signingKey = options.signingKey ?? sampleSigningKey();
+    // midnight-js spreads `args` into the constructor, so leave the key out when there are none.
+    const base = { compiledContract: options.compiledContract, signingKey, ...(options.args !== undefined ? { args: options.args } : {}) };
     const deployOptions =
       options.initialPrivateState !== undefined
-        ? ({ compiledContract: options.compiledContract, args: options.args, signingKey, initialPrivateState: options.initialPrivateState } as unknown as Ledger9DeployTxOptionsWithPrivateState<C>)
-        : ({ compiledContract: options.compiledContract, args: options.args, signingKey } as unknown as Ledger9DeployTxOptionsBase<C>);
+        ? ({ ...base, initialPrivateState: options.initialPrivateState } as unknown as Ledger9DeployTxOptionsWithPrivateState<C>)
+        : (base as unknown as Ledger9DeployTxOptionsBase<C>);
     // Runs the constructor locally and builds the full deploy tx (every verifier key) — not submitted.
     const unsubmitted = await createUnprovenDeployTx(providers, deployOptions as Ledger9DeployTxOptionsWithPrivateState<C>);
     const tx = unsubmitted.private.unprovenTx.deserialize({ v9: Transaction }) as UnprovenTransaction;
@@ -213,6 +220,7 @@ export async function batchDeploy<C extends Contract.Any>(
         await pds.forContract(contractAddress).set(options.privateStateId, unsubmitted.private.initialPrivateState);
       }
       log(`[${mode}] contract address: ${contractAddress}  (CMA key stored; re-run with contractAddress to resume)`);
+      // submitTx accepts only handles made by its own copy of midnight-js-types: see the NOTES setup.
       const finalized = await submitTx(providers, { unprovenTx: LedgerTransaction.seal('v9', 'Unproven', tx) });
       if (finalized.status !== SucceedEntirely) {
         throw new TxFailedError('deploy', finalized, { contractAddress, signingKey: unsubmitted.private.signingKey });
@@ -226,7 +234,11 @@ export async function batchDeploy<C extends Contract.Any>(
   // Reads the on-chain state as a ledger 9 ContractState (midnight-js 5 returns it serialized).
   const onChainState = async (address: ContractAddress): Promise<LedgerContractState | undefined> => {
     const read = await providers.publicDataProvider.queryContractState(address);
-    return read ? (read.contractState.deserialize({ v9: LedgerContractState }) as LedgerContractState) : undefined;
+    if (!read) return undefined;
+    if (read.contractState.era !== 'v9') {
+      throw new Error(`${address} is a ledger 8 contract; this script finishes ledger 9 deploys only. See the runbook.`);
+    }
+    return read.contractState.deserialize({ v9: LedgerContractState }) as LedgerContractState;
   };
 
   // Resume / insert phase: diff compiled circuits against what is on chain.
@@ -234,8 +246,9 @@ export async function batchDeploy<C extends Contract.Any>(
   if (options.contractAddress !== undefined) {
     const state = await onChainState(options.contractAddress);
     if (!state) throw new Error(`no contract state on chain at ${options.contractAddress}`);
-    const onChain = new Set(state.operations().map(String));
-    for (const id of onChain) {
+    // An operation with no key yet is a slot to fill, not a circuit already deployed.
+    const onChain = new Set(state.operations().map(String).filter((id) => state.operation(id)?.verifierKey));
+    for (const id of state.operations().map(String)) {
       const local = vks.get(id);
       if (!local) {
         throw new Error(`circuit '${id}' is on chain but not in this build — recompiled? Stop and see the runbook.`);
@@ -259,7 +272,7 @@ export async function batchDeploy<C extends Contract.Any>(
     for (const id of toInsert) {
       // Re-check on chain before each insert so an interrupted run can simply be re-run.
       const state = await onChainState(contractAddress);
-      if (state?.operation(id)) {
+      if (state?.operation(id)?.verifierKey) {
         log(`  = ${id} already on chain, skipping`);
         continue;
       }
