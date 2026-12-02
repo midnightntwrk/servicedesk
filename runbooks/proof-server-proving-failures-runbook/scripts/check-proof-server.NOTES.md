@@ -209,3 +209,53 @@ Memory on Preview (Nov 7–8, proof server 9.0.0 in Docker Desktop with 8 GB, Co
 test contracts, peaks from `docker stats` while each circuit proved): prover keys
 secp256k1 222 MB, P256 172 MB, Ed25519 227 MB, a `sha512` circuit 180 MB; proof server peaks 3.3 to
 6.17 GB on an 8 GB Docker.
+
+## Proof server 9.0.2 (2026-12-02)
+
+The support matrix lists 9.0.2 on every network. `docker image inspect midnightntwrk/proof-server:9.0.2`
+(amd64, Docker Desktop 28.0.4, macOS):
+
+- Entrypoint: a bash script named `proof-server-entrypoint` that sets `PORT` (default 6300) and
+  `MIDNIGHT_PROOF_SERVER_PORT` (default `$PORT`), then runs `midnight-proof-server "$@"` when the
+  first argument is empty or a flag, `bash -c "$*"` when it is one string with spaces, and the
+  arguments as a command otherwise. `Cmd` is empty. midnight-ledger `flake.nix` at
+  `proof-server-9.0.2` (`055e413`) has the same script, with a comment that it replaced the old
+  `bash -c` entrypoint so `docker run <image> -v` reaches the server.
+- Env: `PORT=6300`, `MIDNIGHT_PP=/var/cache/midnight/zk-params`. 8.x and 9.0.0 kept the keys in
+  `/.cache/midnight` (`HOME=/`).
+
+Runs on host ports 16302 to 16312:
+
+| Started with | Result |
+| --- | --- |
+| `-v`, volume on `/var/cache/midnight`, empty volume | listening after 9 s; DEBUG lines in the log; `/version` `9.0.2`, `/proof-versions` `["V2", "V3"]`, `/ready` capacity 10; the volume holds 18 files, 32.6 MB: `bls_midnight_2p10` to `2p15`, `zswap/10/{spend,output,sign}` and `dust/10/spend`, each `.prover`, `.verifier`, `.bzkir` |
+| the same volume, restarted, no flag | listening after 1 s, no `Fetching` line |
+| `--port 7000`, `-p 16303:7000` | `listening on: 0.0.0.0:7000`; `/version` answers on 16303 |
+| no flag, no volume | runs; keys inside the container |
+| volume on the old `/.cache/midnight` | runs; keys go to `/var/cache/midnight/zk-params`, inside the container, not the volume |
+| 9.0.0 with `midnight-proof-server -v` (for contrast) | runs, not verbose: the 9.0.0 `bash -c` entrypoint drops `-v` |
+
+The checker before this change, against the `-v` container: `Container … logging  not verbose  WARN`,
+and its key-cache and download fixes told users to mount `/.cache/midnight`. After the change it reads
+verbose logging from `MIDNIGHT_PROOF_SERVER_VERBOSE`, from `-v` in the command when the entrypoint passes
+arguments on, or from DEBUG lines in the log; it suggests the volume path from the image's `MIDNIGHT_PP`;
+and it counts a volume as a key cache only if it covers `MIDNIGHT_PP` when the image sets it. The five
+cases above, rerun: `-v` verbose OK and cache OK; no volume WARN with `-v midnight-zk-params:/var/cache/midnight`;
+old path WARN `volume on /.cache/midnight, keys go to /var/cache/midnight/zk-params`; 9.0.0 still WARN for the
+dropped `-v`. The test `/check` and `/prove` (the 0.31.1 Counter, ZKIR v2) still pass on 9.0.2: 200 in 32 ms
+and 2.0 s.
+
+Clients, read from the published packages:
+
+- midnight-js 5.0.1 `@midnight-ntwrk/midnight-js-http-client-proof-provider`: `DEFAULT_TIMEOUT = 300000`,
+  `fetch-retry` with 3 retries on 500 and 503 (`2 ** attempt * 1_000`). `httpClientProofProvider({ url,
+  zkConfigProvider, timeout })` is the main form and the positional one is deprecated. A per-call
+  `proveTxConfig.timeout` is honoured (midnight-js#974, closed). The key-material resolver now raises
+  `ZkArtifactIntegrityError` and failed fetches, and still returns `undefined` for other errors from a flat
+  provider, so a missing file still sends `/check` without the IR (midnight-js#781, open).
+- wallet SDK 2.0.1 depends on `@midnight-ntwrk/wallet-sdk-prover-client` 2.0.1. Its `HttpProverClient`
+  retries a refusal or unreadable reply with status 429 or 502 to 504, on an exponential schedule from 1 s,
+  at least every 10 s, jittered, for up to 5 minutes; keeps at most `maxConcurrentRequests` (default 10)
+  requests at the server; gives up on a request after 10 minutes without a reply
+  (`the Proof Server did not answer within 10 minutes`); and reports a refusal as
+  `Failed to prove: <body>`. 1.2.3 effectively did not retry.
