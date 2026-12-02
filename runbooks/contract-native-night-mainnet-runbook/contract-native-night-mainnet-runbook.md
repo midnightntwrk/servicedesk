@@ -24,7 +24,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 
 ## Symptom
 
-Happens on Mainnet only, where wallets have no NIGHT. The messages below are **measured** on a local ledger 9 network set up the same way (node 2.1.101) with midnight-js 5.0.1 and `@midnightntwrk/wallet-sdk` 2.0.1 (its unshielded wallet is 4.0.1), from a wallet that had DUST and no NIGHT; the notes under Reference material record the run. Print the error with its causes, `for (let e = err; e instanceof Error; e = e.cause) console.log(e.message)`, since the reason is never on the first line.
+Happens on Mainnet only, where wallets have no NIGHT. The messages below are **measured** on a local ledger 9 network set up the same way (node 2.1.101) with midnight-js 5.0.1 and `@midnightntwrk/wallet-sdk` 2.0.1 (its unshielded wallet is 4.0.1), from a wallet that had DUST and no NIGHT; the notes under Reference material record the run. Print the error with its causes, `for (let e: unknown = err; e instanceof Error; e = e.cause) console.log(e.message)`, since the reason is never on the first line.
 
 | If you see | Go to |
 |---|---|
@@ -32,14 +32,15 @@ Happens on Mainnet only, where wallets have no NIGHT. The messages below are **m
 | `ProviderFailedError: submitTx rejected the transaction (circuit '<name>')`, with `SubmissionError: Transaction submission error` under it and `RpcError: 1010: Invalid Transaction: Custom error: 194` four causes down. A few seconds in, after proving | Diagnose 1, 2 |
 | A circuit that checks the contract's NIGHT (`unshieldedBalance(nativeToken())` and its comparisons) takes its "no NIGHT" branch, often an `assert` with the contract's own message (**inferred**, not run) | Diagnose 2 |
 
-Neither failure is charged: the receive never leaves the wallet, and the node rejects the send before it reaches a block (**measured** on the local network: the wallet's DUST kept growing through both). midnight-js redacts the causes, so they don't carry the token type (**measured**: every cause serializes as `{}`); the circuit name in the first line, checked against the contract (Diagnose 2), decides. With a browser wallet (Lace, 1AM) the wording may differ (**not tested**): ask for the DApp's browser console output.
+Neither failure is charged: the receive never leaves the wallet, and the node rejects the send before it reaches a block (**measured** on the local network: the wallet's DUST kept growing through both). midnight-js redacts the causes, so they don't carry the token type (**measured**: every cause serializes as `{}`); the circuit name in the first line, checked against the contract (Diagnose 2), decides. A browser wallet's wording may differ (**not tested**): ask for the browser console output.
 
-When a NIGHT step comes first, everything after it is blocked too. In midnight-examples' `private-party`, no guest can `checkIn`, so `claimFees` has nothing to claim; in `silent-auction`, `receiveTokens` takes the organizer's deposit and opens the auction, so it never opens (**inferred** from the code).
+When a NIGHT step comes first, everything after it is blocked too: in midnight-examples' `private-party` no guest can `checkIn`, so `claimFees` has nothing to claim (**inferred** from the code).
 
 ### Not this runbook
 
 - **`Insufficient Funds: could not balance dust`** (capital F): the wallet is short of DUST for the fee. Wait for DUST to generate; if it stopped, see [cNIGHT→DUST duplicate registrations](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/cnight-dust-duplicate-registration-runbook/cnight-dust-duplicate-registration-runbook.md).
-- **The same errors on Preview or Preprod:** the wallet or contract has too little tNIGHT. Send tNIGHT to the paying wallet's unshielded address from the [Preprod faucet](https://midnight-tmnight-preprod.nethermind.dev/) or the [Preview faucet](https://midnight-tmnight-preview.nethermind.dev/).
+- **The same errors on Preview or Preprod:** for `Wallet.InsufficientFunds`, the paying wallet has too little tNIGHT: send tNIGHT to its unshielded address from the [Preprod faucet](https://midnight-tmnight-preprod.nethermind.dev/) or the [Preview faucet](https://midnight-tmnight-preview.nethermind.dev/). For 194, the contract holds too little: fund it by calling the circuit that pays tNIGHT into it, then retry. A wallet top-up won't help.
+- **`Insufficient funds` from a circuit that uses `receiveShielded` or `sendShielded`:** same words, from the shielded wallet. It's short of that shielded token; NIGHT is unshielded, and the checker doesn't scan shielded calls.
 - **Either error from a circuit the checker (Diagnose 2) lists as moving a token the contract mints** (`tokenType(…)`, `mintUnshieldedToken(…)`): the paying wallet, or for a send the contract, holds too little of that token, on any network. The contract's own code decides how that token gets there (usually a mint circuit); call it first, then retry.
 - **Any other `Custom error: N`:** see [Node rejection codes](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
 
@@ -66,7 +67,7 @@ On test networks wallets get tNIGHT from a faucet, so the same circuits work the
 
 2. **Run the checker on the contract.** Give it the compiled contract (the directory holding `contract/index.js`), which is what's deployed and includes imported modules, or a `.compact` file or directory:
 
-   The script only reads the files you give it; read it before running it.
+   It only reads files; read it before running it.
 
    ```sh
    curl -fsSL -o check-night-usage.mjs \
@@ -87,7 +88,7 @@ On test networks wallets get tNIGHT from a faucet, so the same circuits work the
    node check-night-usage.mjs --error - --network mainnet < error.txt
    ```
 
-   Exit 2 means this runbook, 3 that it could be and names what decides it (usually step 2 on the named circuit), 0 not this runbook with where to go instead.
+   Exit 2 means this runbook, 3 that it could be and names what decides it, 0 not this runbook with where to go instead. midnight-js 5 errors don't carry the token type, so on Mainnet they always give 3 and name the circuit: step 2 on that circuit decides. Exit 2 only comes from a midnight-js 4 `tokenType`.
 
 4. **Without the script:** `grep -rnE --include='*.compact' 'receiveUnshielded|sendUnshielded|unshieldedBalance' .`, then check each call's first argument for NIGHT's token type or a value that can hold it.
 
@@ -109,9 +110,9 @@ On test networks wallets get tNIGHT from a faucet, so the same circuits work the
 
    *Trade-off:* a second contract to maintain, and a minted token carries none of NIGHT's value, so it can't replace a real payment.
 
-4. **Before any Mainnet launch,** run the checker on every contract, then call each NIGHT circuit on a local network from a wallet that has DUST but no NIGHT, the Mainnet position. [`scripts/no-night.test.ts`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-native-night-mainnet-runbook/scripts/no-night.test.ts) does this for `token-transfers`: a sponsor wallet registers its NIGHT for DUST with the test wallet's DUST address as the receiver. Its header says where it goes in midnight-examples and how to run it.
+4. **Before any Mainnet launch,** run the checker on every contract, then call each NIGHT circuit on a local network from a wallet that has DUST but no NIGHT, the Mainnet position. [`scripts/no-night.test.ts`](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/contract-native-night-mainnet-runbook/scripts/no-night.test.ts) does this for `token-transfers`; its header says how to run it.
 
-   *Trade-off:* it needs the local network running, and a few minutes for DUST to generate.
+   *Trade-off:* it needs a local network and a few minutes of DUST generation.
 
 ## Confirm fixed
 
@@ -122,7 +123,7 @@ On test networks wallets get tNIGHT from a faucet, so the same circuits work the
 
 Open an issue at the [servicedesk front door](https://github.com/midnightntwrk/servicedesk/issues/new/choose) when:
 
-- A circuit the checker lists as moving no unshielded token at all, or one whose minted token the contract or wallet does hold, fails on Mainnet with either error.
+- A circuit the checker lists as moving no unshielded token, and that uses no shielded token either, or one whose minted token the contract or wallet does hold, fails on Mainnet with either error.
 - A NIGHT circuit fails the same way on Preview or Preprod with tNIGHT in the paying wallet and, for a send, in the contract.
 - NIGHT is announced as spendable on Midnight Mainnet and a NIGHT circuit still fails.
 - A source in Key identifiers disagrees with its row and no step covers that.
