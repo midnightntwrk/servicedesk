@@ -100,7 +100,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `exec: zkir-v3: not found` | [Compact compile fails at the proving keys](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) |
 | `Unsupported test_eq: JubjubScalar` | [Compact compile fails at the proving keys](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) |
 | `cannot convert JubjubPoint to` | [Compact compile fails at the proving keys](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) |
-| `Failed to fetch data from` … `bls_midnight_2p` (from `compact compile`) | [zkir key generation](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) (from a proof server: [Proof server](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md)) |
+| `Failed to fetch data from` … `bls_midnight_2p` (from `compact compile`) | [Compact compile fails at the proving keys](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) (from a proof server: [Proof server](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md)) |
 | `Replicate Registrations Detected` | [cNIGHT→DUST duplicates](cnight-dust-duplicate-registration-runbook/cnight-dust-duplicate-registration-runbook.md) |
 | `Registration Syncing` (cNgD DApp) | [DUST after registering cNIGHT](cnight-dust-after-registration-runbook/cnight-dust-after-registration-runbook.md) |
 | `NO REGISTRATION FOUND` (cNgD DApp, for a wallet that registered) | [DUST after registering cNIGHT](cnight-dust-after-registration-runbook/cnight-dust-after-registration-runbook.md) |

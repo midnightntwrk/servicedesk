@@ -30,7 +30,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 
 ## Symptom
 
-zkir's status rows end with `compact compile` exiting 255 (**measured**). The number, and the line before it, tell the causes apart:
+In every row but the last two, `compact compile` exits 255 (**measured**). The number, and the line before it, tell the causes apart:
 
 | If you see | Go to |
 |---|---|
@@ -42,15 +42,15 @@ zkir's status rows end with `compact compile` exiting 255 (**measured**). The nu
 | `Caused by: compiler toolchain was terminated by a signal` (`compact` exits 1), or `Warning: ZKIR not found; skipping final circuit compilation.` and exit 0 with no `keys/` | Diagnose 1, Remediation 5 |
 | `Compiling N circuits:` and nothing for many minutes | Diagnose 2 |
 
-A failure leaves 0-byte or no keys, and the compiler writes `contract/` only after zkir succeeds without deleting an older one, so an old `contract/index.js` can sit beside empty keys (**measured**).
+A failure leaves 0-byte or no keys, and an older `contract/index.js` isn't deleted, so it can sit beside them (**measured**).
 
 ### Not this runbook
 
 - **`Exception: <file> line N char M:` with no `Compiling N circuits:` line:** the compiler rejected the contract. See [Compact compile errors](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md).
 - **`Internal error (please report)`:** a compiler bug before zkir. Open an issue at [LFDT-Minokawa/compact](https://github.com/LFDT-Minokawa/compact/issues).
-- **`Failed to fetch data … Giving up.` from a deploy or a circuit call:** the proof server downloads the same files. See [Proof server and proving failures](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md).
+- **`Failed to fetch data … Giving up.` from a deploy or a circuit call:** same files, from the proof server. See [Proof server and proving failures](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md).
 - **`Version mismatch: compiled code expects …`, or `Usage: compactc.bin <flag> ...` from `--feature-zkir-v3`:** see [Toolchain mismatch](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md).
-- **A toolchain older than the one the networks use** (`compact compile --version`): upgrade first with the toolchain mismatch runbook. `exec: zkir-v3: not found`, `Unsupported test_eq: JubjubScalar` and `cannot convert JubjubPoint to "Native"` come only from those versions and `--feature-zkir-v3`; the checker still names them.
+- **`exec: zkir-v3: not found` (127), `Unsupported test_eq: JubjubScalar` (#757) or `cannot convert JubjubPoint to "Native"` (#280):** these come only from toolchains before 0.36 with `--feature-zkir-v3`. Upgrade with the toolchain mismatch runbook; the checker still names them. -4, -9 and status 1 are this runbook on any version.
 
 ## Root cause
 
@@ -59,7 +59,7 @@ After its own passes, the compiler runs `zkir-v3 compile-many` once. For each ci
 1. **-4, the CPU has no ADX.** zkir's arithmetic uses `adcx`/`adox` with no fallback and stops with SIGILL without them (**measured** under QEMU CPU models on 0.31.1 to 0.35.0, and with `objdump` in 0.36.1 and 0.37.0). No ADX: Intel Core and Xeon before Broadwell, Atom-class Celeron and Pentium up to Tremont (N4020, N5105), AMD before Zen, and VMs on a generic CPU model such as `kvm64` or Proxmox's default `x86-64-v2-AES` (**inferred** from the level definitions). arm64 builds aren't affected (**inferred**: ADX is x86 only).
 2. **-9, out of memory.** The out-of-memory killer, or a CI time limit, stops zkir. Its peak grows with the largest circuit (**measured** on 0.31.1): k=5, 14 MB; k=16, 705 MB; k=19, 2.8 GB. Below about 230 MB the compiler itself is killed: `compiler toolchain was terminated by a signal`.
 3. **1, the parameters didn't download, or the cached copy is damaged.** Each file is downloaded once from `srs.midnight.network` (or `MIDNIGHT_PARAM_SOURCE`) into `$MIDNIGHT_PP`, else `$XDG_CACHE_HOME/midnight/zk-params`, else `~/.cache/midnight/zk-params`, and its SHA-256 checked against a table in zkir; a mismatch stops it without a new download. zkir uses `HTTPS_PROXY` and doesn't resume a partial `.bls_midnight_2p<k>.*` file. Size is 192 × 2^k + 388 bytes: k=19 is 96 MB (**measured**).
-4. **101, a zkir panic.** `Trying to convert Fq(0x…) to an AssignedBounded less than 2^N!` is [#299](https://github.com/LFDT-Minokawa/compact/issues/299): a compile-time constant cast to a `Uint` it doesn't fit, such as `((255 as Uint<8>) + (1 as Uint<8>)) as Uint<8>` (**measured**: still panics on 0.36.1 and 0.37.0). `ZkStdLibArch must enable jubjub` is #616, a `JubjubScalar` cast, fixed in 0.36.1. Any other panic is a new bug.
+4. **101, a zkir panic.** `Trying to convert Fq(0x…) to an AssignedBounded less than 2^N!` is [#299](https://github.com/LFDT-Minokawa/compact/issues/299): a compile-time constant cast to a `Uint` it doesn't fit, such as `((255 as Uint<8>) + (1 as Uint<8>)) as Uint<8>` (**measured**: still panics on 0.36.1 and 0.37.0). `ZkStdLibArch must enable jubjub` is #616, a `JubjubScalar` cast, fixed in 0.36.1. Any other panic, apart from the older ones under Not this runbook, is a new bug.
 5. **A broken install.** A cut-short unpack leaves `compactc.bin` truncated (it crashes even with `--skip-zk`) or `zkir-v3` missing; `compact update <version>` then only says `already installed` (**measured**).
 6. **Hangs in a Linux container on a Mac.** A k=16 contract built in 149 s natively and never finished in Docker Desktop's Linux build (**measured** on 0.31.1 on an Intel Mac; cause unknown, Apple Silicon not tested).
 
@@ -75,12 +75,12 @@ After its own passes, the compiler runs `zkir-v3 compile-many` once. For each ci
    ```sh
    curl -fsSL -o check-zkir-crash.mjs \
      https://raw.githubusercontent.com/midnightntwrk/servicedesk/main/runbooks/compact-zkir-keygen-failures-runbook/scripts/check-zkir-crash.mjs
-   v=$(compact compile --version | cut -d" " -f1)   # or the version given with +<version>
-   node check-zkir-crash.mjs --log compile.log --out <output-dir> --compiler "$v"
-   node check-zkir-crash.mjs --machine --compiler "$v"     # no compile output: machine checks only
+   cv=$(compact compile --version | cut -d" " -f1)   # or the version given with +<version>
+   node check-zkir-crash.mjs --log compile.log --out <output-dir> --compiler "$cv"
+   node check-zkir-crash.mjs --machine --compiler "$cv"     # no compile output: machine checks only
    ```
 
-   It reports the machine, install, cache, download test and keys, then `Known cause:` with the fix. Add `--directory <dir>` if you compile with `compact --directory`. Exit 0 means a known cause or no failure; 2 no known cause, go to Stop and escalate; 1 it couldn't run.
+   It reports the machine, install, cache, download test and keys, then `Known cause:` with the fix. Add `--directory <dir>` if you compile with `compact --directory`. Exit 0: known cause or no failure; 2: none known, go to Stop and escalate; 1: couldn't run.
 
    **By hand:** `grep -o -w -m1 adx /proc/cpuinfo` (Linux) or `sysctl -n machdep.cpu.leaf7_features | grep -o -w ADX` (Intel Mac) prints the flag if present. In a container, `cat /sys/fs/cgroup/memory.max` and `grep oom_kill /sys/fs/cgroup/memory.events`.
 
@@ -88,13 +88,13 @@ After its own passes, the compiler runs `zkir-v3 compile-many` once. For each ci
 
 ## Remediation
 
-1. **No ADX (-4).** In a VM, give it the host's CPU model (Proxmox CPU type `host`, which blocks live migration to hosts with a different CPU; libvirt `<cpu mode='host-passthrough'/>`, QEMU `-cpu host`) and run `--machine` inside it again. On hardware without ADX, compile on a machine that has it and use that whole output directory. On Apple Silicon, use the native build: an arm64 image in Docker, not `--platform linux/amd64`.
+1. **No ADX (-4).** In a VM, give it the host's CPU model (Proxmox CPU type `host`, which blocks live migration to hosts with a different CPU; libvirt `<cpu mode='host-passthrough'/>`, QEMU `-cpu host`) and run `--machine` inside it again. On hardware without ADX, compile on a machine that has it and use that whole output directory. On Apple Silicon, use an arm64 image, not `--platform linux/amd64`.
 
-   *Trade-off:* `compact compile --skip-zk` still checks the contract and writes `contract/` for development and the simulator, but there are no keys to deploy or prove with until a machine with ADX builds them.
+   *Trade-off:* meanwhile `--skip-zk` still writes `contract/` for the simulator, but nothing can deploy or prove without keys.
 
 2. **Out of memory (-9).** Give the compile more memory than its largest circuit needs (Root cause 2): `docker run --memory 4g`, Docker Desktop's memory setting, or a bigger CI runner.
 
-   *Trade-off:* splitting the largest circuit lowers the peak but changes the contract and its keys; fewer threads don't help.
+   *Trade-off:* splitting the largest circuit lowers the peak but changes the contract and keys.
 
 3. **Download failed (1, `Failed to fetch data`).** Fetch the named file with curl into the cache; zkir checks it when it finds it:
 
@@ -102,11 +102,11 @@ After its own passes, the compiler runs `zkir-v3 compile-many` once. For each ci
    k=11   # from the error: bls_midnight_2p<k>
    d="${MIDNIGHT_PP:-${XDG_CACHE_HOME:-$HOME/.cache}/midnight/zk-params}"
    mkdir -p "$d"
-   curl -fL --retry 5 -C - -o "$d/bls_midnight_2p$k.part" "${MIDNIGHT_PARAM_SOURCE:-https://srs.midnight.network/}bls_midnight_2p$k" \
+   curl -fL --retry 5 -C - -o "$d/bls_midnight_2p$k.part" "https://srs.midnight.network/bls_midnight_2p$k" \
      && mv "$d/bls_midnight_2p$k.part" "$d/bls_midnight_2p$k"
    ```
 
-   Offline: fetch elsewhere and copy it in. Behind a proxy, set `HTTPS_PROXY`. In CI, cache the directory. Stuck downloading: stop, fetch, recompile.
+   If a `MIDNIGHT_PARAM_SOURCE` mirror failed, this fetches from srs instead. Offline: fetch elsewhere and copy it in. Behind a proxy, set `HTTPS_PROXY`. In CI, cache the directory. Stuck downloading: stop, fetch, recompile.
 
    **Damaged cache (`Hash mismatch`):** delete the file the error names, then compile again or fetch it as above.
 
@@ -119,12 +119,14 @@ After its own passes, the compiler runs `zkir-v3 compile-many` once. For each ci
 5. **Broken install.** Remove that version and install it again. Its files are read-only, so `rm` needs `-f`; check the path is the version you compile with.
 
    ```sh
-   v=<the broken version>
+   v=0.0.0   # replace with the broken version
    rm -rf "${COMPACT_DIRECTORY:-$HOME/.compact}/versions/${v:?set v first}"
    compact update "$v" --no-set-default    # drop --no-set-default to make it the default
    ```
 
-   *Trade-off:* a few minutes' download. If the install is complete and you still get `ZKIR not found`, compile through `compact compile` rather than `compactc.bin`.
+   If you compile with `compact --directory <dir>`, set `COMPACT_DIRECTORY=<dir>` first and pass `--directory <dir>` to `compact update`.
+
+   *Trade-off:* a few minutes' download. A complete install still saying `ZKIR not found`: use `compact compile`, not `compactc.bin`.
 
 6. **Stuck in a Linux container on a Mac.** Compile with the native macOS build and copy the output directory into the container.
 
