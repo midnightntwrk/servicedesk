@@ -6,6 +6,7 @@
 // examples/token-transfers/src/test/no-night.test.ts (its imports are relative to that folder).
 // It runs on the example's local network only, never on a public one:
 //
+//   git checkout 8603247
 //   npm ci
 //   cd examples/token-transfers
 //   compact compile +0.36.1 contract/token-transfers.compact contract/managed/token-transfers
@@ -169,8 +170,12 @@ describe('NIGHT circuits with DUST but no NIGHT (ledger 9)', () => {
     // Wait until Nora has enough DUST to pay fees with.
     const t0 = Date.now();
     while ((await balances(nora)).dust === 0n && Date.now() - t0 < 15 * 60_000) await new Promise((r) => setTimeout(r, 5000));
+    if ((await balances(nora)).dust === 0n) throw new Error('Nora has no DUST after 15 minutes: the sponsor registration failed or DUST is not generating');
     await new Promise((r) => setTimeout(r, 60_000)); // a minute more of generation, for the fees
     results.noraAtStart = await balances(nora);
+    // Nora's seed is fixed and the last control pays her NIGHT, so a network that wasn't reset
+    // (npm run env:down) would make this measure a wallet that has NIGHT.
+    if ((results.noraAtStart as { night: bigint }).night !== 0n) throw new Error('Nora already holds NIGHT: reset the local network (npm run env:down && npm run env:up) and run again');
     results.aliceAtStart = await balances(alice);
     save();
 
@@ -186,7 +191,7 @@ describe('NIGHT circuits with DUST but no NIGHT (ledger 9)', () => {
   });
 
   it('deploys token-transfers as Alice', async () => {
-    const deployed: DeployedContract<Contract> = await (deployContract as any)(aliceP, {
+    const deployed: DeployedContract<Contract> = await deployContract(aliceP, {
       compiledContract: CompiledTokenTransfersContract,
       privateStateId: STATE_ID,
       initialPrivateState: {},
