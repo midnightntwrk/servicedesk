@@ -49,7 +49,7 @@ const USAGE = `usage: node check-zkir-crash.mjs [--log <file> | --error '<text>'
 // ---------- facts this check relies on (the runbook's Key identifiers) ----------
 // zkir needs the public parameters bls_midnight_2p<k> for a circuit of up to 2^k rows. It downloads
 // each file once, checks its SHA-256 and keeps it in the cache. This table, k = 0 to 25, is the same in
-// every zkir and zkir-v3 binary from compiler 0.28.0 to 0.36.0; k = 0 to 19 also match files downloaded
+// every zkir and zkir-v3 binary from compiler 0.28.0 to 0.37.0; k = 0 to 19 also match files downloaded
 // on 2026-10-17 (k = 0 to 12 from both hosts).
 const PARAM_SHA256 = [
   '59b30b3114a34ccbbfb599376e178fb8d9b3366cae2174c2f1da20e75847f823', 'bbe04fe3c70d0c138447cb086b4baddc30cb8bb2a004114bc02e6f739516280e',  // k = 0, 1
@@ -68,8 +68,8 @@ const PARAM_SHA256 = [
 ];
 // File size: 192 bytes per row and a 388-byte header (Content-Length on both hosts, k = 4 to 25).
 const paramBytes = (k) => 192 * 2 ** k + 388;
-// zkir's download host when MIDNIGHT_PARAM_SOURCE isn't set: S3 in 0.28.0 to 0.31.1, srs in 0.34.0 and
-// 0.35.0 (no 0.32 or 0.33 was released). srs answers 403 to a request with no User-Agent, and the
+// zkir's download host when MIDNIGHT_PARAM_SOURCE isn't set: S3 in 0.28.0 to 0.31.1, srs from 0.34.0
+// (checked through 0.37.0; no 0.32 or 0.33 was released). srs answers 403 to a request with no User-Agent, and the
 // zkir in 0.31.0 and 0.31.1 sends none, so pointing those at srs fails every time.
 // Overridable so the test can point the script at a local mock.
 const SRS = process.env.CHECK_ZKIR_SRS ?? 'https://srs.midnight.network/';
@@ -91,7 +91,7 @@ const PEAK_MB = [
 const COMPACTC_MB = 228;
 
 // zkir panics that have an issue. Each was reproduced on 2026-10-17 with the versions named, and
-// again on 0.36.0 on 2026-11-07. 0.36.0 ships only zkir-v3 and rejects --feature-zkir-v3, so "build
+// again on 0.36.0 on 2026-11-07 and on 0.36.1 and 0.37.0 on 2026-12-02 (only #299 still panics). 0.36.0 ships only zkir-v3 and rejects --feature-zkir-v3, so "build
 // with the other backend" is no fix there.
 const v3Only = (v) => v !== undefined && vless(v, '0.36.0') === false;
 const PANICS = [
@@ -99,9 +99,9 @@ const PANICS = [
     id: 'jubjub-scalar-equality',
     match: /Unsupported test_eq: JubjubScalar == JubjubScalar/,
     issue: 'LFDT-Minokawa/compact#757',
-    what: () => 'zkir-v3 has no equality test for JubjubScalar values, and compiler 0.34.0 passes `==` and `!=` on JubjubScalar through to it (with --feature-zkir-v3 only). 0.35.0 and 0.36.0 build keys for the same code.',
+    what: () => 'zkir-v3 has no equality test for JubjubScalar values, and compiler 0.34.0 passes `==` and `!=` on JubjubScalar through to it (with --feature-zkir-v3 only). 0.35.0 and later build keys for the same code.',
     fix: () => [
-      'Upgrade to compiler 0.35.0 or later: 0.35.0 builds keys for the same code with and without --feature-zkir-v3, and so does 0.36.0.',
+      'Upgrade to compiler 0.35.0 or later: 0.35.0 builds keys for the same code with and without --feature-zkir-v3, and so does every later version checked (to 0.37.0).',
       'Or, on 0.34.0, compare the values as Field: `assert((r as Field) != (0 as Field), "zero")` builds keys with --feature-zkir-v3.',
       'Or build without --feature-zkir-v3.',
     ],
@@ -110,11 +110,12 @@ const PANICS = [
     id: 'zkir-v3-jubjub-arch',
     match: /ZkStdLibArch must enable jubjub/,
     issue: 'LFDT-Minokawa/compact#616',
-    what: (m, v) => `${v3Only(v) ? 'zkir-v3' : 'with --feature-zkir-v3, zkir'} sets up a circuit without the Jubjub gadgets the circuit needs. What triggers it is a cast to JubjubScalar (\`x as JubjubScalar\`, \`0 as JubjubScalar\`), as in the issue's \`keccak256<JubjubScalar>(0 as JubjubScalar)\`; Secp256k1Point on its own builds keys. Open on 0.34.0 to 0.36.0.`,
+    what: (m, v) => `${v3Only(v) ? 'zkir-v3' : 'with --feature-zkir-v3, zkir'} sets up a circuit without the Jubjub gadgets the circuit needs. What triggers it is a cast to JubjubScalar (\`x as JubjubScalar\`, \`0 as JubjubScalar\`), as in the issue's \`keccak256<JubjubScalar>(0 as JubjubScalar)\`; Secp256k1Point on its own builds keys. Happens on 0.34.0 to 0.36.0; fixed in 0.36.1.`,
     fix: (v) => [
-      'Don\'t cast to JubjubScalar: take the scalar as a JubjubScalar circuit argument or witness, and use default<JubjubScalar> for a zero. With that change the issue\'s own contract builds keys on 0.36.0, and on 0.35.0 with --feature-zkir-v3.',
+      'Upgrade to compiler 0.36.1 or later, which fixes it (the issue\'s contract builds keys on 0.36.1 and 0.37.0). Prove with proof server 9.0.2 or later, which has the same zkir fix.',
+      'Or, on this version, don\'t cast to JubjubScalar: take the scalar as a JubjubScalar circuit argument or witness, and use default<JubjubScalar> for a zero. With that change the issue\'s own contract builds keys on 0.36.0, and on 0.35.0 with --feature-zkir-v3.',
       ...(v3Only(v)
-        ? ['0.36.0 has only the ZKIR v3 backend and rejects --feature-zkir-v3, so building with the other backend is no longer an option.']
+        ? ['0.36.0 and later have only the ZKIR v3 backend and reject --feature-zkir-v3, so building with the other backend is no longer an option.']
         : ['Or build without --feature-zkir-v3: the default backend builds keys for the ecMulGenerator case on 0.34.0 and 0.35.0.']),
     ],
   },
@@ -122,7 +123,7 @@ const PANICS = [
     id: 'constant-out-of-range',
     match: /Trying to convert Fq\((0x[0-9a-fA-F]+)\) to an AssignedBounded less than 2\^(\d+)!/,
     issue: 'LFDT-Minokawa/compact#299',
-    what: (m) => `the circuit casts a value that is fixed at compile time, ${BigInt(m[1])}, to an unsigned type of ${m[2]} bits, and it doesn't fit, so no proof of this circuit could ever be made. zkir stops on it instead of the compiler reporting it. Same on 0.31.1 to 0.36.0, on every backend.`,
+    what: (m) => `the circuit casts a value that is fixed at compile time, ${BigInt(m[1])}, to an unsigned type of ${m[2]} bits, and it doesn't fit, so no proof of this circuit could ever be made. zkir stops on it instead of the compiler reporting it. Same on 0.31.1 to 0.37.0, on every backend.`,
     fix: () => [
       'Find the `as Uint<…>` cast of a constant expression, often a wrap-around such as `((255 as Uint<8>) + (1 as Uint<8>)) as Uint<8>`, and keep the wider type or change the constant. The same cast on a value from an argument or witness compiles, and is checked when proving.',
       'A cast to a smaller Uint doesn\'t wrap around: it fails when the value doesn\'t fit. If the code meant to wrap, the wrap-around has to be written out another way. The panic doesn\'t name the circuit.',
@@ -576,7 +577,7 @@ function decide(inp, m) {
     if (status === -4) {
       if (c.adx === false) {
         d.known = true;
-        d.summary = `zkir was stopped by ${sig} (an illegal instruction). This CPU${c.model ? `, ${c.model},` : ''} doesn't have ADX, and zkir's BLS12-381 arithmetic (blst) uses ADX instructions (adcx, adox) with no fallback, in every x86_64 build checked (0.31.1, 0.34.0 and 0.35.0, default and zkir-v3).`;
+        d.summary = `zkir was stopped by ${sig} (an illegal instruction). This CPU${c.model ? `, ${c.model},` : ''} doesn't have ADX, and zkir's BLS12-381 arithmetic (blst) uses ADX instructions (adcx, adox) with no fallback, in every x86_64 build checked (0.31.1, 0.34.0 and 0.35.0 run without ADX; the 0.36.1 and 0.37.0 zkir-v3 contain the same instructions; default and zkir-v3).`;
         if (c.vm) d.summary += ' The CPU reports the hypervisor flag: this is a virtual machine, and its CPU model hides ADX. The generic models do: qemu64, kvm64, and the x86-64-v2, v3 and v4 levels, which include Proxmox\'s default x86-64-v2-AES.';
         d.fix.push(
           c.vm ? 'Give the VM the host\'s CPU model: Proxmox CPU type `host`, libvirt `<cpu mode=\'host-passthrough\'/>`, QEMU `-cpu host`. Then run this check with --machine in the VM: it should report ADX.' : 'Compile on a machine whose CPU has ADX. Intel Core and Xeon from Broadwell (2014) and AMD from Zen (2017) have it; Intel\'s Atom-class Celeron and Pentium chips up to Tremont (about 2021) and older AMD don\'t. Apple Silicon works with the native arm64 build. Check the machine first with --machine: it reads the flag.',
@@ -633,7 +634,7 @@ function decide(inp, m) {
     d.summary = p ? `zkir panicked at ${p.at}: ${p.message}. That isn't a known panic.` : 'zkir panicked (exit status 101), and the output doesn\'t include the panic message.';
     d.fix.push(
       v3Only(version)
-        ? '0.36.0 has only the ZKIR v3 backend, so there\'s no other backend to try.'
+        ? '0.36.0 and later have only the ZKIR v3 backend, so there\'s no other backend to try.'
         : 'Try the other backend (with or without --feature-zkir-v3): three of the four known panics happen only with --feature-zkir-v3.',
       'Open an issue at LFDT-Minokawa/compact with the contract (or the smallest one that does it), the compiler version and the panic lines.',
     );
