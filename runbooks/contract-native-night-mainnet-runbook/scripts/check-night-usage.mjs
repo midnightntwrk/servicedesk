@@ -32,7 +32,7 @@ const DUST_RUNBOOK = 'https://github.com/midnightntwrk/servicedesk/blob/main/run
 const LOOKUP = 'https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/README.md#error-string-lookup';
 // Re-checked after the ledger 9 upgrade, which didn't turn on the cNIGHT-to-mNIGHT bridge
 // (midnight-docs relnotes/ledger-9.mdx).
-const AS_OF = '2026-11-07, after the ledger 9 upgrade, which left the bridge off';
+const AS_OF = '2026-12-02; the ledger 9 upgrade left the bridge off';
 
 const USAGE = `usage: node check-night-usage.mjs <file.compact | directory | compiled contract dir | contract/index.js>... [--json]
        node check-night-usage.mjs --error '<error text>' | --error - [--network mainnet|preprod|preview|local] [--json]`;
@@ -54,8 +54,8 @@ const OPS = {
 // (node 1.0.0 and 1.0.400, wallet SDK 1.2.0, midnight-js 4.1.1) with a wallet that had DUST and no
 // NIGHT, and a contract that held none; balance follows from the contract holding none.
 const ON_MAINNET = {
-  receive: 'fails in the wallet after proving, before anything is submitted: Wallet.InsufficientFunds: Insufficient funds. A wallet funded through cNIGHT has DUST but no NIGHT on Midnight to pay with.',
-  send: 'is rejected by the node after proving: 1010: Invalid Transaction: Custom error: 194 (BalanceCheckOutOfBounds), shown as SubmissionError: Transaction submission error. The contract holds no NIGHT.',
+  receive: 'fails in the wallet after proving, before anything is submitted: midnight-js 5 shows balanceTx rejected the transaction, with Wallet.InsufficientFunds: Insufficient funds on its cause. A wallet funded through cNIGHT has DUST but no NIGHT on Midnight to pay with.',
+  send: 'is rejected by the node after proving: midnight-js 5 shows submitTx rejected the transaction, with 1010: Invalid Transaction: Custom error: 194 (BalanceCheckOutOfBounds) four causes down. The contract holds no NIGHT.',
   balance: 'reads 0, because the contract holds none, so a check on it takes its "no NIGHT" branch.',
 };
 // NIGHT's token type as the unshielded wallet reports it in InsufficientFundsError.tokenType.
