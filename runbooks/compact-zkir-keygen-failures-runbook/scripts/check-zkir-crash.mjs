@@ -110,6 +110,7 @@ const PANICS = [
     id: 'zkir-v3-jubjub-arch',
     match: /ZkStdLibArch must enable jubjub/,
     issue: 'LFDT-Minokawa/compact#616',
+    fixedIn: '0.36.1',
     what: (m, v) => `${v3Only(v) ? 'zkir-v3' : 'with --feature-zkir-v3, zkir'} sets up a circuit without the Jubjub gadgets the circuit needs. What triggers it is a cast to JubjubScalar (\`x as JubjubScalar\`, \`0 as JubjubScalar\`), as in the issue's \`keccak256<JubjubScalar>(0 as JubjubScalar)\`; Secp256k1Point on its own builds keys. Happens on 0.34.0 to 0.36.0; fixed in 0.36.1.`,
     fix: (v) => [
       'Upgrade to compiler 0.36.1 or later, which fixes it (the issue\'s contract builds keys on 0.36.1 and 0.37.0). Prove with proof server 9.0.2 or later, which has the same zkir fix.',
@@ -577,7 +578,7 @@ function decide(inp, m) {
     if (status === -4) {
       if (c.adx === false) {
         d.known = true;
-        d.summary = `zkir was stopped by ${sig} (an illegal instruction). This CPU${c.model ? `, ${c.model},` : ''} doesn't have ADX, and zkir's BLS12-381 arithmetic (blst) uses ADX instructions (adcx, adox) with no fallback, in every x86_64 build checked (0.31.1, 0.34.0 and 0.35.0 run without ADX; the 0.36.1 and 0.37.0 zkir-v3 contain the same instructions; default and zkir-v3).`;
+        d.summary = `zkir was stopped by ${sig} (an illegal instruction). This CPU${c.model ? `, ${c.model},` : ''} doesn't have ADX, and zkir's BLS12-381 arithmetic (blst) uses ADX instructions (adcx, adox) with no fallback, in every x86_64 build checked (0.31.1, 0.34.0 and 0.35.0 crash without ADX, default and zkir-v3; the 0.36.1 and 0.37.0 zkir-v3 contain the same instructions).`;
         if (c.vm) d.summary += ' The CPU reports the hypervisor flag: this is a virtual machine, and its CPU model hides ADX. The generic models do: qemu64, kvm64, and the x86-64-v2, v3 and v4 levels, which include Proxmox\'s default x86-64-v2-AES.';
         d.fix.push(
           c.vm ? 'Give the VM the host\'s CPU model: Proxmox CPU type `host`, libvirt `<cpu mode=\'host-passthrough\'/>`, QEMU `-cpu host`. Then run this check with --machine in the VM: it should report ADX.' : 'Compile on a machine whose CPU has ADX. Intel Core and Xeon from Broadwell (2014) and AMD from Zen (2017) have it; Intel\'s Atom-class Celeron and Pentium chips up to Tremont (about 2021) and older AMD don\'t. Apple Silicon works with the native arm64 build. Check the machine first with --machine: it reads the flag.',
@@ -625,6 +626,13 @@ function decide(inp, m) {
     for (const known of PANICS) {
       const mm = p && known.match.exec(p.message);
       if (!mm) continue;
+      // Past the version that fixed it, the same message is a regression or a new trigger, not the known case.
+      if (known.fixedIn && version !== undefined && vless(version, known.fixedIn) === false) {
+        d.summary = `zkir panicked with "${mm[0]}", the message of ${known.issue}, which is fixed in ${known.fixedIn}. This compile used ${version}, so it isn't the known case: a regression or another trigger.`;
+        d.fix.push(`Open an issue at LFDT-Minokawa/compact with the contract (or the smallest one that does it), the compiler version and the panic lines, and mention ${known.issue}.`);
+        d.refs.push(known.issue);
+        return d;
+      }
       d.known = true;
       d.summary = `zkir panicked: ${known.what(mm, version)}`;
       d.fix.push(...known.fix(version));
