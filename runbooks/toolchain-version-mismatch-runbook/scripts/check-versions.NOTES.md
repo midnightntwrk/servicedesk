@@ -328,3 +328,9 @@ midnight-js 5.0.1 (`@midnight-ntwrk`) and 5.0.3 (`@midnightntwrk`) both pin comp
 0.21.0. compact-js 6.0.0 (`@midnightntwrk/compact-js`, 2026-12-02) moves ledger 9 to runtime 0.22, and
 midnightntwrk/midnight-js#1784 (merged 2026-12-02) moves midnight-js main to it, so the era row now reads the
 5.0.1 package instead of `era.ts` on main. Filed as servicedesk#357.
+
+servicedesk#357 was closed on 2026-12-02 as a version mismatch, not a bug, with the docs to follow once a
+compatible midnight-js is published, so the runbook no longer has a row on it: the support matrix rows
+(compiler 0.36.1, runtime 0.21.0) change when that happens. On 2026-12-03 `@midnightntwrk/midnight-js-protocol`
+6.0.0 was on npm, pinning `@midnight-ntwrk/compact-runtime` 0.22.0 and `@midnightntwrk/compact-js` 6.1.0,
+while `midnight-js`, `midnight-js-contracts` and `testkit-js` were still 5.0.3 and the matrix still listed 5.0.1.

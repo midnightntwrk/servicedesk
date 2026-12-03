@@ -22,7 +22,7 @@ review_when:
   - "A network leaves the ledger 9 set, or a new ledger era starts: re-check the Symptom table, Remediation 2 and 6, and the script's era rules."
   - "midnight-js changes how it refuses a contract (EraMismatchError reasons) or drops the ledger 8 path: re-check Symptom and Remediation 6."
   - "A compiler release changes the ZKIR format or removes a flag: re-check Remediation 5 and the usage-line row."
-  - "A midnight-js release loads runtime 0.22 (servicedesk#357 closes) or the matrix moves to toolchain 0.37: re-check the Version mismatch row, Remediation 2 and the era row."
+  - "The support matrix moves to toolchain 0.37 and a midnight-js that loads runtime 0.22 (the matrix rows flag it): re-check the Version mismatch row, Remediation 2 and the era row."
 ---
 
 # Runbook: Toolchain and package version mismatch
@@ -43,7 +43,7 @@ Nothing has been submitted yet. **Measured**: each row was reproduced unless it 
 | `EraMismatchError` with reason `unwrapped-ledger9-contract`: a bare contract instance with a ledger 9 build | Wrap it with `CompiledContract.make`, as the message says |
 | `EraMismatchError` with reason `ledger8-artifacts-in-ledger9-container`: the ZK config provider serves a ledger 8 build | Point the provider at the ledger 9 output (Remediation 2); Remediation 6 only for a ledger 8 build you meant to use |
 | `ZkArtifactIntegrityError: no ZK artifact manifest (compiler/contract-manifest.json) was found` | Ledger 9 build: serve its `compiler/` from the same base as `keys/` and `zkir/`. Ledger 8 build: Remediation 6 |
-| `CompactError: Version mismatch: compiled code expects X, runtime is Y` on import | X isn't the matrix runtime: Remediation 1 and 2 together. X is: Remediation 1 and 3. X is 0.22.0: compiler 0.37, which no midnight-js release loads yet ([servicedesk#357](https://github.com/midnightntwrk/servicedesk/issues/357)) |
+| `CompactError: Version mismatch: compiled code expects X, runtime is Y` on import | X isn't the matrix runtime: Remediation 1 and 2 together. X is: Remediation 1 and 3. X is 0.22.0: a compiler 0.37 build, which midnight-js 5 can't load ([servicedesk#357](https://github.com/midnightntwrk/servicedesk/issues/357)): Remediation 2, until the matrix lists a midnight-js for runtime 0.22 |
 | `ContractConfigurationError: Failed to configure constructor context with coin public key`: midnight-js 4 with a newer contract | Remediation 1 and 2 |
 | `Error: expected instance of ContractMaintenanceAuthority` (reproduced with midnight-js 4 only) | Remediation 3 |
 | `SyntaxError: … does not provide an export named 'Clock'` from `wallet-sdk-utilities` | Remediation 4 |
@@ -164,7 +164,6 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Preprod is on ledger 9, like Mainnet and Preview | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preprod network node (ledger 9)` |
 | Preview relaunched as a new chain | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preview relaunched as a new chain` |
 | midnight-js 5.0.1 places runtime 0.16 on ledger 8 and 0.21 on ledger 9, and no other | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `'0.16': 'v8',` `'0.21': 'v9'` |
-| No released midnight-js loads a compiler 0.37 build yet | `issue:midnightntwrk/servicedesk#357` | `open` |
 | The EraMismatchError reasons in the Symptom table | `github:midnightntwrk/midnight-js/packages/contracts/src/errors.ts` | `'ledger8-deploy-on-ledger9-network'` `'ledger8-maintenance-on-ledger9-network'` `'ledger9-artifact-on-ledger8-network'` `'unknown-artifact-runtime-version'` `'ledger8-artifacts-in-ledger9-container'` `'unwrapped-ledger9-contract'` |
 | A missing manifest is refused unless the provider is told otherwise | `github:midnightntwrk/midnight-js/packages/utils/src/zk-artifact-manifest.ts` | `no ZK artifact manifest (` `'require-if-present'` |
 | The runtime's import check and its message | `npm:@midnight-ntwrk/compact-runtime/dist/version.js` | `export const checkRuntimeVersion` `Version mismatch: compiled code expects` |
