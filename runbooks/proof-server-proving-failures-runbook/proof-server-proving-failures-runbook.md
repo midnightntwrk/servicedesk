@@ -20,6 +20,7 @@ error_strings:
   - "Unsupported ZKIR tag"
   - "Giving up."
   - "bash: --: invalid option"
+  - "bash: -c: option requires an argument"
   - "Invalid protocol scheme"
   - "UND_ERR_INVALID_ARG: invalid content-length header"
 review_when:
@@ -57,7 +58,7 @@ Two clients talk to the proof server and report the same failure differently. mi
 | The container exits with code 1 after `Failed to fetch data from https://srs.midnight.network/… Giving up.` | Remediation 2 |
 | The container runs, but its log ends in `Fetching '…' - … bytes downloaded` and never says `listening on` | Remediation 2 |
 | Every new container downloads its keys again | Remediation 1 (the volume path) |
-| The container exits with code 2 at once, `bash: --: invalid option` (8.x and 9.0.0 only) | Remediation 1 |
+| The container exits with code 2 at once, `bash: --: invalid option` or, after `-v`, `bash: -c: option requires an argument` (8.x and 9.0.0 only) | Remediation 1 |
 | The container exits with code 137 and `docker inspect` shows `"OOMKilled": true` | Remediation 6 |
 
 `console.error(err)` prints the wallet's cause chain; `err.message` doesn't. In a midnight-js error, read the `cause` chain the same way.

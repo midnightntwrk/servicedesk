@@ -38,9 +38,9 @@ import { spawnSync } from 'node:child_process';
 
 const MATRIX_URL =
   'https://raw.githubusercontent.com/midnightntwrk/midnight-docs/main/docs/relnotes/support-matrix.json';
-// Used only when the matrix can't be read. Point-in-time: midnight-docs main, 2026-11-09
-// (9.0.0 on preview, preprod and mainnet since midnightntwrk/midnight-docs#1669).
-const MATRIX_FALLBACK = '9.0.0';
+// Used only when the matrix can't be read. Point-in-time: midnight-docs main, 2026-12-02
+// (9.0.2 on preview, preprod and mainnet).
+const MATRIX_FALLBACK = '9.0.2';
 const NETWORKS = ['preview', 'preprod', 'mainnet'];
 // Major version of a proof server version or image tag ("9.0.0", "9.0.0-amd64"); NaN if none.
 const major = (s) => Number((/^v?(\d+)\./.exec(String(s ?? '')) ?? [])[1]);
@@ -384,12 +384,12 @@ function dockerChecks(base, expected, reachable) {
         const line = log.split('\n').reverse().find((l) => /Failed to fetch data from|Giving up/.test(l)) ?? '';
         add(`${label} state`, `exited ${st.ExitCode}`, 'running', 'FAIL', 'key download failed');
         fix(`${name} gave up downloading its keys and exited: ${line.trim().slice(0, 160)}. Keep the keys in a volume (-v midnight-zk-params:${cacheVolumeDir(env)}) and start it again: completed files are kept, so each restart only fetches what's missing. Behind a firewall, allow srs.midnight.network or set MIDNIGHT_PARAM_SOURCE to a mirror.`);
-      } else if (/invalid option|command not found/.test(log)) {
+      } else if (/invalid option|option requires an argument|command not found/.test(log)) {
         add(`${label} state`, `exited ${st.ExitCode}`, 'running', 'FAIL', 'bad command');
         const why = passesArgs(d)
           ? 'Arguments after the image name go to midnight-proof-server when the first one is a flag (`-v`, `--port 7000`), or run as a command otherwise; check the spelling'
           : "Arguments given after the image name go to the image's `bash -c`; pass no command, and set options with environment variables (or use proof server 9.0.2, whose entrypoint passes flags on)";
-        fix(`${name} exited at once: ${log.trim().split('\n').find((l) => /invalid option|command not found/.test(l))?.trim().slice(0, 120)}. ${why}.`);
+        fix(`${name} exited at once: ${log.trim().split('\n').find((l) => /invalid option|option requires an argument|command not found/.test(l))?.trim().slice(0, 120)}. ${why}.`);
       } else {
         add(`${label} state`, `exited ${st.ExitCode}`, 'running', serves ? 'FAIL' : 'INFO', st.FinishedAt?.slice(0, 19) ?? '');
         if (serves) fix(`${name} is not running (exit ${st.ExitCode}). Read \`docker logs ${name}\`, then start it again.`);

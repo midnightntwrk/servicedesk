@@ -148,6 +148,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `Unsupported ZKIR tag` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
 | `Giving up.` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
 | `bash: --: invalid option` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
+| `bash: -c: option requires an argument` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
 | `Invalid protocol scheme` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
 | `UND_ERR_INVALID_ARG: invalid content-length header` | [Proof server and proving failures](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) |
 | `balanceTx rejected the transaction` (midnight-js 5): read its cause. `Wallet.InsufficientFunds: Insufficient funds` there, on Mainnet, from a circuit that takes NIGHT | [Contract circuits that move NIGHT fail on Mainnet](contract-native-night-mainnet-runbook/contract-native-night-mainnet-runbook.md) |
