@@ -3,7 +3,7 @@
  * check-night-usage.mjs: finds the circuits in a Compact contract that move NIGHT, the native
  * token, and explains the errors they give on Mainnet.
  *
- * On Mainnet, NIGHT is held on Cardano as cNIGHT, which generates DUST on Midnight. As of 2026-10-19 a
+ * On Mainnet, NIGHT is held on Cardano as cNIGHT, which generates DUST on Midnight. As of 2026-12-02 a
  * Mainnet wallet funded that way has DUST and no NIGHT on Midnight, the docs say native mNIGHT hasn't
  * launched, and no NIGHT moved in the Mainnet transactions sampled for the runbook. So a circuit that
  * takes NIGHT from the caller fails in the wallet, one that pays NIGHT out of a contract that was never
@@ -32,7 +32,7 @@ const DUST_RUNBOOK = 'https://github.com/midnightntwrk/servicedesk/blob/main/run
 const LOOKUP = 'https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/README.md#error-string-lookup';
 // Re-checked after the ledger 9 upgrade, which didn't turn on the cNIGHT-to-mNIGHT bridge
 // (midnight-docs relnotes/ledger-9.mdx).
-const AS_OF = '2026-11-07, after the ledger 9 upgrade, which left the bridge off';
+const AS_OF = '2026-12-02; the ledger 9 upgrade left the bridge off';
 
 const USAGE = `usage: node check-night-usage.mjs <file.compact | directory | compiled contract dir | contract/index.js>... [--json]
        node check-night-usage.mjs --error '<error text>' | --error - [--network mainnet|preprod|preview|local] [--json]`;
@@ -50,12 +50,13 @@ const OPS = {
   unshieldedBalanceGt: 'balance',
   unshieldedBalanceLte: 'balance',
 };
-// What each kind of use does on Mainnet. receive and send were run on 2026-10-19 on a local network
-// (node 1.0.0 and 1.0.400, wallet SDK 1.2.0, midnight-js 4.1.1) with a wallet that had DUST and no
-// NIGHT, and a contract that held none; balance follows from the contract holding none.
+// What each kind of use does on Mainnet. receive and send were run on 2026-12-02 on a local ledger 9
+// network (node 2.1.101, wallet SDK 2.0.1, midnight-js 5.0.1) with a wallet that had DUST and no
+// NIGHT, and a contract that held none; balance follows from the contract holding none. The first
+// run, on 2026-10-19 (node 1.0.x, midnight-js 4.1.1), is in check-night-usage.NOTES.md.
 const ON_MAINNET = {
-  receive: 'fails in the wallet after proving, before anything is submitted: Wallet.InsufficientFunds: Insufficient funds. A wallet funded through cNIGHT has DUST but no NIGHT on Midnight to pay with.',
-  send: 'is rejected by the node after proving: 1010: Invalid Transaction: Custom error: 194 (BalanceCheckOutOfBounds), shown as SubmissionError: Transaction submission error. The contract holds no NIGHT.',
+  receive: 'fails in the wallet after proving, before anything is submitted: midnight-js 5 shows balanceTx rejected the transaction, with Wallet.InsufficientFunds: Insufficient funds on its cause. A wallet funded through cNIGHT has DUST but no NIGHT on Midnight to pay with.',
+  send: 'is rejected by the node after proving: midnight-js 5 shows submitTx rejected the transaction, with 1010: Invalid Transaction: Custom error: 194 (BalanceCheckOutOfBounds) four causes down. The contract holds no NIGHT.',
   balance: 'reads 0, because the contract holds none, so a check on it takes its "no NIGHT" branch.',
 };
 // NIGHT's token type as the unshielded wallet reports it in InsufficientFundsError.tokenType.
@@ -514,7 +515,10 @@ export function explainError(text, network) {
     const has194 = /Custom error:\s*194\b|Invalid\.BalanceCheckOutOfBounds/.test(t);
     const scan = `run this checker on the contract: if it lists '${circuit}' as a NIGHT ${method === 'balanceTx' ? 'receive' : 'send'}, this is the runbook.`;
     if (method === 'proveTx') return { verdict: null, circuit, summary: `Proving failed for circuit '${circuit}', before the wallet or the node saw the transaction, so this isn't the NIGHT problem. See the proof server runbook.`, next: LOOKUP };
-    if (testnet) return { verdict: null, circuit, summary: `On ${network} this isn't the Mainnet problem. If circuit '${circuit}' moves NIGHT, the wallet or the contract has too little tNIGHT: send tNIGHT to the paying wallet's unshielded address (the faucet does this).` };
+    const code = /Custom error:\s*(\d+)/.exec(t)?.[1];
+    if (code && code !== '194') return { verdict: null, circuit, summary: `The node rejected circuit '${circuit}' with code ${code}, not 194, so this isn't the NIGHT problem: decode it with the node rejection codes runbook.`, next: LOOKUP };
+    if (testnet && method === 'submitTx') return { verdict: null, circuit, summary: `On ${network} this isn't the Mainnet problem. If circuit '${circuit}' sends NIGHT, the contract holds too little tNIGHT (194 checks the contract, not the caller): fund the contract first by calling the circuit that pays tNIGHT into it, then retry. Topping up the wallet won't help.` };
+    if (testnet) return { verdict: null, circuit, summary: `On ${network} this isn't the Mainnet problem. If circuit '${circuit}' takes NIGHT, the paying wallet has too little tNIGHT: send tNIGHT to its unshielded address (the faucet does this).` };
     if ((method === 'balanceTx' && insufficient) || (method === 'submitTx' && has194)) {
       return { verdict: 'maybe', circuit, summary: `midnight-js 5 reports ${method === 'balanceTx' ? 'the wallet short of a token' : 'the node rejecting the call with 194 (Invalid.BalanceCheckOutOfBounds)'} for circuit '${circuit}'. Its error no longer carries the token type, so the circuit decides: ${scan}` };
     }

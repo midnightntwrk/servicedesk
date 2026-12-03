@@ -376,3 +376,34 @@ bundle on two errors shaped like the wallet SDK's: an `InsufficientFundsError` w
 
 The checker now matches `(balanceTx|submitTx|proveTx) rejected the transaction (circuit '…')` and
 decides by the circuit name. `test-check-night-usage.mjs`: 85 of 85 (8 new cases).
+
+## Ledger 9 run (2026-12-02)
+
+`no-night.test.ts` ported to midnight-examples main at `8603247` (midnight-js 5.0.1, `@midnightntwrk/wallet-sdk`
+2.0.1, `token-transfers` compiled with Compact 0.36.1) and run on the example's local network: node 2.1.101,
+indexer-standalone 4.4.101, proof server 9.0.2. Changes from the ledger 8 version: midnight-examples' Dave
+(`00…0d`) is now a genesis wallet with NIGHT, so the wallet with DUST and no NIGHT is a fresh seed
+(sha256 of `no-night experiment: nora`), funded the same way (a sponsor gets 100,000 NIGHT from Alice and
+registers it for DUST with Nora's DUST address as the receiver); `setNetworkId` is gone; the funding helpers
+come from `@midnightntwrk/mnkit-wallet`; private state is set with `privateStateProvider.forContract(address)`.
+The first run stopped at that last step (`setContractAddress is not a function`) and is not counted.
+
+Second run, all six steps passed; at the start Nora had 0 NIGHT and DUST, Alice had NIGHT:
+
+| Call | Result | Time | Error, every level of `err.cause` |
+| --- | --- | --- | --- |
+| Nora `receiveNightTokens(5000)` | fails | 0.9 s | `ProviderFailedError: balanceTx rejected the transaction (circuit 'receiveNightTokens')…` / `(FiberFailure) Wallet.InsufficientFunds: Insufficient funds` / `Wallet.InsufficientFunds: Insufficient funds` |
+| Nora `sendNightTokensToUser(2000)`, contract holds no NIGHT | fails | 3.2 s | `ProviderFailedError: submitTx rejected the transaction (circuit 'sendNightTokensToUser')…` / `(FiberFailure) SubmissionError: Transaction submission error` / `SubmissionError: Transaction submission error` / `SubmissionError: Transaction submission failed` / `RpcError: 1010: Invalid Transaction: Custom error: 194` |
+| Alice (has NIGHT) `sendNightTokensToUser(2000)`, contract holds no NIGHT | fails | 2.9 s | the same chain, 194 |
+| Alice `receiveNightTokens(5000)` (control) | `SucceedEntirely` | 21.8 s | Alice's NIGHT down 5,000 STAR |
+| Nora `sendNightTokensToUser(2000)`, contract now holds NIGHT (control) | `SucceedEntirely` | 22.7 s | Nora's NIGHT 0 → 2,000 STAR |
+
+Every cause serializes as `{}` with `JSON.stringify`: midnight-js 5 redacts the provider's failure, so the
+`tokenType` midnight-js 4.1.1 exposed is no longer there, and the circuit name decides. Nora's DUST kept
+rising at its generation rate through both failures, so neither was charged.
+
+The checker on the same build: `check-night-usage.mjs contract/managed/token-transfers` lists
+`receiveNightTokens` (receive) and `sendNightTokensToUser` (send), certain, exit 2; the source scan gives the
+same two. `--error` with each failure's printed message chain, and with the first line only: on mainnet exit 3,
+naming the circuit and saying the circuit decides; on preprod exit 0 with the tNIGHT advice. `test-check-night-usage.mjs`:
+85 of 85.
