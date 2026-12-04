@@ -312,3 +312,25 @@ deployed before the fork (needs one on Mainnet, or a network that forks).
   rejects with `Unsupported ZKIR tag`, per the proof server runbook) passed as OK. It is now a
   `MISMATCH` with a fix to recompile. Same scratch project: `[v3-generic]` exits 0, `[v3]`
   exits 2.
+
+## Compiler 0.37.0 ahead of midnight-js (2026-12-02)
+
+Compact toolchain 0.37.0 was released on 2026-12-01 and is what a bare `compact update` installs. Its output
+calls `checkRuntimeVersion('0.22.0')`. midnight-examples' token-transfers (main at `8603247`, midnight-js
+5.0.1, `@midnight-ntwrk/compact-runtime` 0.21.0), with its pragma changed to `>= 0.28`, compiled with
+`+0.37.0 --skip-zk` and failed on import: `CompactError: Version mismatch: compiled code expects 0.22.0,
+runtime is 0.21.0`. The `+0.36.1` build imported. With the example's own `pragma language_version 0.28;`,
+0.37.0 refuses to compile (`language version 0.29.0 mismatch`). `check-versions.mjs --network preprod` on the
+0.37.0 build: `Compiled contract wants runtime 0.22.0 … MISMATCH built by an unsupported compiler`, and the
+fix to rebuild with `+0.36.1`.
+
+midnight-js 5.0.1 (`@midnight-ntwrk`) and 5.0.3 (`@midnightntwrk`) both pin compact-js 3.0.2 and runtime
+0.21.0. compact-js 6.0.0 (`@midnightntwrk/compact-js`, 2026-12-02) moves ledger 9 to runtime 0.22, and
+midnightntwrk/midnight-js#1784 (merged 2026-12-02) moves midnight-js main to it, so the era row now reads the
+5.0.1 package instead of `era.ts` on main. Filed as servicedesk#357.
+
+servicedesk#357 was closed on 2026-12-02 as a version mismatch, not a bug, with the docs to follow once a
+compatible midnight-js is published, so the runbook no longer has a row on it: the support matrix rows
+(compiler 0.36.1, runtime 0.21.0) change when that happens. On 2026-12-03 `@midnightntwrk/midnight-js-protocol`
+6.0.0 was on npm, pinning `@midnight-ntwrk/compact-runtime` 0.22.0 and `@midnightntwrk/compact-js` 6.1.0,
+while `midnight-js`, `midnight-js-contracts` and `testkit-js` were still 5.0.3 and the matrix still listed 5.0.1.

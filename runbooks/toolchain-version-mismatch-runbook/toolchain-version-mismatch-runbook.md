@@ -4,7 +4,7 @@ when_to_use: "A contract compiles, then fails on import, while midnight-js build
 audience: "developers support-agents"
 owner: "mn-servicedesk"
 compiled: "2026-10-05"
-last_reviewed: "2026-11-25"
+last_reviewed: "2026-12-02"
 error_strings:
   - "EraMismatchError"
   - "ledger8-deploy-on-ledger9-network"
@@ -22,11 +22,12 @@ review_when:
   - "A network leaves the ledger 9 set, or a new ledger era starts: re-check the Symptom table, Remediation 2 and 6, and the script's era rules."
   - "midnight-js changes how it refuses a contract (EraMismatchError reasons) or drops the ledger 8 path: re-check Symptom and Remediation 6."
   - "A compiler release changes the ZKIR format or removes a flag: re-check Remediation 5 and the usage-line row."
+  - "The support matrix moves to toolchain 0.37 and a midnight-js that loads runtime 0.22 (the matrix rows flag it): re-check the Version mismatch row, Remediation 2 and the era row."
 ---
 
 # Runbook: Toolchain and package version mismatch
 
-A contract compiles, then fails on import, while midnight-js builds the deploy, or at the proof server, because part of the stack isn't the support matrix's set for the network. Usually a pre-fork project still has the ledger 8 set, or a partial upgrade mixed the two. Find the part with one read-only script, then pin the matrix set and recompile.
+A contract compiles, then fails on import, while midnight-js builds the deploy, or at the proof server, because part of the stack isn't the support matrix's set for the network. Usually a pre-fork project still has the ledger 8 set, or a partial upgrade mixed them. Find it with one read-only script, then pin the matrix set and recompile.
 
 Each fact is in Key identifiers with its source. A claim marked **measured**, **reported**, **inferred** or **not tested** has none, so trust it less.
 
@@ -42,7 +43,7 @@ Nothing has been submitted yet. **Measured**: each row was reproduced unless it 
 | `EraMismatchError` with reason `unwrapped-ledger9-contract`: a bare contract instance with a ledger 9 build | Wrap it with `CompiledContract.make`, as the message says |
 | `EraMismatchError` with reason `ledger8-artifacts-in-ledger9-container`: the ZK config provider serves a ledger 8 build | Point the provider at the ledger 9 output (Remediation 2); Remediation 6 only for a ledger 8 build you meant to use |
 | `ZkArtifactIntegrityError: no ZK artifact manifest (compiler/contract-manifest.json) was found` | Ledger 9 build: serve its `compiler/` from the same base as `keys/` and `zkir/`. Ledger 8 build: Remediation 6 |
-| `CompactError: Version mismatch: compiled code expects X, runtime is Y` on import | X isn't the matrix runtime: Remediation 1 and 2 together. X is: Remediation 1 and 3 |
+| `CompactError: Version mismatch: compiled code expects X, runtime is Y` on import | X isn't the matrix runtime: Remediation 1 and 2 together. X is: Remediation 1 and 3. X is 0.22.0: a compiler 0.37 build, which midnight-js 5 can't load ([servicedesk#357](https://github.com/midnightntwrk/servicedesk/issues/357)): Remediation 2, until the matrix lists a midnight-js for runtime 0.22 |
 | `ContractConfigurationError: Failed to configure constructor context with coin public key`: midnight-js 4 with a newer contract | Remediation 1 and 2 |
 | `Error: expected instance of ContractMaintenanceAuthority` (reproduced with midnight-js 4 only) | Remediation 3 |
 | `SyntaxError: … does not provide an export named 'Clock'` from `wallet-sdk-utilities` | Remediation 4 |
@@ -71,7 +72,7 @@ The matrix lists one set per network. Five couplings turn a part outside that se
 
 ## Before you start
 
-- **You need** Node 20 or later, the DApp directory with its installed `node_modules`, the compiler output directory, and which network you deploy to.
+- **You need** Node 20 or later, the DApp directory with its `node_modules`, the compiler output, and the target network.
 - **Safety.** Diagnose only reads files and asks for versions; nothing is signed or submitted. The script reads a Blockfrost project id only from `BLOCKFROST_PROJECT_ID` and never prints it. Remediation changes dependencies: commit first, and review the lockfile diff.
 
 ## Diagnose
@@ -87,7 +88,7 @@ The matrix lists one set per network. Five couplings turn a part outside that se
 
    Add `--proof-server http://localhost:6300` to check the proof server, and `--rpc <node RPC URL>` to check the node's ledger. Only a Blockfrost `--rpc` URL needs `BLOCKFROST_PROJECT_ID`.
 
-   Expect exit 0. Exit 2 means a `MISMATCH` (shown to break, or can't load), each with a fix under "What to do". `DIFFERS` is untested, not shown to break: move it to the matrix, but look elsewhere for the cause. Exit 1 means it couldn't run (for example no `node_modules`), never a verdict. Yarn Plug'n'Play skips the package rows. With `--rpc`, a node on another era than `--network` means the wrong network or URL.
+   Expect exit 0. Exit 2 means a `MISMATCH` (shown to break), each with a fix under "What to do". `DIFFERS` isn't shown to break: move it to the matrix, but look elsewhere for the cause. Exit 1: it couldn't run. Yarn Plug'n'Play skips the package rows. With `--rpc`, a node on another era than `--network` means the wrong network or URL.
 
    A `WARN` "ledger 8 build: calls to pre-fork contracts only" is fine only for Remediation 6; otherwise recompile.
 
@@ -103,17 +104,17 @@ The matrix lists one set per network. Five couplings turn a part outside that se
    curl -s http://localhost:6300/version
    ```
 
-   Compare each value with your network's column on the [support matrix](https://docs.midnight.network/relnotes/support-matrix). Two copies of the on-chain runtime or `compact-runtime` under different paths is coupling 4, except midnight-js 5's own `compact-runtime-ledger8` copy (use `pnpm why` or `yarn why` on those managers). In the `.bzkir` header, `ir-source[v2]` is a build from before 0.36, and `ir-source[v3]` without `-generic` is 0.31.1 with `--feature-zkir-v3`, which the matrix proof server rejects (Remediation 5). `--skip-zk` writes no `.bzkir`.
+   Compare each with the [support matrix](https://docs.midnight.network/relnotes/support-matrix). Two copies of the on-chain runtime or `compact-runtime` under different paths is coupling 4, except midnight-js 5's own `compact-runtime-ledger8` copy (use `pnpm why` or `yarn why` on those managers). In the `.bzkir` header, `ir-source[v2]` is a build from before 0.36, and `ir-source[v3]` without `-generic` is 0.31.1 with `--feature-zkir-v3`, which the matrix proof server rejects (Remediation 5). `--skip-zk` writes no `.bzkir`.
 
 3. **Everything matches and it still fails?** Not this runbook: Stop and escalate.
 
 ## Remediation
 
-1. **Pin the matrix set exactly.** Take versions from the matrix (the check prints the set), not `npm view` or an unpinned install, which give whatever `latest` is. Use exact versions in `package.json` and commit the lockfile. Coming from midnight-js 4, follow midnight-js's [v5.0.0 migration guide](https://github.com/midnightntwrk/midnight-js/blob/main/docs/releases/v5.0.0/migration-guide.md). Match the runtime and the contract to the matrix, not to each other: do it with Remediation 2.
+1. **Pin the matrix set exactly.** Take versions from the matrix (the check prints the set), not `latest` from npm or an unpinned install. Use exact versions in `package.json` and commit the lockfile. Coming from midnight-js 4, follow midnight-js's [v5.0.0 migration guide](https://github.com/midnightntwrk/midnight-js/blob/main/docs/releases/v5.0.0/migration-guide.md). Match the runtime and the contract to the matrix, not to each other: do it with Remediation 2.
 
    *Trade-off:* re-run the check whenever the matrix moves.
 
-2. **Recompile with the matrix compiler.** `compact update <version>`, then `compact compile +<version> <src> <out>`, and rebuild every artefact: an old build keeps its runtime. For Remediation 6, keep 0.31.1 beside the default with `compact update 0.31.1 --no-set-default`.
+2. **Recompile with the matrix compiler.** `compact update <version>` (a bare `compact update` installs the newest, which can be ahead of the matrix), then `compact compile +<version> <src> <out>`, and rebuild every artefact: an old build keeps its runtime. For Remediation 6, keep 0.31.1 beside the default with `compact update 0.31.1 --no-set-default`.
 
    *Trade-off:* a contract already deployed from a ledger 8 build keeps its ledger 8 keys until a maintenance update with the new build.
 
@@ -123,13 +124,13 @@ The matrix lists one set per network. Five couplings turn a part outside that se
 
 4. **Install the wallet SDK as one set, from one scope.** Use the `wallet-sdk` umbrella at the matrix version, from one npm scope. For `Clock` (facade 4.1.0), update `wallet-sdk-utilities` to 1.2.1 or later and drop any pin holding 1.2.0 ([servicedesk#88](https://github.com/midnightntwrk/servicedesk/issues/88)).
 
-   *Trade-off:* none beyond a reinstall.
+   *Trade-off:* reinstalling.
 
-5. **Match the proof server to the compiler.** Run the proof server version the matrix lists (`curl -s <proof server>/version` shows yours; the [proof server runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) shows how to start it), and drop `--feature-zkir-v3` from build scripts: 0.36 always writes ZKIR v3 and rejects the flag, and a 0.31.1 build with it can't be proved.
+5. **Match the proof server to the compiler.** Run the proof server version the matrix lists (`curl -s <proof server>/version` shows yours; the [proof server runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md) shows how to start it), and drop `--feature-zkir-v3` from build scripts: 0.36 rejects it, and a 0.31.1 build with it can't be proved.
 
-   *Trade-off:* it moves every project sharing that proof server.
+   *Trade-off:* it moves every project sharing it.
 
-6. **Call a contract deployed before the fork, on Mainnet or Preprod.** Preview relaunched as a new chain, so its old contracts are gone: recompile and redeploy. A contract deployed while its network was on ledger 8 can still be called with its ledger 8 build; a new deploy or maintenance update needs a ledger 9 build. From midnight-js 5 a ledger 8 build needs `NodeZkConfigProvider(dir, { verify: 'require-if-present' })`, since compiler 0.31.1 writes no manifest, and `new Contract(witnesses)`, not a `CompiledContract`. Lay out its dependencies as the migration guide's "Dependencies of a ledger 8 contract" says. The check then reports the build as `WARN` and exits 0. **Not tested**: a call to a real pre-fork contract.
+6. **Call a contract deployed before the fork, on Mainnet or Preprod.** Preview's old contracts are gone (a new chain): recompile and redeploy. A contract deployed while its network was on ledger 8 can still be called with its ledger 8 build; a new deploy or maintenance update needs a ledger 9 build. From midnight-js 5 a ledger 8 build needs `NodeZkConfigProvider(dir, { verify: 'require-if-present' })`, since compiler 0.31.1 writes no manifest, and `new Contract(witnesses)`, not a `CompiledContract`. Lay out its dependencies as the migration guide's "Dependencies of a ledger 8 contract" says. The check then reports the build as `WARN` and exits 0. **Not tested**: a call to a real pre-fork contract.
 
    *Trade-off:* the contract keeps its ledger 8 keys until a ledger 9 build and a maintenance update.
 
@@ -162,7 +163,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Every network's proof server | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "proof-server-9.0.2"` |
 | Preprod is on ledger 9, like Mainnet and Preview | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preprod network node (ledger 9)` |
 | Preview relaunched as a new chain | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preview relaunched as a new chain` |
-| midnight-js 5 places runtime 0.16 on ledger 8 and 0.21 on ledger 9, and no other | `github:midnightntwrk/midnight-js/packages/contracts/src/internal/era.ts` | `'0.16': 'v8'` `'0.21': 'v9'` |
+| midnight-js 5.0.1 places runtime 0.16 on ledger 8 and 0.21 on ledger 9, and no other | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `'0.16': 'v8',` `'0.21': 'v9'` |
 | The EraMismatchError reasons in the Symptom table | `github:midnightntwrk/midnight-js/packages/contracts/src/errors.ts` | `'ledger8-deploy-on-ledger9-network'` `'ledger8-maintenance-on-ledger9-network'` `'ledger9-artifact-on-ledger8-network'` `'unknown-artifact-runtime-version'` `'ledger8-artifacts-in-ledger9-container'` `'unwrapped-ledger9-contract'` |
 | A missing manifest is refused unless the provider is told otherwise | `github:midnightntwrk/midnight-js/packages/utils/src/zk-artifact-manifest.ts` | `no ZK artifact manifest (` `'require-if-present'` |
 | The runtime's import check and its message | `npm:@midnight-ntwrk/compact-runtime/dist/version.js` | `export const checkRuntimeVersion` `Version mismatch: compiled code expects` |
