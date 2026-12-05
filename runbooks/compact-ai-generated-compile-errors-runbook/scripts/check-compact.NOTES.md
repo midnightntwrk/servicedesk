@@ -4,6 +4,60 @@ How the [Compact compile errors runbook](../compact-ai-generated-compile-errors-
 reproduced, what the checker does, and how it was tested and reviewed. **The user runs it** on their
 own contracts; it never edits them.
 
+## Compiler 0.37.0 as the network compiler (2026-12-05)
+
+Since midnight-docs `34c8bc4a6e` (2026-12-05) the support matrix lists Compact toolchain 0.37.0
+(language 0.29.0, runtime 0.22.0) for every network (servicedesk#361), so the checker and the runbook
+now target 0.37.0.
+
+- **How it was compiled.** compactc-v0.37.0 (`60d8bf03033698ffcad47d905f861fcfae639859`), the
+  `compactc_v0.37.0_x86_64-darwin.zip` release asset, run directly with `--skip-zk`, without changing
+  the default compiler. Its error output has the same `Exception: <file> line N char M:` form as
+  `compact compile`, and the messages were read with the same extraction the test uses.
+- **The corpus on 0.37.0.** All 431 files were compiled and the results added to `cases.json` next to
+  the other three compilers. Every verdict matches 0.36.1. Only 11 messages differ: the six pragma
+  files now say `language version 0.29.0 mismatch` (was 0.28.0), and five disclosure cases
+  (`disclose-conditional`, `disclose-exported-param-ledger`, `disclose-stdlib-call-args`,
+  `disclose-struct-field`, `first-error-only/wrong4`) now print a second disclosure error in the same
+  run where 0.36.1 printed one. The first error is unchanged, and the test compares only the first.
+  The 8 files that compile on 0.31.1 and fail on 0.36.1 fail on 0.37.0 too.
+- **The constructor rule (new case, `constructor-forbidden-op`).** 0.37.0 rejects a constructor that
+  calls an operation marked `(allowed-in-constructor #f)` in `midnight-ledger.ss`: `kernel.self`,
+  `checkpoint`, the coin claims, `incUnshieldedInputs`/`Outputs`, `mintShielded`/`mintUnshielded` and the
+  block-time checks, directly or through a helper circuit (`constructor cannot call kernel.X but does
+  so at …`, with `(called via constructor -> … )` for a chain). Each state-touching standard-library
+  circuit was compiled in a constructor on 0.36.1 and 0.37.0. On 0.37.0, the four `blockTime*` circuits,
+  `mergeCoin`, `mergeCoinImmediate`, `mintShieldedToken`, `mintUnshieldedToken`, `receiveShielded`,
+  `receiveUnshielded`, `sendImmediateShielded`, `sendShielded` and `sendUnshielded` are rejected, and
+  `unshieldedBalance`, `unshieldedBalanceGt` and `ownPublicKey` compile. All of them compile on 0.36.1.
+  The case's four files compile on 0.31.1, 0.35.0 and 0.36.1; on
+  0.37.0 the three wrong ones fail and `right.compact` (the mint moved to an exported circuit with a
+  flag and an owner check) compiles. The static rule `constructor-forbidden-op` flags direct calls when
+  the target compiler is 0.37.0 or later; `wrong3` (through a helper) is left to `--compile`, whose
+  explanation names the chain.
+- **Other constructor messages.** Emitting an event and calling another contract from a constructor
+  were already rejected on 0.36.1, and 0.37.0 rewords both: `constructor cannot emit an event but
+  emits event Misc` became `constructor cannot emit event Misc but does so`, and `constructor cannot
+  call external contracts but calls circuit deposit …` became `constructor cannot call circuit deposit
+  from external contract Treasury but does so`. Neither is in the corpus. `--explain` covers both
+  wordings, and the test checks all four.
+- **The standard library on 0.37.0.** Nothing was removed. The ECDSA, Ed25519 and Ethereum-address
+  checks, `sha512`, and the secp256k1, secp256r1 and Curve25519 types moved from
+  `zkir-v3-library.compact` and `zkir-v3-natives.ss` into `standard-library.compact` and
+  `midnight-natives.ss`, with the same names, so the name tables don't change. 0.37.0 also allows
+  casts between `JubjubScalar` and `Bytes<32>` in both directions, and stops `sha512` from hashing a
+  value that contains an opaque type. No case covered either.
+- **Checker and runbook.** `NETWORK_COMPILER` is 0.37.0, `LANGUAGE` has `0.37.0: 0.29.0`, the pragma
+  advice is `>= 0.29`, and the install advice is `compact update 0.37`. The runbook has a Symptom row
+  and a Remediation 8 sentence for the constructor rule, and a Key identifiers row on
+  `(function read self (allowed-in-constructor #f)`. To keep it under 2,000 words, the sample checker
+  output in Diagnose went.
+- **Test run.** `node test-check-compact.mjs --compile`, judged by 0.37.0, with 0.31.1, 0.35.0,
+  0.36.1 and 0.37.0 all reachable: 147 cases, 435 files; 140 rejected files flagged before compiling,
+  77 left to the compiler, 0 false positives; 8 of 8 warnings; 41 of 41 look-alike messages get the
+  expected fix; 0 results differ from the corpus and 0 messages lack an explanation. `check-runbook.mjs`:
+  1,999 words, 0 fail, 0 warn, 12 of 12 facts hold.
+
 ## Moving to 0.36.1 (2026-11-23)
 
 Every network moved to ledger 9, and since 2026-11-17 the support matrix lists compiler 0.36.1
@@ -373,13 +427,15 @@ in one pass, so 440 KB of unclosed `if (` still takes 0.3 s. A 1.5 MB file of `c
   - as warnings, code that compiles but is still wrong: `ownPublicKey()` compared with a key,
     `unshieldedBalance()` in a comparison, an `if` on `checkRoot` with no `else`, a Merkle path not
     bound with `.leaf`, and `receiveUnshielded` of a token minted to the contract itself
-- **`--compile`.** It compiles each contract with 0.36.1 into a temporary directory. Each compile is
+  - from 0.37.0, a constructor that calls an operation that needs the contract to exist (minting,
+    sending, receiving, block time, `kernel.self()`)
+- **`--compile`.** It compiles each contract with 0.37.0 (0.36.1 before 2026-12-05) into a temporary directory. Each compile is
   stopped after `--timeout` seconds (300 by default). It explains the first error using the source
   line it points at, or lists every disclosure error with the point where the value becomes public.
-  If a contract fails on 0.36.1 and 0.31.1 is installed, it also tries 0.31.1, and says when the
+  If a contract fails on 0.37.0 and 0.31.1 is installed, it also tries 0.31.1, and says when the
   contract compiles there, so it was written for older Compact.
 - **`--explain`.** It explains a pasted message.
-- **Names.** All names come from the compiler source at `compactc-v0.31.1` and `compactc-v0.36.1`.
+- **Names.** All names come from the compiler source at `compactc-v0.31.1`, `compactc-v0.36.1` and `compactc-v0.37.0`.
 
 ## Script test runs
 

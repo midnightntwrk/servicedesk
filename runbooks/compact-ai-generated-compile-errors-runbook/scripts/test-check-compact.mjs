@@ -52,8 +52,8 @@ if (unknown.length || (only && !only.size)) {
   process.exit(1);
 }
 
-// The compiler every network needs. cases.json records 0.31.1 and 0.35.0 results too.
-const TARGET = '0.36.1';
+// The compiler every network needs. cases.json records 0.31.1, 0.35.0 and 0.36.1 results too.
+const TARGET = '0.37.0';
 const corpus = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'));
 if (only) {
   const missing = [...only].filter((s) => !corpus.cases.some((c) => c.slug === s));
@@ -114,10 +114,16 @@ const EXPLAIN_EXPECT = [
   ['expected structure type, received contract Treasury<deposit(Uint<128>): []>', 'its own ledger field'],
   ['incompatible types Uint<0..256> and Uint<0..3> for relational operator', 'compact#856'],
   ['operation caller undefined for ledger field type Kernel', 'reads none'],
-  ['unbound identifier keccak256', 'compact update 0.36'],
-  ['language version 0.27.0 mismatch', '>= 0.28'],
+  ['unbound identifier keccak256', 'compact update 0.37'],
+  ['language version 0.28.0 mismatch', '>= 0.29'],
   ['unbound identifier sha512', 'import CompactStandardLibrary'],
-  ['error opening /tmp/x/Adder/compiler/contract-info.json; try (re)compiling Adder.compact', '0.36.1'],
+  ['error opening /tmp/x/Adder/compiler/contract-info.json; try (re)compiling Adder.compact', '0.37.0'],
+  ['constructor cannot call kernel.claimUnshieldedCoinSpend but does so at <standard library> (called via constructor -> mintUnshieldedToken -> kernel.claimUnshieldedCoinSpend)', 'exported circuit called once after deployment'],
+  ['constructor cannot call kernel.self but does so at line 5 char 24', 'read `kernel.self()` in the circuits'],
+  ['constructor cannot emit event Misc but does so at line 6 char 3', 'can\'t emit events'],
+  ['constructor cannot emit an event but emits event Misc at line 6 char 3', 'can\'t emit events'],
+  ['constructor cannot call circuit deposit from external contract Treasury but does so at line 9 char 11', 'can\'t call another contract'],
+  ['constructor cannot call external contracts but calls circuit deposit from external contract Treasury at line 9 char 11', 'can\'t call another contract'],
 ];
 // Contracts that compile but are still wrong, and the warning each must get. The self-mint case's
 // right.compact is the catalogue's fix, which the runtime check showed counts the receipt twice (NOTES).
