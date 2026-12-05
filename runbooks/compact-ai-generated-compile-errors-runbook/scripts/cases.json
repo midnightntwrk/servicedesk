@@ -2,10 +2,11 @@
  "compilers": {
   "0.31.1": "compactc-v0.31.1 (0da5b0452eb0c1053d42418bf34b12cc29c7d63e), language 0.23.0",
   "0.35.0": "compactc-v0.35.0 (debb05f9414b9d1e176741c2be289bb32233f0fc), language 0.27.0",
-  "0.36.1": "compactc-v0.36.1 (7fa3a117c5e7efe9d2c51da04263e5f0b3509144), language 0.28.0"
+  "0.36.1": "compactc-v0.36.1 (7fa3a117c5e7efe9d2c51da04263e5f0b3509144), language 0.28.0",
+  "0.37.0": "compactc-v0.37.0 (60d8bf03033698ffcad47d905f861fcfae639859), language 0.29.0"
  },
  "runtime": "@midnight-ntwrk/compact-runtime 0.16.0",
- "built": "2026-10-08; 0.36.1 results and the contract-type cases added 2026-11-23",
+ "built": "2026-10-08; 0.36.1 results and the contract-type cases added 2026-11-23; 0.37.0 results and the constructor case added 2026-12-05",
  "cases": [
   {
    "slug": "adt-direct-assignment",
@@ -35,6 +36,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation = undefined for ledger field type Counter"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation = undefined for ledger field type Counter"
       }
      }
     },
@@ -52,6 +57,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -67,6 +76,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -116,6 +129,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"<\" looking for an expression"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"<\" looking for an expression"
       }
      }
     },
@@ -131,6 +148,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -174,6 +195,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected second argument of insert to have type Uint<64> but received Uint<0..36893488147419103231>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected second argument of insert to have type Uint<64> but received Uint<0..36893488147419103231>"
       }
      }
     },
@@ -189,6 +214,10 @@
        "message": "mismatch between actual type Uint<0..511> and declared type Uint<8> of const binding"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "mismatch between actual type Uint<0..511> and declared type Uint<8> of const binding"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "mismatch between actual type Uint<0..511> and declared type Uint<8> of const binding"
       }
@@ -208,6 +237,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -223,6 +256,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -254,6 +291,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \")\" looking for \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \")\" looking for \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
       }
      }
     },
@@ -269,6 +310,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -300,6 +345,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected right-hand side of = to have type Uint<64> but received Uint<0..36893488147419103231>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected right-hand side of = to have type Uint<64> but received Uint<0..36893488147419103231>"
       }
      }
     },
@@ -315,6 +364,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -348,6 +401,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unexpected character ' '"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unexpected character ' '"
       }
      }
     },
@@ -363,6 +420,10 @@
        "message": "unexpected character ' '"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unexpected character ' '"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unexpected character ' '"
       }
@@ -382,6 +443,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unexpected character '^'"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unexpected character '^'"
       }
      }
     },
@@ -397,6 +462,10 @@
        "message": "parse error: found \"<\" looking for an expression4, a generic argument, or \">\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found \"<\" looking for an expression4, a generic argument, or \">\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found \"<\" looking for an expression4, a generic argument, or \">\""
       }
@@ -416,6 +485,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \">\" looking for an expression4"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \">\" looking for an expression4"
       }
      }
     },
@@ -431,6 +504,10 @@
        "message": "unexpected character '~'"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unexpected character '~'"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unexpected character '~'"
       }
@@ -450,6 +527,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -467,6 +548,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -482,6 +567,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -562,6 +651,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier now"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier now"
       }
      }
     },
@@ -577,6 +670,10 @@
        "message": "unbound identifier blockHeight"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier blockHeight"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier blockHeight"
       }
@@ -596,6 +693,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier blockTimestamp"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier blockTimestamp"
       }
      }
     },
@@ -611,6 +712,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -642,6 +747,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier blockTime"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier blockTime"
       }
      }
     },
@@ -657,6 +766,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -696,6 +809,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -713,6 +830,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -728,6 +849,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -760,6 +885,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"break\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"break\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -777,6 +906,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"continue\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"continue\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -792,6 +925,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -825,6 +962,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"<\" looking for \"[\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"<\" looking for \"[\""
       }
      }
     },
@@ -840,6 +981,10 @@
        "message": "parse error: found \"<\" looking for \"[\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found \"<\" looking for \"[\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found \"<\" looking for \"[\""
       }
@@ -859,6 +1004,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -876,6 +1025,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -891,6 +1044,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -922,6 +1079,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "structure MerkleTreePathEntry has no field named goesLeft"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "structure MerkleTreePathEntry has no field named goesLeft"
       }
      }
     },
@@ -937,6 +1098,10 @@
        "message": "structure Maybe has no field named isSome"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "structure Maybe has no field named isSome"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "structure Maybe has no field named isSome"
       }
@@ -956,6 +1121,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "structure Either has no field named isLeft"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "structure Either has no field named isLeft"
       }
      }
     },
@@ -973,6 +1142,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "structure QualifiedShieldedCoinInfo has no field named mtIndex"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "structure QualifiedShieldedCoinInfo has no field named mtIndex"
       }
      }
     },
@@ -988,6 +1161,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1025,6 +1202,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier Cell"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier Cell"
       }
      }
     },
@@ -1040,6 +1221,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1071,6 +1256,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1086,6 +1275,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1154,6 +1347,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier CoinInfo"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier CoinInfo"
       }
      }
     },
@@ -1169,6 +1366,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1202,6 +1403,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected left-hand side of = to have an ADT type, received Uint<64>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected left-hand side of = to have an ADT type, received Uint<64>"
       }
      }
     },
@@ -1217,6 +1422,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1263,6 +1472,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation value undefined for ledger field type Counter"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation value undefined for ledger field type Counter"
       }
      }
     },
@@ -1278,6 +1491,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1310,6 +1527,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1325,6 +1546,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1385,6 +1610,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier CurvePoint"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier CurvePoint"
       }
      }
     },
@@ -1402,6 +1631,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier NativePoint"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier NativePoint"
       }
      }
     },
@@ -1417,6 +1650,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1450,6 +1687,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"(\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", or \">\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"(\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", or \">\""
       }
      }
     },
@@ -1465,6 +1706,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1502,6 +1747,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1517,6 +1766,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1581,6 +1834,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1596,6 +1853,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1615,6 +1876,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1630,6 +1895,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1700,6 +1969,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness get_secret at line 4 char 1 nature of the disclosure: returning this value from exported circuit check might disclose the boolean value of the result of a comparison involving the witness value via this path through the program: the binding of secret at line 6 char 9 the comparison at line 7 char 7 the conditional branch at line 7 char 3"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness get_secret at line 4 char 1 nature of the disclosure: returning this value from exported circuit check might disclose the boolean value of the result of a comparison involving the witness value via this path through the program: the binding of secret at line 6 char 9 the comparison at line 7 char 7 the conditional branch at line 7 char 3 potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness get_secret at line 4 char 1 nature of the disclosure: returning this value from exported circuit check might disclose the boolean value of the result of a comparison involving the witness value via this path through the program: the binding of secret at line 6 char 9 the comparison at line 7 char 7 the conditional branch at line 7 char 3"
       }
      }
     },
@@ -1715,6 +1988,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1763,6 +2040,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: the call to standard-library circuit receiveUnshielded might disclose the amount of the unshielded token being received given by the witness value via this path through the program: the second argument to receiveUnshielded at line 7 char 3"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: the call to standard-library circuit receiveUnshielded might disclose the amount of the unshielded token being received given by the witness value via this path through the program: the second argument to receiveUnshielded at line 7 char 3 potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 8 char 15 the right-hand side of = at line 8 char 12"
       }
      }
     },
@@ -1778,6 +2059,10 @@
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 7 char 15 the right-hand side of = at line 7 char 12"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 7 char 15 the right-hand side of = at line 7 char 12"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter reward of exported circuit create_quest at line 6 char 29 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 7 char 15 the right-hand side of = at line 7 char 12"
       }
@@ -1797,6 +2082,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -1812,6 +2101,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1873,6 +2166,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getBalance at line 4 char 1 nature of the disclosure: the value returned from exported circuit balanceExceeds might disclose the result of a comparison involving the witness value via this path through the program: the comparison at line 6 char 10"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getBalance at line 4 char 1 nature of the disclosure: the value returned from exported circuit balanceExceeds might disclose the result of a comparison involving the witness value via this path through the program: the comparison at line 6 char 10"
       }
      }
     },
@@ -1888,6 +2185,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -1947,6 +2248,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness local_secret_key at line 4 char 1 nature of the disclosure: ledger operation might disclose a hash of the witness value via this path through the program: the argument to persistentHash at line 7 char 11 the right-hand side of = at line 7 char 9"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness local_secret_key at line 4 char 1 nature of the disclosure: ledger operation might disclose a hash of the witness value via this path through the program: the argument to persistentHash at line 7 char 11 the right-hand side of = at line 7 char 9"
       }
      }
     },
@@ -1962,6 +2267,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2010,6 +2319,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness local_secret_key at line 4 char 1 nature of the disclosure: ledger operation might disclose a hash of the witness value via this path through the program: the binding of sk at line 6 char 9 the argument to persistentHash at line 7 char 10 the binding of pk at line 11 char 9 the right-hand side of = at line 12 char 13"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness local_secret_key at line 4 char 1 nature of the disclosure: ledger operation might disclose a hash of the witness value via this path through the program: the binding of sk at line 6 char 9 the argument to persistentHash at line 7 char 10 the binding of pk at line 11 char 9 the right-hand side of = at line 12 char 13"
       }
      }
     },
@@ -2025,6 +2338,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2081,6 +2398,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter param of exported circuit store at line 5 char 22 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the first argument to insert at line 7 char 12"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter param of exported circuit store at line 5 char 22 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the first argument to insert at line 7 char 12"
       }
      }
     },
@@ -2096,6 +2417,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2161,6 +2486,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness get_owner at line 4 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the binding of owner_pk at line 7 char 9 the right-hand side of = at line 8 char 13"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness get_owner at line 4 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the binding of owner_pk at line 7 char 9 the right-hand side of = at line 8 char 13"
       }
      }
     },
@@ -2176,6 +2505,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2224,6 +2557,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter color of exported circuit pay at line 4 char 20 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the type of the unshielded token being spent given by the witness value via this path through the program: the first argument to sendUnshielded at line 6 char 3 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the type of the unshielded token being transferred given by the witness value via this path through the program: the first argument to sendUnshielded at line 6 char 3"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter color of exported circuit pay at line 4 char 20 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the type of the unshielded token being spent given by the witness value via this path through the program: the first argument to sendUnshielded at line 6 char 3 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the type of the unshielded token being transferred given by the witness value via this path through the program: the first argument to sendUnshielded at line 6 char 3 potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter amount of exported circuit pay at line 4 char 38 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the amount of the unshielded token being spent given by the witness value via this path through the program: the second argument to sendUnshielded at line 6 char 3 nature of the disclosure: the call to standard-library circuit sendUnshielded might disclose the amount of the unshielded token being transferred given by the witness value via this path through the program: the second argument to sendUnshielded at line 6 char 3"
       }
      }
     },
@@ -2239,6 +2576,10 @@
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter coin of exported circuit recv at line 4 char 21 nature of the disclosure: the call to standard-library circuit receiveShielded might disclose a link between a coin receive and the coin with the commitment given by a hash of the witness value via this path through the program: the argument to receiveShielded at line 5 char 3"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter coin of exported circuit recv at line 4 char 21 nature of the disclosure: the call to standard-library circuit receiveShielded might disclose a link between a coin receive and the coin with the commitment given by a hash of the witness value via this path through the program: the argument to receiveShielded at line 5 char 3"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter coin of exported circuit recv at line 4 char 21 nature of the disclosure: the call to standard-library circuit receiveShielded might disclose a link between a coin receive and the coin with the commitment given by a hash of the witness value via this path through the program: the argument to receiveShielded at line 5 char 3"
       }
@@ -2258,6 +2599,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter time of exported circuit f at line 4 char 18 nature of the disclosure: the call to standard-library circuit blockTimeGte might disclose the lower bound of the time being checked the witness value via this path through the program: the argument to blockTimeGte at line 5 char 14"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter time of exported circuit f at line 4 char 18 nature of the disclosure: the call to standard-library circuit blockTimeGte might disclose the lower bound of the time being checked the witness value via this path through the program: the argument to blockTimeGte at line 5 char 14"
       }
      }
     },
@@ -2273,6 +2618,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2292,6 +2641,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -2307,6 +2660,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2375,6 +2732,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getThreshold at line 5 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 8 char 16"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getThreshold at line 5 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 8 char 16 potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter admin of exported circuit f at line 7 char 18 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 8 char 16"
       }
      }
     },
@@ -2390,6 +2751,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2436,6 +2801,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getSecret at line 4 char 1 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 7 char 13 the binding of x at line 7 char 9 the right-hand side of = at line 8 char 10"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getSecret at line 4 char 1 nature of the disclosure: ledger operation might disclose the result of an addition involving the witness value via this path through the program: the computation at line 7 char 13 the binding of x at line 7 char 9 the right-hand side of = at line 8 char 10"
       }
      }
     },
@@ -2451,6 +2820,10 @@
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getSecret at line 4 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the binding of x at line 7 char 9 the right-hand side of = at line 8 char 10"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getSecret at line 4 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the binding of x at line 7 char 9 the right-hand side of = at line 8 char 10"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the return value of witness getSecret at line 4 char 1 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the binding of x at line 7 char 9 the right-hand side of = at line 8 char 10"
       }
@@ -2470,6 +2843,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -2485,6 +2862,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2539,6 +2920,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter nul of exported circuit spend at line 6 char 22 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the argument to member at line 7 char 30"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter nul of exported circuit spend at line 6 char 22 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the argument to member at line 7 char 30"
       }
      }
     },
@@ -2554,6 +2939,10 @@
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter addr of exported circuit getBalance at line 6 char 27 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the argument to lookup at line 7 char 27"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter addr of exported circuit getBalance at line 6 char 27 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the argument to lookup at line 7 char 27"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter addr of exported circuit getBalance at line 6 char 27 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the argument to lookup at line 7 char 27"
       }
@@ -2573,6 +2962,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -2588,6 +2981,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2657,6 +3054,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"/\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"/\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
       }
      }
     },
@@ -2674,6 +3075,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unexpected character '%'"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unexpected character '%'"
       }
      }
     },
@@ -2689,6 +3094,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2777,6 +3186,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "found multiple bindings for answer in the same block"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "found multiple bindings for answer in the same block"
       }
      }
     },
@@ -2792,6 +3205,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2824,6 +3241,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "multiple top-level exports for f"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "multiple top-level exports for f"
       }
      }
     },
@@ -2841,6 +3262,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "multiple top-level exports for f"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "multiple top-level exports for f"
       }
      }
     },
@@ -2856,6 +3281,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2889,6 +3318,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier EllipticCurvePoint"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier EllipticCurvePoint"
       }
      }
     },
@@ -2904,6 +3337,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2936,6 +3373,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -2951,6 +3392,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -2984,6 +3429,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"Misc\" looking for \"(\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"Misc\" looking for \"(\""
       }
      }
     },
@@ -2999,6 +3448,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3018,6 +3471,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "struct Logged<name: Bytes<32>, payload: Bytes<256>> is not a declared event type"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "struct Logged<name: Bytes<32>, payload: Bytes<256>> is not a declared event type"
       }
      }
     },
@@ -3033,6 +3490,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3089,6 +3550,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier encrypt"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier encrypt"
       }
      }
     },
@@ -3106,6 +3571,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier decrypt"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier decrypt"
       }
      }
     },
@@ -3121,6 +3590,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3186,6 +3659,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "incompatible types Enum<State, waiting, Active, done> and Uint<1> for equality operator"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "incompatible types Enum<State, waiting, Active, done> and Uint<1> for equality operator"
       }
      }
     },
@@ -3203,6 +3680,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "incompatible types Enum<State, waiting, Active, done> and Bytes<6> for equality operator"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "incompatible types Enum<State, waiting, Active, done> and Bytes<6> for equality operator"
       }
      }
     },
@@ -3218,6 +3699,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3251,6 +3736,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -3266,6 +3755,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3297,6 +3790,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"event\" (which is reserved for future use) looking for a program element or end of file"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"event\" (which is reserved for future use) looking for a program element or end of file"
       }
      }
     },
@@ -3312,6 +3809,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3345,6 +3846,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -3362,6 +3867,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named evolveNonce is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>, Uint<64>) declared argument types for function at <standard library>: (Uint<128>, Bytes<32>)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named evolveNonce is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>, Uint<64>) declared argument types for function at <standard library>: (Uint<128>, Bytes<32>)"
       }
      }
     },
@@ -3377,6 +3886,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3412,6 +3925,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "incompatible combination of types Field and Field for relational operator"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "incompatible combination of types Field and Field for relational operator"
       }
      }
     },
@@ -3427,6 +3944,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3464,6 +3985,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -3479,6 +4004,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3514,6 +4043,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "incompatible types Field and Uint<64> for equality operator"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "incompatible types Field and Uint<64> for equality operator"
       }
      }
     },
@@ -3529,6 +4062,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3560,6 +4097,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier public_key"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier public_key"
       }
      }
     },
@@ -3575,6 +4116,10 @@
        "message": "unbound identifier Address"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier Address"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier Address"
       }
@@ -3594,6 +4139,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier public_key"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier public_key"
       }
      }
     },
@@ -3611,6 +4160,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter x of exported circuit setA at line 5 char 21 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 6 char 5"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter x of exported circuit setA at line 5 char 21 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 6 char 5 potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter y of exported circuit setB at line 8 char 21 nature of the disclosure: ledger operation might disclose the witness value via this path through the program: the right-hand side of = at line 9 char 5"
       }
      }
     },
@@ -3626,6 +4179,10 @@
        "message": "unbound identifier Address"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier Address"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier Address"
       }
@@ -3645,6 +4202,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier public_key"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier public_key"
       }
      }
     },
@@ -3660,6 +4221,10 @@
        "message": "mismatch between actual return type Uint<1> and declared return type Boolean of circuit isReady"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "mismatch between actual return type Uint<1> and declared return type Boolean of circuit isReady"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "mismatch between actual return type Uint<1> and declared return type Boolean of circuit isReady"
       }
@@ -3679,6 +4244,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier hash"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier hash"
       }
      }
     },
@@ -3694,6 +4263,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3726,6 +4299,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"i\" looking for \"(\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"i\" looking for \"(\""
       }
      }
     },
@@ -3741,6 +4318,10 @@
        "message": "parse error: found keyword \"in\" (which is reserved for future use) looking for \"of\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"in\" (which is reserved for future use) looking for \"of\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found keyword \"in\" (which is reserved for future use) looking for \"of\""
       }
@@ -3760,6 +4341,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"i\" looking for \"const\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"i\" looking for \"const\""
       }
      }
     },
@@ -3775,6 +4360,10 @@
        "message": "parse error: found \"=\" looking for \"of\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found \"=\" looking for \"of\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found \"=\" looking for \"of\""
       }
@@ -3794,6 +4383,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier range"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier range"
       }
      }
     },
@@ -3809,6 +4402,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3842,6 +4439,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"from\" looking for a const binding"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"from\" looking for a const binding"
       }
      }
     },
@@ -3857,6 +4458,10 @@
        "message": "parse error: found keyword \"from\" looking for a typed pattern or \")\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"from\" looking for a typed pattern or \")\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found keyword \"from\" looking for a typed pattern or \")\""
       }
@@ -3876,6 +4481,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -3891,6 +4500,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3923,6 +4536,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "cannot export type-parameterized function (f) from the top level"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "cannot export type-parameterized function (f) from the top level"
       }
      }
     },
@@ -3938,6 +4555,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -3974,6 +4595,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier hash"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier hash"
       }
      }
     },
@@ -3989,6 +4614,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4020,6 +4649,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"condition\" looking for \"(\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"condition\" looking for \"(\""
       }
      }
     },
@@ -4035,6 +4668,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4069,6 +4706,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "failed to locate file \"../security/Initializable.compact\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "failed to locate file \"../security/Initializable.compact\""
       }
      }
     },
@@ -4086,6 +4727,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "failed to locate file \"../security/Initializable.compact\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "failed to locate file \"../security/Initializable.compact\""
       }
      }
     },
@@ -4101,6 +4746,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4135,6 +4784,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "failed to locate file \"std.compact\": possibly replace include with import CompactStandardLibrary"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "failed to locate file \"std.compact\": possibly replace include with import CompactStandardLibrary"
       }
      }
     },
@@ -4150,6 +4803,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4181,6 +4838,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "failed to locate file \"std.compact\": possibly replace include with import CompactStandardLibrary"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "failed to locate file \"std.compact\": possibly replace include with import CompactStandardLibrary"
       }
      }
     },
@@ -4196,6 +4857,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4227,6 +4892,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "failed to locate file \"lib.compact.compact\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "failed to locate file \"lib.compact.compact\""
       }
      }
     },
@@ -4242,6 +4911,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4276,6 +4949,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected structure type, received JubjubPoint"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected structure type, received JubjubPoint"
       }
      }
     },
@@ -4291,6 +4968,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4322,6 +5003,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -4337,6 +5022,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4369,6 +5058,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -4384,6 +5077,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4446,6 +5143,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "another binding found for kernel in the same scope at line 2 char 1"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "another binding found for kernel in the same scope at line 2 char 1"
       }
      }
     },
@@ -4461,6 +5162,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4492,6 +5197,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \";\" looking for \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \";\" looking for \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
       }
      }
     },
@@ -4509,6 +5218,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \";\" looking for \"(\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \";\" looking for \"(\""
       }
      }
     },
@@ -4524,6 +5237,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4565,6 +5282,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"{\" looking for an identifier"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"{\" looking for an identifier"
       }
      }
     },
@@ -4580,6 +5301,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4611,6 +5336,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected equality-operator left operand type to be an ordinary Compact type but received ADT type Counter"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected equality-operator left operand type to be an ordinary Compact type but received ADT type Counter"
       }
      }
     },
@@ -4626,6 +5355,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4662,6 +5395,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"let\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"let\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -4679,6 +5416,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"var\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"var\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -4694,6 +5435,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4725,6 +5470,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "invalid context for reference to ledger field name options"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "invalid context for reference to ledger field name options"
       }
      }
     },
@@ -4742,6 +5491,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "invalid context for reference to variable name n"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "invalid context for reference to variable name n"
       }
      }
     },
@@ -4757,6 +5510,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4788,6 +5545,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"delete\" (which is reserved for future use) looking for an identifier"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"delete\" (which is reserved for future use) looking for an identifier"
       }
      }
     },
@@ -4803,6 +5564,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4838,6 +5603,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation get undefined for ledger field type Map<Bytes<32>, Uint<64>>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation get undefined for ledger field type Map<Bytes<32>, Uint<64>>"
       }
      }
     },
@@ -4853,6 +5622,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4888,6 +5661,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation has undefined for ledger field type Map<Bytes<32>, Uint<64>>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation has undefined for ledger field type Map<Bytes<32>, Uint<64>>"
       }
      }
     },
@@ -4903,6 +5680,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -4939,6 +5720,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -4954,6 +5739,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5021,6 +5810,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "mismatch between actual number 1 and declared number 2 of ADT parameters for Map"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "mismatch between actual number 1 and declared number 2 of ADT parameters for Map"
       }
      }
     },
@@ -5038,6 +5831,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5053,6 +5850,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5084,6 +5885,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation set undefined for ledger field type Map<Field, Field>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation set undefined for ledger field type Map<Field, Field>"
       }
      }
     },
@@ -5099,6 +5904,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5130,6 +5939,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5145,6 +5958,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5164,6 +5981,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5179,6 +6000,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5211,6 +6036,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5226,6 +6055,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5301,6 +6134,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "MerkleTree depth 1 does not fall in 2 <= depth <= 32"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "MerkleTree depth 1 does not fall in 2 <= depth <= 32"
       }
      }
     },
@@ -5316,6 +6153,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5349,6 +6190,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "mismatch between actual number 1 and declared number 2 of ADT parameters for MerkleTree"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "mismatch between actual number 1 and declared number 2 of ADT parameters for MerkleTree"
       }
      }
     },
@@ -5364,6 +6209,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5396,6 +6245,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named rootOf is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <size 10> declared generics for function at line 3 char 1: <type>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named rootOf is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <size 10> declared generics for function at line 3 char 1: <type>"
       }
      }
     },
@@ -5413,6 +6266,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "mismatch between actual number 1 and declared number 2 of generic parameters for MerkleTreePath"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "mismatch between actual number 1 and declared number 2 of generic parameters for MerkleTreePath"
       }
      }
     },
@@ -5428,6 +6285,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5459,6 +6320,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5474,6 +6339,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5530,6 +6399,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier sign"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier sign"
       }
      }
     },
@@ -5545,6 +6418,10 @@
        "message": "unbound identifier sort"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier sort"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier sort"
       }
@@ -5564,6 +6441,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier reverse"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier reverse"
       }
      }
     },
@@ -5579,6 +6460,10 @@
        "message": "unbound identifier contains"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier contains"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier contains"
       }
@@ -5598,6 +6483,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier indexOf"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier indexOf"
       }
      }
     },
@@ -5613,6 +6502,10 @@
        "message": "unbound identifier to_string"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier to_string"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier to_string"
       }
@@ -5632,6 +6525,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier from_string"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier from_string"
       }
      }
     },
@@ -5647,6 +6544,10 @@
        "message": "unbound identifier toString"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier toString"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier toString"
       }
@@ -5666,6 +6567,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier concat"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier concat"
       }
      }
     },
@@ -5681,6 +6586,10 @@
        "message": "unbound identifier push"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier push"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier push"
       }
@@ -5700,6 +6609,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier pop"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier pop"
       }
      }
     },
@@ -5715,6 +6628,10 @@
        "message": "unbound identifier filter"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "unbound identifier filter"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "unbound identifier filter"
       }
@@ -5734,6 +6651,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier reduce"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier reduce"
       }
      }
     },
@@ -5749,6 +6670,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5781,6 +6706,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "circuit broken is declared to return a value of type Boolean, but its body can return without supplying a value"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "circuit broken is declared to return a value of type Boolean, but its body can return without supplying a value"
       }
      }
     },
@@ -5796,6 +6725,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5831,6 +6764,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named persistentHash is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named persistentHash is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       }
      }
     },
@@ -5846,6 +6783,10 @@
        "message": "no compatible function named persistentCommit is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "no compatible function named persistentCommit is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "no compatible function named persistentCommit is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       }
@@ -5865,6 +6806,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5880,6 +6825,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5914,6 +6863,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named some is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named some is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       }
      }
     },
@@ -5929,6 +6882,10 @@
        "message": "no compatible function named none is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "no compatible function named none is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "no compatible function named none is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type>"
       }
@@ -5948,6 +6905,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named left is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type, type>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named left is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <type, type>"
       }
      }
     },
@@ -5963,6 +6924,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -5982,6 +6947,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -5997,6 +6966,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6028,6 +7001,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named merkleTreePathRoot is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <size, type>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named merkleTreePathRoot is in scope at this call one function is incompatible with the supplied generic values supplied generic values: <> declared generics for function at <standard library>: <size, type>"
       }
      }
     },
@@ -6043,6 +7020,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6077,6 +7058,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6092,6 +7077,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6141,6 +7130,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier Counter"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier Counter"
       }
      }
     },
@@ -6156,6 +7149,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6188,6 +7185,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "badmod.compact does not contain a (single) module defintion"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "badmod.compact does not contain a (single) module defintion"
       }
      }
     },
@@ -6203,6 +7204,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6236,6 +7241,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier caller"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier caller"
       }
      }
     },
@@ -6253,6 +7262,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier msg"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier msg"
       }
      }
     },
@@ -6268,6 +7281,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6325,6 +7342,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "found other ledger constructors in program: line 4 char 1"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "found other ledger constructors in program: line 4 char 1"
       }
      }
     },
@@ -6340,6 +7361,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6371,6 +7396,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name nativePointX: the new name is jubjubPointX"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name nativePointX: the new name is jubjubPointX"
       }
      }
     },
@@ -6386,6 +7415,10 @@
        "message": "apparent use of an old standard-library / ledger operator name nativePointY: the new name is jubjubPointY"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name nativePointY: the new name is jubjubPointY"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name nativePointY: the new name is jubjubPointY"
       }
@@ -6405,6 +7438,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name constructNativePoint: the new name is constructJubjubPoint"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name constructNativePoint: the new name is constructJubjubPoint"
       }
      }
     },
@@ -6420,6 +7457,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6452,6 +7493,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected non-ADT type but received ledger ADT type for generic parameter value_type declared at <standard library>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected non-ADT type but received ledger ADT type for generic parameter value_type declared at <standard library>"
       }
      }
     },
@@ -6469,6 +7514,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected non-ADT type but received ledger ADT type for generic parameter value_type declared at <standard library>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected non-ADT type but received ledger ADT type for generic parameter value_type declared at <standard library>"
       }
      }
     },
@@ -6484,6 +7533,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6515,6 +7568,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "operation get undefined for ledger field type Map<Bytes<32>, Uint<64>>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "operation get undefined for ledger field type Map<Bytes<32>, Uint<64>>"
       }
      }
     },
@@ -6530,6 +7587,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6561,6 +7622,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6576,6 +7641,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6595,6 +7664,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6610,6 +7683,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6629,6 +7706,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6644,6 +7725,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6663,6 +7748,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6678,6 +7767,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6697,6 +7790,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named ecMulGenerator is in scope at this call four functions are incompatible with the supplied argument types supplied argument types: (Field) declared argument types for function at <standard library>: (JubjubScalar) declared argument types for function at <standard library>: (Secp256k1Scalar) declared argument types for function at <standard library>: (Secp256r1Scalar) declared argument types for function at <standard library>: (Curve25519Scalar)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named ecMulGenerator is in scope at this call four functions are incompatible with the supplied argument types supplied argument types: (Field) declared argument types for function at <standard library>: (JubjubScalar) declared argument types for function at <standard library>: (Secp256k1Scalar) declared argument types for function at <standard library>: (Secp256r1Scalar) declared argument types for function at <standard library>: (Curve25519Scalar)"
       }
      }
     },
@@ -6712,6 +7809,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6731,6 +7832,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6746,6 +7851,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6765,6 +7874,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -6780,6 +7893,10 @@
        "message": "no compatible function named ecMulGenerator is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Field) declared argument types for function at <standard library>: (JubjubScalar)"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "no compatible function named ecMulGenerator is in scope at this call four functions are incompatible with the supplied argument types supplied argument types: (Field) declared argument types for function at <standard library>: (JubjubScalar) declared argument types for function at <standard library>: (Secp256k1Scalar) declared argument types for function at <standard library>: (Secp256r1Scalar) declared argument types for function at <standard library>: (Curve25519Scalar)"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "no compatible function named ecMulGenerator is in scope at this call four functions are incompatible with the supplied argument types supplied argument types: (Field) declared argument types for function at <standard library>: (JubjubScalar) declared argument types for function at <standard library>: (Secp256k1Scalar) declared argument types for function at <standard library>: (Secp256r1Scalar) declared argument types for function at <standard library>: (Curve25519Scalar)"
       }
@@ -6831,6 +7948,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected test to have type Boolean, received Uint<64>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected test to have type Boolean, received Uint<64>"
       }
      }
     },
@@ -6846,6 +7967,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -6878,6 +8003,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name receive: the new name is receiveShielded"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name receive: the new name is receiveShielded"
       }
      }
     },
@@ -6893,6 +8022,10 @@
        "message": "apparent use of an old standard-library / ledger operator name send: the new name is sendShielded"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name send: the new name is sendShielded"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name send: the new name is sendShielded"
       }
@@ -6912,6 +8045,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name mintToken: the new name is mintShieldedToken"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name mintToken: the new name is mintShieldedToken"
       }
      }
     },
@@ -6927,6 +8064,10 @@
        "message": "apparent use of an old standard-library / ledger operator name burnAddress: the new name is shieldedBurnAddress"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name burnAddress: the new name is shieldedBurnAddress"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name burnAddress: the new name is shieldedBurnAddress"
       }
@@ -6946,6 +8087,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name persistent_hash: the new name is persistentHash"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name persistent_hash: the new name is persistentHash"
       }
      }
     },
@@ -6961,6 +8106,10 @@
        "message": "apparent use of an old standard-library / ledger operator name own_public_key: the new name is ownPublicKey"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name own_public_key: the new name is ownPublicKey"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name own_public_key: the new name is ownPublicKey"
       }
@@ -6980,6 +8129,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "apparent use of an old standard-library / ledger operator name is_empty: the new name is isEmpty"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "apparent use of an old standard-library / ledger operator name is_empty: the new name is isEmpty"
       }
      }
     },
@@ -6995,6 +8148,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7026,6 +8183,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"Integer\" looking for \",\", \")\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"Integer\" looking for \",\", \")\", or a generic argument list"
       }
      }
     },
@@ -7041,6 +8202,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7074,6 +8239,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \")\" looking for \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"(\", \"<\", \"<=\", \">=\", \">\", \"?\", \"=\", \"+=\", or \"-=\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \")\" looking for \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"(\", \"<\", \"<=\", \">=\", \">\", \"?\", \"=\", \"+=\", or \"-=\""
       }
      }
     },
@@ -7089,6 +8258,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7120,6 +8293,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "persistentHash cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "persistentHash cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
       }
      }
     },
@@ -7135,6 +8312,10 @@
        "message": "persistentCommit cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "persistentCommit cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "persistentCommit cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
       }
@@ -7154,6 +8335,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "MerkleTree insert cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "MerkleTree insert cannot be applied to a first argument containing opaque JavaScript values, received Opaque<\"string\">"
       }
      }
     },
@@ -7169,6 +8354,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7230,6 +8419,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "opaque type number is not supported"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "opaque type number is not supported"
       }
      }
     },
@@ -7245,6 +8438,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7279,6 +8476,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -7294,6 +8495,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7380,6 +8585,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"n\" looking for a non-negative numeric constant"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"n\" looking for a non-negative numeric constant"
       }
      }
     },
@@ -7397,6 +8606,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"someVariable\" looking for a string"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"someVariable\" looking for a string"
       }
      }
     },
@@ -7412,6 +8625,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7443,6 +8660,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named persistentCommit is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>) declared argument types for function at <standard library>: (Bytes<32>, Bytes<32>)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named persistentCommit is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>) declared argument types for function at <standard library>: (Bytes<32>, Bytes<32>)"
       }
      }
     },
@@ -7458,6 +8679,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7525,6 +8750,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     },
@@ -7542,6 +8771,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unrecognized pragma setting potato"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unrecognized pragma setting potato"
       }
      }
     },
@@ -7557,6 +8790,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7589,6 +8826,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     },
@@ -7606,6 +8847,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     },
@@ -7621,6 +8866,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7658,6 +8907,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -7675,6 +8928,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     }
@@ -7707,6 +8964,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -7724,6 +8985,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     }
@@ -7754,6 +9019,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"<=\" looking for \";\", \"||\", or \"&&\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"<=\" looking for \";\", \"||\", or \"&&\""
       }
      }
     },
@@ -7771,6 +9040,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "language version 0.28.0 mismatch"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "language version 0.29.0 mismatch"
       }
      }
     }
@@ -7814,6 +9087,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier public_key"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier public_key"
       }
      }
     },
@@ -7831,6 +9108,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier publicKey"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier publicKey"
       }
      }
     },
@@ -7846,6 +9127,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7909,6 +9194,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"function\" (which is reserved for future use) looking for \"circuit\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"function\" (which is reserved for future use) looking for \"circuit\""
       }
      }
     },
@@ -7924,6 +9213,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -7961,6 +9254,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier random"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier random"
       }
      }
     },
@@ -7978,6 +9275,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier randomBytes"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier randomBytes"
       }
      }
     },
@@ -7993,6 +9294,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8045,6 +9350,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier blockTime"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier blockTime"
       }
      }
     },
@@ -8060,6 +9369,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8132,6 +9445,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "recursion involving factorial"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "recursion involving factorial"
       }
      }
     },
@@ -8147,6 +9464,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8201,6 +9522,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"event\" (which is reserved for future use) looking for a const binding"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"event\" (which is reserved for future use) looking for a const binding"
       }
      }
     },
@@ -8216,6 +9541,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8235,6 +9564,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"from\" looking for a const binding"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"from\" looking for a const binding"
       }
      }
     },
@@ -8250,6 +9583,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8281,6 +9618,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"void\" (which is reserved for future use) looking for a type"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"void\" (which is reserved for future use) looking for a type"
       }
      }
     },
@@ -8296,6 +9637,10 @@
        "message": "parse error: found keyword \"throw\" (which is reserved for future use) looking for a statement or \"}\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"throw\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found keyword \"throw\" (which is reserved for future use) looking for a statement or \"}\""
       }
@@ -8315,6 +9660,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"null\" (which is reserved for future use) looking for an expression3"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"null\" (which is reserved for future use) looking for an expression3"
       }
      }
     },
@@ -8330,6 +9679,10 @@
        "message": "parse error: found keyword \"do\" (which is reserved for future use) looking for a statement or \"}\""
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"do\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found keyword \"do\" (which is reserved for future use) looking for a statement or \"}\""
       }
@@ -8349,6 +9702,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"this\" (which is reserved for future use) looking for an expression sequence or \";\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"this\" (which is reserved for future use) looking for an expression sequence or \";\""
       }
      }
     },
@@ -8364,6 +9721,10 @@
        "message": "parse error: found keyword \"public\" (which is reserved for future use) looking for a program element or end of file"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"public\" (which is reserved for future use) looking for a program element or end of file"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "parse error: found keyword \"public\" (which is reserved for future use) looking for a program element or end of file"
       }
@@ -8383,6 +9744,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -8398,6 +9763,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8417,6 +9786,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -8432,6 +9805,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8451,6 +9828,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -8466,6 +9847,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8499,6 +9884,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "return is not supported within for loops"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "return is not supported within for loops"
       }
      }
     },
@@ -8514,6 +9903,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8555,6 +9948,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \":\" looking for \")\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \":\" looking for \")\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
       }
      }
     },
@@ -8572,6 +9969,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \":\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \":\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", \">\", \"(\", \"{\", or a generic argument list"
       }
      }
     },
@@ -8587,6 +9988,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8618,6 +10023,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"export\" looking for an identifier"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for an identifier"
       }
      }
     },
@@ -8633,6 +10042,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8668,6 +10081,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "exported circuits cannot modify sealed ledger fields but updateConfig calls (directly or indirectly) updateConfig, which modifies sealed field config at line 5 char 3"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "exported circuits cannot modify sealed ledger fields but updateConfig calls (directly or indirectly) updateConfig, which modifies sealed field config at line 5 char 3"
       }
      }
     },
@@ -8683,6 +10100,10 @@
        "message": "exported circuits cannot modify sealed ledger fields but updateConfig calls (directly or indirectly) setConfig, which modifies sealed field config at line 5 char 3"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "exported circuits cannot modify sealed ledger fields but updateConfig calls (directly or indirectly) setConfig, which modifies sealed field config at line 5 char 3"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "exported circuits cannot modify sealed ledger fields but updateConfig calls (directly or indirectly) setConfig, which modifies sealed field config at line 5 char 3"
       }
@@ -8702,6 +10123,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -8717,6 +10142,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8776,6 +10205,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier SendResult"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier SendResult"
       }
      }
     },
@@ -8791,6 +10224,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8822,6 +10259,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier Address"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier Address"
       }
      }
     },
@@ -8839,6 +10280,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier Address"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier Address"
       }
      }
     },
@@ -8854,6 +10299,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8886,6 +10335,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unreachable statement"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unreachable statement"
       }
      }
     },
@@ -8901,6 +10354,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8932,6 +10389,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "cannot cast from type Bytes<9> to type Bytes<32>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "cannot cast from type Bytes<9> to type Bytes<32>"
       }
      }
     },
@@ -8947,6 +10408,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -8978,6 +10443,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "invalid context for reference to struct name S"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "invalid context for reference to struct name S"
       }
      }
     },
@@ -8993,6 +10462,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9025,6 +10498,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"switch\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"switch\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -9042,6 +10519,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"{\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", or \">\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"{\" looking for \";\", \",\", \"||\", \"&&\", \"==\", \"!=\", \"as\", \"+\", \"-\", \"*\", \"[\", \".\", \"?\", \"=\", \"+=\", \"-=\", \"<\", \"<=\", \">=\", or \">\""
       }
      }
     },
@@ -9057,6 +10538,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9090,6 +10575,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9105,6 +10594,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9124,6 +10617,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named mintShieldedToken is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>, Uint<128>, Bytes<32>, struct Either<is_left: Boolean, left: struct ZswapCoinPublicKey<bytes: Bytes<32>>, right: struct ContractAddress<bytes: Bytes<32>>>) declared argument types for function at <standard library>: (Bytes<32>, Uint<64>, Bytes<32>, struct Either<is_left: Boolean, left: struct ZswapCoinPublicKey<bytes: Bytes<32>>, right: struct ContractAddress<bytes: Bytes<32>>>)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named mintShieldedToken is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Bytes<32>, Uint<128>, Bytes<32>, struct Either<is_left: Boolean, left: struct ZswapCoinPublicKey<bytes: Bytes<32>>, right: struct ContractAddress<bytes: Bytes<32>>>) declared argument types for function at <standard library>: (Bytes<32>, Uint<64>, Bytes<32>, struct Either<is_left: Boolean, left: struct ZswapCoinPublicKey<bytes: Bytes<32>>, right: struct ContractAddress<bytes: Bytes<32>>>)"
       }
      }
     },
@@ -9139,6 +10636,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9158,6 +10659,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9173,6 +10678,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9205,6 +10714,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named tokenType is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (struct ContractAddress<bytes: Bytes<32>>, Bytes<32>) declared argument types for function at <standard library>: (Bytes<32>, struct ContractAddress<bytes: Bytes<32>>)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named tokenType is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (struct ContractAddress<bytes: Bytes<32>>, Bytes<32>) declared argument types for function at <standard library>: (Bytes<32>, struct ContractAddress<bytes: Bytes<32>>)"
       }
      }
     },
@@ -9220,6 +10733,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9253,6 +10770,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"const\" looking for a program element or end of file"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"const\" looking for a program element or end of file"
       }
      }
     },
@@ -9270,6 +10791,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9285,6 +10810,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9318,6 +10847,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"try\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"try\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -9333,6 +10866,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9366,6 +10903,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"0\" looking for an identifier"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"0\" looking for an identifier"
       }
      }
     },
@@ -9381,6 +10922,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9413,6 +10958,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "Uint width 256 exceeds the maximum Uint width 248"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "Uint width 256 exceeds the maximum Uint width 248"
       }
      }
     },
@@ -9428,6 +10977,10 @@
        "message": "Uint width 256 exceeds the maximum Uint width 248"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "Uint width 256 exceeds the maximum Uint width 248"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "Uint width 256 exceeds the maximum Uint width 248"
       }
@@ -9447,6 +11000,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9462,6 +11019,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9521,6 +11082,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "no compatible function named publicKey is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Uint<64>, Bytes<32>) declared argument types for function at line 8 char 1: (Field, Bytes<32>)"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "no compatible function named publicKey is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Uint<64>, Bytes<32>) declared argument types for function at line 8 char 1: (Field, Bytes<32>)"
       }
      }
     },
@@ -9536,6 +11101,10 @@
        "message": "no compatible function named publicKey is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Field, Bytes<32>) declared argument types for function at line 8 char 1: (Uint<64>, Bytes<32>)"
       },
       "0.36.1": {
+       "exit": 255,
+       "message": "no compatible function named publicKey is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Field, Bytes<32>) declared argument types for function at line 8 char 1: (Uint<64>, Bytes<32>)"
+      },
+      "0.37.0": {
        "exit": 255,
        "message": "no compatible function named publicKey is in scope at this call one function is incompatible with the supplied argument types supplied argument types: (Field, Bytes<32>) declared argument types for function at line 8 char 1: (Uint<64>, Bytes<32>)"
       }
@@ -9555,6 +11124,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9570,6 +11143,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9601,6 +11178,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9616,6 +11197,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9706,6 +11291,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9721,6 +11310,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9754,6 +11347,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -9769,6 +11366,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9821,6 +11422,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "identifier x might be referenced before it is assigned"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "identifier x might be referenced before it is assigned"
       }
      }
     },
@@ -9836,6 +11441,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9871,6 +11480,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier verify"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier verify"
       }
      }
     },
@@ -9888,6 +11501,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier verify"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier verify"
       }
      }
     },
@@ -9903,6 +11520,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -9958,6 +11579,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier verify_signature"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier verify_signature"
       }
      }
     },
@@ -9973,6 +11598,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10041,6 +11670,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "unbound identifier Void"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "unbound identifier Void"
       }
      }
     },
@@ -10056,6 +11689,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10089,6 +11726,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found keyword \"while\" (which is reserved for future use) looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"while\" (which is reserved for future use) looking for a statement or \"}\""
       }
      }
     },
@@ -10104,6 +11745,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10142,6 +11787,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "parse error: found \"{\" looking for \";\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found \"{\" looking for \";\""
       }
      }
     },
@@ -10157,6 +11806,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10188,6 +11841,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "a contract type cannot declare circuit double pure: a cross-contract call requires the called circuit to have a proof, and a pure circuit has none. To reuse pure logic from another contract, import its module"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "a contract type cannot declare circuit double pure: a cross-contract call requires the called circuit to have a proof, and a pure circuit has none. To reuse pure logic from another contract, import its module"
       }
      }
     },
@@ -10203,6 +11860,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10235,6 +11896,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter n of exported circuit setUp at line 7 char 32 nature of the disclosure: contract call argument 1 might disclose the result of an addition involving the witness value via this path through the program: the computation at line 8 char 29"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter n of exported circuit setUp at line 7 char 32 nature of the disclosure: contract call argument 1 might disclose the result of an addition involving the witness value via this path through the program: the computation at line 8 char 29"
       }
      }
     },
@@ -10252,6 +11917,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter a of exported circuit setUp at line 7 char 22 nature of the disclosure: contract call contract reference might disclose the witness value"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "potential witness-value disclosure must be declared but is not: witness value potentially disclosed: the value of parameter a of exported circuit setUp at line 7 char 22 nature of the disclosure: contract call contract reference might disclose the witness value"
       }
      }
     },
@@ -10267,6 +11936,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10300,6 +11973,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "contract implements failure: this contract exports a circuit named addTo, but it is declared pure, and a circuit declared in a contract type must have a proof"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "contract implements failure: this contract exports a circuit named addTo, but it is declared pure, and a circuit declared in a contract type must have a proof"
       }
      }
     },
@@ -10315,6 +11992,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10347,6 +12028,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "cannot cast from type contract Treasury<deposit(Uint<128>): []> to type struct ContractAddress<bytes: Bytes<32>>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "cannot cast from type contract Treasury<deposit(Uint<128>): []> to type struct ContractAddress<bytes: Bytes<32>>"
       }
      }
     },
@@ -10364,6 +12049,10 @@
       "0.36.1": {
        "exit": 255,
        "message": "expected structure type, received contract Treasury<deposit(Uint<128>): []>"
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "expected structure type, received contract Treasury<deposit(Uint<128>): []>"
       }
      }
     },
@@ -10379,6 +12068,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10411,6 +12104,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -10426,6 +12123,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10459,6 +12160,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -10476,6 +12181,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -10491,6 +12200,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10523,6 +12236,10 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     },
@@ -10538,6 +12255,10 @@
        "message": ""
       },
       "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
        "exit": 0,
        "message": ""
       }
@@ -10557,11 +12278,133 @@
       "0.36.1": {
        "exit": 0,
        "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
       }
      }
     }
    },
    "runtime": null
+  },
+  {
+   "slug": "constructor-forbidden-op",
+   "title": "Constructor that mints or reads kernel.self() (0.37.0)",
+   "category": "other",
+   "fix_kind": "restructure",
+   "sources": [
+    "LFDT-Minokawa/compact compactc-v0.37.0 compiler/midnight-ledger.ss: (allowed-in-constructor #f)",
+    "toolchain-0.37.0 release notes: \"Constructors that rely on initialized ledger state are rejected\""
+   ],
+   "notes": "New in 0.37.0: a constructor can't call kernel.self, checkpoint, the coin claims, incUnshieldedInputs/Outputs, mintShielded/mintUnshielded or the block-time checks, directly or through a helper (wrong3: the message prints the chain). Reproduced for every state-touching standard-library circuit: blockTime*, mergeCoin*, mint*Token, receive* and send* are rejected; unshieldedBalance* and ownPublicKey compile. All four files compile on 0.31.1, 0.35.0 and 0.36.1. right.compact moves the mint to an exported circuit, guarded by a flag and the owner check, called once after deployment. The static scan flags direct calls (constructor-forbidden-op); wrong3 is left to --compile. wrong4.compact is a look-alike for the static rule: the constructor is missing its `}` and the mint is in the exported circuit after it. Every compiler gives a parse error, and the scan must not report the mint as in the constructor.",
+   "files": {
+    "wrong.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger supply: Uint<64>;\nconstructor(to: Either<ContractAddress, UserAddress>) {\n  supply = 1000;\n  mintUnshieldedToken(pad(32, \"mytoken\"), 1000, disclose(to));\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.35.0": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "constructor cannot call kernel.claimUnshieldedCoinSpend but does so at <standard library> (called via constructor -> mintUnshieldedToken -> kernel.claimUnshieldedCoinSpend)"
+      }
+     }
+    },
+    "wrong2.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger self_address: ContractAddress;\nconstructor() {\n  self_address = kernel.self();\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.35.0": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "constructor cannot call kernel.self but does so at line 5 char 24"
+      }
+     }
+    },
+    "wrong3.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger supply: Uint<64>;\ncircuit mintTo(to: Either<ContractAddress, UserAddress>, amount: Uint<64>): [] {\n  mintUnshieldedToken(pad(32, \"mytoken\"), amount, to);\n  supply = amount;\n}\nconstructor(to: Either<ContractAddress, UserAddress>) {\n  mintTo(disclose(to), 1000);\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.35.0": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "constructor cannot call kernel.claimUnshieldedCoinSpend but does so at <standard library> (called via constructor -> mintTo -> mintUnshieldedToken -> kernel.claimUnshieldedCoinSpend)"
+      }
+     }
+    },
+    "right.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nwitness secretKey(): Bytes<32>;\nexport ledger owner: Bytes<32>;\nexport ledger minted: Boolean;\nexport ledger supply: Uint<64>;\ncircuit publicKey(sk: Bytes<32>): Bytes<32> {\n  return persistentHash<Vector<2, Bytes<32>>>([pad(32, \"mytoken:pk:\"), sk]);\n}\nconstructor() {\n  owner = disclose(publicKey(secretKey()));\n}\nexport circuit initialMint(to: Either<ContractAddress, UserAddress>): [] {\n  assert(owner == publicKey(secretKey()), \"Not the owner\");\n  assert(!minted, \"Already minted\");\n  minted = true;\n  supply = 1000;\n  mintUnshieldedToken(pad(32, \"mytoken\"), 1000, disclose(to));\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.35.0": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.36.1": {
+       "exit": 0,
+       "message": ""
+      },
+      "0.37.0": {
+       "exit": 0,
+       "message": ""
+      }
+     }
+    },
+    "wrong4.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger supply: Uint<64>;\nconstructor() {\n  supply = 0;\nexport circuit mint(to: Either<ContractAddress, UserAddress>): [] {\n  supply = 1000;\n  mintUnshieldedToken(pad(32, \"mytoken\"), 1000, disclose(to));\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.35.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      }
+     }
+    }
+   }
   }
  ]
 }
