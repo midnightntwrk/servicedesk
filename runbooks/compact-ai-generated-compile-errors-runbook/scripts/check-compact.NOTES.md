@@ -34,7 +34,12 @@ now target 0.37.0.
   0.37.0 the three wrong ones fail and `right.compact` (the mint moved to an exported circuit with a
   flag and an owner check) compiles. The static rule `constructor-forbidden-op` flags direct calls when
   the target compiler is 0.37.0 or later; `wrong3` (through a helper) is left to `--compile`, whose
-  explanation names the chain.
+  explanation names the chain. The rule reads only the constructor's own body (the `{` after its
+  parameter list, matched directly). A review found the first version took the next circuit body
+  after `constructor(`, so with a missing `}` it reported a mint in the following exported circuit as
+  in the constructor; `wrong4` is that look-alike (a parse error on every compiler), and the test now
+  fails if the rule fires on it or misses `wrong` and `wrong2`. When 0.37.0 rejects a constructor,
+  `--compile` tries 0.36.1 instead of 0.31.1 and notes that the rule is new in 0.37.0.
 - **Other constructor messages.** Emitting an event and calling another contract from a constructor
   were already rejected on 0.36.1, and 0.37.0 rewords both: `constructor cannot emit an event but
   emits event Misc` became `constructor cannot emit event Misc but does so`, and `constructor cannot
@@ -53,10 +58,10 @@ now target 0.37.0.
   `(function read self (allowed-in-constructor #f)`. To keep it under 2,000 words, the sample checker
   output in Diagnose went.
 - **Test run.** `node test-check-compact.mjs --compile`, judged by 0.37.0, with 0.31.1, 0.35.0,
-  0.36.1 and 0.37.0 all reachable: 147 cases, 435 files; 140 rejected files flagged before compiling,
-  77 left to the compiler, 0 false positives; 8 of 8 warnings; 41 of 41 look-alike messages get the
-  expected fix; 0 results differ from the corpus and 0 messages lack an explanation. `check-runbook.mjs`:
-  1,999 words, 0 fail, 0 warn, 12 of 12 facts hold.
+  0.36.1 and 0.37.0 all reachable: 147 cases, 436 files; 140 rejected files flagged before compiling,
+  78 left to the compiler, 0 false positives; 8 of 8 warnings; 2 of 2 expected rules and no look-alike
+  rule; 41 of 41 look-alike messages get the expected fix; 0 results differ from the corpus and 0
+  messages lack an explanation. `check-runbook.mjs`: 2,000 words, 0 fail, 0 warn, 12 of 12 facts hold.
 
 ## Moving to 0.36.1 (2026-11-23)
 

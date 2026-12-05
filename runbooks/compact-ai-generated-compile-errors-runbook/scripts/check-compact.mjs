@@ -36,12 +36,15 @@ if (Number(process.versions.node.split('.')[0]) < 20) {
 
 const USAGE = 'usage: node check-compact.mjs [--compile] [--compiler <version>] [--timeout <seconds>] [--json] <file|dir> …\n       node check-compact.mjs --explain "<compiler message>"';
 
-// ---------- data, from the compiler source (LFDT-Minokawa/compact, tags compactc-v0.31.1 and
-// compactc-v0.36.1 and compactc-v0.37.0: compiler/standard-library.compact, zkir-v3-library.compact, midnight-natives.ss,
-// zkir-v3-natives.ss, midnight-ledger.ss, standard-library-aliases.ss) ----------
+// ---------- data, from the compiler source (LFDT-Minokawa/compact, tags compactc-v0.31.1, compactc-v0.36.1 and
+// compactc-v0.37.0: compiler/standard-library.compact, midnight-natives.ss, midnight-ledger.ss,
+// standard-library-aliases.ss; at compactc-v0.36.1 also zkir-v3-library.compact and zkir-v3-natives.ss, which 0.37.0
+// folds into standard-library.compact and midnight-natives.ss) ----------
 const NETWORK_COMPILER = '0.37.0';
 // The compiler most older code was written for; --compile tries it when the network compiler fails.
 const OLD_COMPILER = '0.31.1';
+// The network compiler before 0.37.0; --compile tries it when 0.37.0 rejects a constructor.
+const PREV_COMPILER = '0.36.1';
 const LANGUAGE = { '0.31.1': '0.23.0', '0.34.0': '0.26.0', '0.35.0': '0.27.0', '0.36.0': '0.28.0', '0.36.1': '0.28.0', '0.37.0': '0.29.0' };
 
 // Old name → new name. 0.31.1 recognises all of these and names the replacement; 0.35.0 to 0.37.0
@@ -547,10 +550,15 @@ function scan(file, src) {
   // A constructor calling what needs the contract to exist (0.37.0 and later). Direct calls only: through a
   // helper circuit it's left to --compile, which names the chain.
   if (cmpVer(opts.compiler, '0.37.0') >= 0) {
-    const ctorAt = code.search(/\bconstructor\s*\(/);
-    const body = ctorAt < 0 ? undefined : circuitBodies(code).find(([open]) => open > ctorAt);
-    if (body) {
-      const [open, end] = body;
+    // The constructor's own body: the `{` right after its parameter list, matched directly, so a constructor
+    // with unbalanced braces is skipped rather than lending its rule to the next circuit.
+    const ctor = /\bconstructor\s*\(/.exec(code);
+    const paramsEnd = ctor ? matchClose(code, ctor.index + ctor[0].length - 1, '(', ')') : -1;
+    const brace = paramsEnd > 0 ? /\s*\{/y : undefined;
+    if (brace) brace.lastIndex = paramsEnd;
+    const open = brace && brace.test(code) ? brace.lastIndex - 1 : -1;
+    const end = open > 0 ? matchClose(code, open, '{', '}') : -1;
+    if (end > 0) {
       const re = new RegExp(`(?<![\\w.])(${CTOR_FORBIDDEN_STDLIB.join('|')})\\s*(?:<[^;(){}]{0,300}>)?\\s*\\(|\\bkernel\\s*\\.\\s*(${CTOR_FORBIDDEN_KERNEL.join('|')})\\s*\\(`, 'g');
       for (const c of code.slice(open, end).matchAll(re)) {
         if (c[1] && defined.has(c[1])) continue;
@@ -944,7 +952,7 @@ function explain(message, line = '', compiler) {
   // 0.37.0: "constructor cannot emit event X but does so", "constructor cannot call circuit c from external contract T
   // but does so"; 0.36.1: "constructor cannot emit an event but emits …", "constructor cannot call external contracts …".
   if (m(/constructor cannot emit/)) return 'A constructor can\'t emit events: emit from the exported circuit that does the work, after deployment.';
-  if (m(/constructor cannot call (?:external contracts|circuit \w+ from external contract)/)) return 'A constructor can\'t call another contract: store the reference in the constructor and make the call from an exported circuit after deployment (Remediation 10).';
+  if (m(/constructor cannot call (?:external contracts|circuit \w+ from external contract)/)) return 'A constructor can\'t call another contract: store the reference in the constructor and make the call from an exported circuit after deployment (Remediation 8).';
   if ((r = m(/constructor cannot call (\S+) but does so/))) return `The constructor reaches \`${r[1]}\`${/called via/.test(msg) ? ' through the chain the compiler prints' : ''}. ${CTOR_FIX}`;
   if (m(/exported circuits cannot modify sealed ledger fields/)) return 'Sealed fields can only be set in the constructor (or circuits called only from it).';
   if (m(/cross-contract calls are not yet supported|contract-info\.json/)) return 'The compiler you ran is 0.31.1 or older, which can\'t call other contracts (the contract-info.json message comes first; with the other contract compiled, it says cross-contract calls are not yet supported). Every network needs 0.37.0, which can: `compact compile +0.37.0` (Remediation 8).';
@@ -1129,8 +1137,11 @@ async function main() {
       if (!c.ok) {
         problems++;
         if (opts.compiler === NETWORK_COMPILER && !c.timedOut) {
-          const older = await compileFile(path.resolve(f), OLD_COMPILER);
-          if (!older.missing) entry.compile.on_0_31_1 = older.ok ? 'compiles' : older.message;
+          // A constructor error is 0.37.0's new rule: the useful check is the compiler before it, not 0.31.1.
+          const ctorRule = /^constructor cannot/.test(c.message ?? '');
+          const v = ctorRule ? PREV_COMPILER : OLD_COMPILER;
+          const older = await compileFile(path.resolve(f), v);
+          if (!older.missing) entry.compile[`on_${v.replace(/\./g, '_')}`] = older.ok ? 'compiles' : older.message;
         }
       }
     }
@@ -1155,6 +1166,7 @@ async function main() {
         } else {
           console.log(`${e.file}${c.where ? `:${c.where.line}:${c.where.col}` : ''}  compile (${c.compiler})  ${c.message}`);
           console.log(`    fix: ${c.explanation ?? 'no explanation for this message yet: see the runbook message table.'}`);
+          if (c.on_0_36_1 === 'compiles') console.log(`    note: it compiles with ${PREV_COMPILER}; the constructor rule is new in ${NETWORK_COMPILER}. See Remediation 8 in the runbook.`);
           if (c.on_0_31_1 === 'compiles') console.log(`    note: it compiles with ${OLD_COMPILER}, so it was written for older Compact. See Remediation 8 in the runbook.`);
           if (!c.timedOut) console.log(`    ${ONE_ERROR}`);
         }

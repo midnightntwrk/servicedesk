@@ -92,7 +92,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `a contract type cannot declare circuit` … `pure` | [Compact compile errors](compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md) |
 | `contract implements failure` | [Compact compile errors](compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md) |
 | `cannot cast from type contract` / `expected structure type, received contract` | [Compact compile errors](compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md) |
-| `constructor cannot call` | [Compact compile errors](compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md) |
+| `constructor cannot call` / `constructor cannot emit` | [Compact compile errors](compact-ai-generated-compile-errors-runbook/compact-ai-generated-compile-errors-runbook.md) |
 | `zkir returned a non-zero exit status` | [zkir key generation](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) |
 | `Failed to fetch data from` … `bls_midnight_2p` (from `compact compile`) | [zkir key generation](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) (from a proof server: [Proof server](proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md)) |
 | `Hash mismatch in data stored at` | [zkir key generation](compact-zkir-keygen-failures-runbook/compact-zkir-keygen-failures-runbook.md) |

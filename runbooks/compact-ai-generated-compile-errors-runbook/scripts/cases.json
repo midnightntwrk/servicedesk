@@ -12297,7 +12297,7 @@
     "LFDT-Minokawa/compact compactc-v0.37.0 compiler/midnight-ledger.ss: (allowed-in-constructor #f)",
     "toolchain-0.37.0 release notes: \"Constructors that rely on initialized ledger state are rejected\""
    ],
-   "notes": "New in 0.37.0: a constructor can't call kernel.self, checkpoint, the coin claims, incUnshieldedInputs/Outputs, mintShielded/mintUnshielded or the block-time checks, directly or through a helper (wrong3: the message prints the chain). Reproduced for every state-touching standard-library circuit: blockTime*, mergeCoin*, mint*Token, receive* and send* are rejected; unshieldedBalance* and ownPublicKey compile. All four files compile on 0.31.1, 0.35.0 and 0.36.1. right.compact moves the mint to an exported circuit, guarded by a flag and the owner check, called once after deployment. The static scan flags direct calls (constructor-forbidden-op); wrong3 is left to --compile.",
+   "notes": "New in 0.37.0: a constructor can't call kernel.self, checkpoint, the coin claims, incUnshieldedInputs/Outputs, mintShielded/mintUnshielded or the block-time checks, directly or through a helper (wrong3: the message prints the chain). Reproduced for every state-touching standard-library circuit: blockTime*, mergeCoin*, mint*Token, receive* and send* are rejected; unshieldedBalance* and ownPublicKey compile. All four files compile on 0.31.1, 0.35.0 and 0.36.1. right.compact moves the mint to an exported circuit, guarded by a flag and the owner check, called once after deployment. The static scan flags direct calls (constructor-forbidden-op); wrong3 is left to --compile. wrong4.compact is a look-alike for the static rule: the constructor is missing its `}` and the mint is in the exported circuit after it. Every compiler gives a parse error, and the scan must not report the mint as in the constructor.",
    "files": {
     "wrong.compact": {
      "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger supply: Uint<64>;\nconstructor(to: Either<ContractAddress, UserAddress>) {\n  supply = 1000;\n  mintUnshieldedToken(pad(32, \"mytoken\"), 1000, disclose(to));\n}\n",
@@ -12380,6 +12380,27 @@
       "0.37.0": {
        "exit": 0,
        "message": ""
+      }
+     }
+    },
+    "wrong4.compact": {
+     "source": "pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nexport ledger supply: Uint<64>;\nconstructor() {\n  supply = 0;\nexport circuit mint(to: Either<ContractAddress, UserAddress>): [] {\n  supply = 1000;\n  mintUnshieldedToken(pad(32, \"mytoken\"), 1000, disclose(to));\n}\n",
+     "results": {
+      "0.31.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.35.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.36.1": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
+      },
+      "0.37.0": {
+       "exit": 255,
+       "message": "parse error: found keyword \"export\" looking for a statement or \"}\""
       }
      }
     }

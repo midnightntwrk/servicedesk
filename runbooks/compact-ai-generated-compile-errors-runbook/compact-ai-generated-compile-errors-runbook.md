@@ -19,7 +19,7 @@ error_strings:
   - "contract implements failure"
   - "cannot cast from type contract"
   - "expected structure type, received contract"
-  - "constructor cannot call"
+  - "constructor cannot"
 review_when:
   - "The support matrix moves every network to a compiler other than 0.37.0: the checker's NETWORK_COMPILER and LANGUAGE, the pragma advice, and Remediation 8"
   - "A Compact release changes a message in the Symptom table: run `node scripts/test-check-compact.mjs --compile` to see which"
@@ -28,7 +28,7 @@ review_when:
 
 # Runbook: Compact contract won't compile (AI-written or copied code)
 
-An agent's Compact contract looks right and `compact compile` rejects it. The code borrows from other languages (`while`, `msg.sender`, `Map.get`), from Compact written for 0.31.1 (`CurvePoint`, a Field literal, `pragma … <= 0.23`), or breaks 0.36's contract-type rules or 0.37's constructor rule. The compiler prints one error per run (disclosure errors excepted), so fixing them one by one goes round in circles. The checker flags known mistakes in one pass, with fixes. Then compile with 0.37.0, which every network needs.
+An agent's Compact contract looks right and `compact compile` rejects it. The code borrows from other languages (`while`, `msg.sender`, `Map.get`), from Compact written for 0.31.1 (`CurvePoint`, a Field literal, `pragma … <= 0.23`), or breaks 0.36's contract-type rules or 0.37's constructor rule. The compiler prints one error per run, so fixing them one by one goes round in circles. The checker flags known mistakes in one pass, with fixes. Then compile with 0.37.0, which every network needs.
 
 Each fact is in Key identifiers with its source. A claim marked **measured**, **reported**, **inferred** or **not tested** has none, so trust it less.
 
@@ -52,7 +52,7 @@ The compiler exits 255 with `Exception: <file> line N char M:` and one message (
 | `failed to locate file "…"` | A path that doesn't resolve, or `include "x.compact"` | Remediation 9 |
 | `a contract type cannot declare circuit X pure`, `contract implements failure`, `cannot cast from type contract …`, `expected structure type, received contract …` | Contract-type rules: no pure circuits in a type, an implemented circuit declared `pure`, no address from a contract reference | Remediation 10 |
 | `error opening …/contract-info.json`, `cross-contract calls are not yet supported` | A compiler older than 0.34.0 | Remediation 8 |
-| `constructor cannot call X` | Minting, sending, receiving, block time or `kernel.self()` in a constructor | Remediation 8 |
+| `constructor cannot call X`, `constructor cannot emit` | Minting, sending, receiving, block time, `kernel.self()`, events or contract calls in a constructor | Remediation 8 |
 | `another binding found for X in the same scope` | A standard-library name (`send`), or a name declared twice | Remediation 9 |
 
 ### Not this runbook
@@ -66,7 +66,7 @@ The compiler exits 255 with `Exception: <file> line N char M:` and one message (
 Models fill gaps in their Compact from:
 
 1. **Other languages:** Solidity, Rust and TypeScript syntax, and helpers that don't exist.
-2. **Older Compact:** renamed names, removed syntax, and code for 0.31.1 that 0.34.0 and later reject: a bare literal is a `Uint`, not a `Field`; a `Uint` doesn't convert to a `Field`; `ecMulGenerator` takes a `JubjubScalar`; `event` is reserved; pragmas pinned to language 0.23 (**measured**: 8 contracts that compile on 0.31.1 fail on 0.37.0).
+2. **Older Compact:** renamed names, removed syntax, and code for 0.31.1 that 0.34.0 and later reject: Field literals and conversions, `ecMulGenerator`, `event`, pragmas pinned to language 0.23 (**measured**: 8 contracts that compile on 0.31.1 fail on 0.36.1).
 3. **Newer rules:** 0.36's for contract types, 0.37's for constructors.
 4. **Wrong references:** trust the compiler.
 
@@ -77,7 +77,7 @@ Models fill gaps in their Compact from:
 
 ## Diagnose
 
-1. **Run the checker.** The static scan reads the files; `--compile` also compiles each with 0.37.0:
+1. **Run the checker.** `--compile` also compiles each with 0.37.0:
 
    ```sh
    curl -fsSL -o check-compact.mjs \
@@ -87,7 +87,7 @@ Models fill gaps in their Compact from:
    node check-compact.mjs --explain 'operation get undefined for ledger field type Map<Field, Field>'
    ```
 
-   `error` lines are what 0.37.0 rejects; `warning` lines compile but are wrong (Remediation 11). `--compile` explains each compiler error and marks code that compiles only on 0.31.1. Exit code: 0 clean, 2 a problem, 1 couldn't run.
+   `error` lines are what 0.37.0 rejects; `warning` lines compile but are wrong (Remediation 11). `--compile` explains each compiler error and marks code that only an older compiler accepts. Exit code: 0 clean, 2 a problem, 1 couldn't run.
 
 2. **Fix what it flags, then compile** with `compact compile +0.37.0 <src> <out>`, fixing each error printed (table, or `--explain`) until clean.
 
@@ -125,8 +125,8 @@ Models fill gaps in their Compact from:
 4. **Syntax from other languages.** One loop: `for (const i of 0..N)`, constant bound, no `break` or `return` inside (guard with `if`, or `fold`). `const` locals; `circuit`; `if`/`else if`; `assert(cond, "message")`; `Enum.Variant`; `S { a: … }`; `Bytes[1, 2]` or `pad(32, "text")`; no recursion.
 5. **Operators Compact doesn't have.** For `/` and `%`, take quotient and remainder from a witness and check `b != 0`, `r < b` and `q * b + r == a` (only `q * b <= a` accepts a wrong quotient). For flags, `Vector<N, Boolean>`.
 6. **Types and casts.** Cast arithmetic back: `(a + b) as Uint<64>`. Write `0 as Field`, and cast the Uint side with `as Field` where a Field is meant (`f == u as Field`), and `ecMulGenerator(x as JubjubScalar)`. Compare `Uint` values, not `Field`. Give generics their types: `persistentHash<Bytes<32>>(x)`, `none<T>()`. The widest Uint is `Uint<248>`.
-7. **Disclosure.** Wrap the value in `disclose(…)` where it becomes public, the last step of the message's path: for a ledger read, the argument (`member(disclose(x))`); for a cross-contract call, the argument and a contract reference taken as a parameter. An `assert` comparing a witness-derived value with a ledger value needs none (the pattern above compiles). Don't over-disclose: return `disclose(balance >= amount)`.
-8. **Version drift.** Every network needs 0.37.0 (language 0.29.0): `compact compile +0.37.0`, with `pragma language_version >= 0.29;` so an older compiler fails straight away. Move what 0.37.0 rejects in a constructor into an exported circuit called once after deployment. If an older compiler says a name is unbound, update the compiler, not the code.
+7. **Disclosure.** Wrap the value in `disclose(…)` where it becomes public, the last step of the message's path: for a ledger read, the argument (`member(disclose(x))`); for a cross-contract call, the argument and a contract reference taken as a parameter. An `assert` comparing a witness-derived value with a ledger value needs none. Don't over-disclose: return `disclose(balance >= amount)`.
+8. **Version drift.** Every network needs 0.37.0 (language 0.29.0): `compact compile +0.37.0`, with `pragma language_version >= 0.29;` so an older compiler fails straight away. Code for 0.31.1 also needs Remediation 6's casts. Move what 0.37.0 rejects in a constructor into an exported circuit called after deployment that checks the owner (Remediation 2's pattern) and sets a one-time flag. If an older compiler says a name newer than 0.31.1 (`keccak256`, `sha512`) is unbound, update the compiler, not the code.
 
    *Trade-off:* 0.37.0 output needs midnight-js 6 (runtime 0.22) and a ledger 9 network.
 
