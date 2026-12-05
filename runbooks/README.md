@@ -70,6 +70,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `EraMismatchError` (`ledger8-deploy-on-ledger9-network`, `ledger8-maintenance-on-ledger9-network`, `ledger9-artifact-on-ledger8-network`, `unknown-artifact-runtime-version`, `ledger8-artifacts-in-ledger9-container`) | [Toolchain mismatch](toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md) |
 | `no ZK artifact manifest (compiler/contract-manifest.json) was found` | [Toolchain mismatch](toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md) |
 | `Usage: compactc.bin <flag> ...` (only the usage line, from a removed flag such as `--feature-zkir-v3`) | [Toolchain mismatch](toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md) |
+| `Deployed verifier key differs from the local one` (`findDeployedContract` after a recompile) | [Toolchain mismatch](toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md) |
 | `No matching version found for @midnight-ntwrk/` (from `npm install`) | [AI-written SDK code](sdk-ai-generated-code-errors-runbook/sdk-ai-generated-code-errors-runbook.md) |
 | `has no exported member` on a `@midnight-ntwrk/` import (from `tsc`) | [AI-written SDK code](sdk-ai-generated-code-errors-runbook/sdk-ai-generated-code-errors-runbook.md) |
 | `Cannot find module '@midnight-ntwrk/wallet'` (or `ledger-v7`, `ledger`, `zswap`) | [AI-written SDK code](sdk-ai-generated-code-errors-runbook/sdk-ai-generated-code-errors-runbook.md) |
