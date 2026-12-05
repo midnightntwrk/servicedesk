@@ -7,7 +7,7 @@
 // server or API key needed. Nothing is signed or submitted.
 //
 // Setup (any empty directory):
-//   npm i @midnight-ntwrk/ledger-v9@1.0.2      # the ledger midnight-js 5.0.1 uses; keys from Compact 0.36 or later
+//   npm i @midnightntwrk/ledger-v9@1.0.2       # the ledger midnight-js 6.0.0 uses; keys from Compact 0.36 or later
 //   node measure-deploy-cost.mjs <compiled-dir> [--headroom 0.6] [--state-bytes N] [--params ledger-parameters-config.json]
 //
 // Exit codes: 0 = fits in one block, 3 = needs batching, 2 = bad input (usage, missing keys/,
@@ -29,7 +29,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import * as L from '@midnight-ntwrk/ledger-v9';
+import * as L from '@midnightntwrk/ledger-v9';
 
 const MAINNET_LIMITS = {
   transactionByteLimit: 1_048_576n,
