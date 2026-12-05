@@ -4,10 +4,12 @@
  * versions match what the target network supports, and do the contract and midnight-js load
  * the same on-chain runtime?
  *
- * Since Preprod's upgrade on 9 November 2026 every network runs the ledger 9 set (compiler 0.36,
- * runtime 0.21, midnight-js 5); projects built before the fork carry the ledger 8 set (0.31.1,
- * 0.16, midnight-js 4.1.1). --network picks the set from the matrix, and the checks follow its era,
- * so a network listed on ledger 8 again would still be checked as one.
+ * Every network runs ledger 9. Since 5 December 2026 the matrix set is compiler 0.37, runtime 0.22
+ * and midnight-js 6 (`@midnightntwrk`); before that it was 0.36, 0.21 and midnight-js 5, which still
+ * runs on ledger 9 when its parts agree and is reported as WARN. Projects built before the fork carry
+ * the ledger 8 set (0.31.1, 0.16, midnight-js 4.1.1). --network picks the set from the matrix, and
+ * the checks follow its era, so a network listed on ledger 8 again would still be checked as one.
+ * What midnight-js accepts is read from the installed midnight-js-protocol's own dependencies.
  *
  * Run it against the DApp repo (the directory with node_modules). It reads files, runs
  * `compact --version` and `compact compile --version`, and fetches the docs support matrix.
@@ -54,19 +56,23 @@ const ONCHAIN = '@midnight-ntwrk/onchain-runtime-v3';
 // it; it is published under both scopes.
 const ONCHAIN_V4 = '@midnightntwrk/onchain-runtime-v4';
 const ONCHAIN_V4_OLD_SCOPE = '@midnight-ntwrk/onchain-runtime-v4';
-// midnight-js 5 installs compact-runtime 0.16.0 under this alias, for ledger 8 contracts.
+// midnight-js 5 and 6 install compact-runtime 0.16.0 under this alias, for ledger 8 contracts.
 const RUNTIME_L8_ALIAS = 'compact-runtime-ledger8';
-// The ledger era each compact-runtime minor belongs to (midnight-js 5.0.0,
-// packages/contracts/src/internal/era.ts, RUNTIME_VERSION_TO_ERA). midnight-js 5 refuses any
-// other runtime with EraMismatchError 'unknown-artifact-runtime-version'.
-const RUNTIME_ERA = { '0.16': 8, '0.21': 9 };
-const eraOfRuntime = (v) => RUNTIME_ERA[String(v ?? '').split('.').slice(0, 2).join('.')];
+// The ledger era each compact-runtime minor belongs to: midnight-js's RUNTIME_VERSION_TO_ERA,
+// where 5.0.x has 0.16 and 0.21, and 6.0.0 has 0.16 and 0.22. Each midnight-js refuses a runtime its
+// own table lacks (EraMismatchError 'unknown-artifact-runtime-version'); which one an installed
+// midnight-js accepts is read from its midnight-js-protocol (sdkPlaces below), not from this table.
+const RUNTIME_ERA = { '0.16': 8, '0.21': 9, '0.22': 9 };
+const minorOf = (v) => String(v ?? '').split('.').slice(0, 2).join('.');
+const eraOfRuntime = (v) => RUNTIME_ERA[minorOf(v)];
 // A node's midnight_ledgerVersion: '=8.1.2' on ledger 8, '1.0.1 (tag: crate-ledger-9.1.0.1, …)'
 // on ledger 9, where 1.0.1 is the crate version, not the ledger.
 const nodeLedgerVersion = (s) => String(s ?? '').match(/crate-ledger-(\d+\.\d+\.\d+)/)?.[1] ?? fullVer(s);
 const COMPACT_JS = '@midnight-ntwrk/compact-js';
+// compact-js 4.0.0 and later (midnight-js 6) are published only under this scope.
+const COMPACT_JS_NEW_SCOPE = '@midnightntwrk/compact-js';
 const PROTOCOL = '@midnight-ntwrk/midnight-js-protocol';
-// midnight-js 5.0.1 and later are also published under this scope.
+// midnight-js 5.0.1 and later are also published under this scope, and 6.0.0 only under it.
 const PROTOCOL_NEW_SCOPE = '@midnightntwrk/midnight-js-protocol';
 
 // Blockfrost: the key comes from the environment, never from an argument, and is redacted
@@ -368,9 +374,10 @@ async function main() {
     if (!v) fail(`the support matrix has no '${name}' version for ${opts.network}: its format may have changed. Pass --matrix <file> with a known-good copy, or check the docs page.`);
   }
   // The network's ledger era follows from its runtime: 0.16 is ledger 8 (no network since
-  // Preprod's upgrade on 9 November 2026), 0.21 ledger 9 (every network at the last check).
+  // Preprod's upgrade on 9 November 2026), 0.21 and 0.22 ledger 9 (0.22 on every network at the
+  // last check).
   const era = eraOfRuntime(expRuntime);
-  if (!era) fail(`the support matrix lists Compact runtime ${expRuntime} for ${opts.network}, which this script can't place on a ledger era (it knows 0.16 = ledger 8 and 0.21 = ledger 9). Check for a newer copy of this script.`);
+  if (!era) fail(`the support matrix lists Compact runtime ${expRuntime} for ${opts.network}, which this script can't place on a ledger era (it knows ${Object.entries(RUNTIME_ERA).map(([r, e]) => `${r} = ledger ${e}`).join(', ')}). Check for a newer copy of this script.`);
   const npmFor = (component) => {
     const { c, v } = entryFor(component);
     return v?.npmPackage ?? c?.npmPackage;
@@ -422,15 +429,23 @@ async function main() {
   // The copies midnight-js actually loads: the compact-runtime (and the on-chain runtime it
   // brings) reached from each midnight-js-protocol copy and from the compact-js each of those uses.
   const sdkRuntimes = [];
-  const sdkSources = protocolCopies.length ? protocolCopies : copies(COMPACT_JS);
+  const sdkSources = protocolCopies.length ? protocolCopies : [...copies(COMPACT_JS), ...copies(COMPACT_JS_NEW_SCOPE)];
+  // Only the compact-js a protocol copy declares: a hoisted copy of the other scope's compact-js
+  // resolves from anywhere, but that midnight-js never loads it (5.x uses @midnight-ntwrk, 6 @midnightntwrk).
+  // Each runtime copy remembers the protocol copies that reach it (`via`).
+  const sdkVia = new Map();
   for (const p of sdkSources) {
-    for (const from of [p.dir, resolveFrom(p.dir, COMPACT_JS)?.dir].filter(Boolean)) {
+    const deps = readJson(path.join(p.dir, 'package.json'))?.dependencies ?? {};
+    const cjs = [COMPACT_JS, COMPACT_JS_NEW_SCOPE].filter((n) => deps[n]).map((n) => resolveFrom(p.dir, n)?.dir);
+    for (const from of [p.dir, ...cjs].filter(Boolean)) {
       const cr = resolveFrom(from, RUNTIME);
-      if (cr && !cr.unreadable && !sdkRuntimes.some((x) => x.dir === cr.dir)) sdkRuntimes.push(cr);
+      if (!cr || cr.unreadable) continue;
+      if (!sdkRuntimes.some((x) => x.dir === cr.dir)) sdkRuntimes.push(cr);
+      sdkVia.set(cr.dir, [...(sdkVia.get(cr.dir) ?? []), p]);
     }
   }
 
-  // midnight-js 5's own ledger 8 runtime: resolved under its alias from each protocol copy, so the
+  // midnight-js 5 and 6's own ledger 8 runtime: resolved under its alias from each protocol copy, so the
   // real directory is known whatever the linker (pnpm and Yarn store it under another name).
   const sdkL8Runtimes = [];
   for (const p of protocolCopies) {
@@ -438,6 +453,44 @@ async function main() {
     if (cr && !cr.unreadable && !sdkL8Runtimes.some((x) => x.dir === cr.dir)) sdkL8Runtimes.push(cr);
   }
   const l8AliasDirs = new Set(sdkL8Runtimes.map((c) => c.dir));
+
+  // What each installed midnight-js places on a ledger era, from what its midnight-js-protocol
+  // declares rather than what got installed: an override can force another runtime copy in, and
+  // midnight-js still refuses a runtime its own table lacks. 5.0.x declares compact-runtime 0.21.0
+  // and 6.0.0 declares 0.22.0, each for ledger 9; both declare compact-runtime-ledger8 (0.16) for
+  // ledger 8. 4.1.1 declares 0.16.0 only.
+  const sdkPlaces = protocolCopies.map((p) => {
+    const deps = readJson(path.join(p.dir, 'package.json'))?.dependencies ?? {};
+    const pin = fullVer(deps[RUNTIME]);
+    const places = {};
+    if (pin) places[minorOf(pin)] = eraOfRuntime(pin) ?? (nums(pin)[1] >= 19 ? 9 : 8);
+    if (deps[RUNTIME_L8_ALIAS]) places['0.16'] = 8;
+    return { copy: p, pin, places };
+  });
+  const expMjs = expectedFor('Midnight.js');
+  const mjsLabel = (s) => `midnight-js ${s.copy.version}`;
+  // The previous ledger 9 set: every installed midnight-js declares the same ledger 9 runtime, but
+  // not the matrix's (midnight-js 5 with 0.21 since the matrix moved to 6 and 0.22). Its
+  // parts still run together on a ledger 9 network, so agreeing parts are a WARN, not a MISMATCH.
+  const prevPin = era === 9 && sdkPlaces.length && sdkPlaces.every((s) => s.pin && eraOfRuntime(s.pin) === 9 && minorOf(s.pin) !== minorOf(expRuntime) && minorOf(s.pin) === minorOf(sdkPlaces[0].pin)) ? sdkPlaces[0].pin : undefined;
+  const inPrevSet = (v) => Boolean(prevPin && v && runtimeAccepts(prevPin, v));
+  // While a matrix lags a release, the agreeing set can be newer than the matrix's instead.
+  const newerSet = Boolean(prevPin) && nums(prevPin)[1] > nums(expRuntime)[1];
+  const setLabel = newerSet ? 'a newer ledger 9 set than the matrix' : 'the previous ledger 9 set';
+  // Rows mark the set; the fix line is written once, after the contract rows (prevSetFix).
+  const prevSet = { seen: false, wants: undefined };
+  const sayPrevSet = (wants) => {
+    prevSet.seen = true;
+    if (wants) prevSet.wants = wants;
+  };
+  const prevSetFix = () => {
+    if (!prevSet.seen) return;
+    const what = `${[...new Set(sdkPlaces.map(mjsLabel))].join(', ')} with ${RUNTIME} ${prevPin}${prevSet.wants ? `, and a contract built for ${prevSet.wants}` : ''}`;
+    const listed = `Compact ${expToolchain}, ${RUNTIME} ${expRuntime} and Midnight.js ${expMjs ?? '(none)'}${npmFor('Midnight.js') ? ` (${npmFor('Midnight.js').split('/')[0]})` : ''}`;
+    fix(newerSet
+      ? `This project has a newer ledger 9 set than the matrix: ${what}. The matrix still lists ${listed}, and hasn't tested this set yet. Keep the set together, and run this check again when the matrix moves.`
+      : `This project has the previous ledger 9 set: ${what}. That set still runs on ${opts.network} when every part is from it, but the matrix now lists ${listed}. Move them together, not one at a time (runbook Remediation 1 and 2): a recompile can change a circuit's verifier key, so a contract already deployed needs its changed keys replaced.`);
+  };
 
   // The copies the contract loads (Node resolves from the importing file's directory).
   const contractFrom = compiledDir ? path.join(compiledDir, 'contract') : undefined;
@@ -463,7 +516,14 @@ async function main() {
     // its own 0.21 for ledger 9 contracts and uses its ledger 8 copy for this network's contracts.
     // Its 0.21 copy is expected there; the contract's own copy is what has to match.
     const sdkOwnL9 = (c) => era === 8 && sdkL8Runtimes.length > 0 && c !== contractRuntime && eraOfRuntime(c.version) === 9 && sdkRuntimes.some((x) => x.dir === c.dir);
-    const badLoaded = loaded.filter((c) => c.version && !runtimeAccepts(expRuntime, c.version) && !preForkCopy(c) && !sdkOwnL9(c));
+    const badLoaded = loaded.filter((c) => c.version && !runtimeAccepts(expRuntime, c.version) && !preForkCopy(c) && !sdkOwnL9(c) && !inPrevSet(c.version));
+    const prevLoaded = loaded.filter((c) => c.version && !runtimeAccepts(expRuntime, c.version) && inPrevSet(c.version));
+    // A wrong copy midnight-js itself loads while the protocol that loads it declares another
+    // version: an override or resolution forced it.
+    const pinOf = (p) => sdkPlaces.find((s) => s.copy.dir === p.dir)?.pin;
+    const forced = badLoaded.filter((c) => (sdkVia.get(c.dir) ?? []).some((p) => pinOf(p) && !runtimeAccepts(pinOf(p), c.version)));
+    const forcedBy = [...new Set(forced.flatMap((c) => sdkVia.get(c.dir) ?? []).filter((p) => pinOf(p)).map((p) => `midnight-js ${p.version} declares ${pinOf(p)}`))];
+    const unforced = badLoaded.filter((c) => !forced.includes(c));
     const sdkL9Copies = loaded.filter(sdkOwnL9);
     // midnight-js 5's own ledger 8 copy, installed under an alias: expected, not a stray.
     const isL8Alias = (c) => l8AliasDirs.has(c.dir);
@@ -473,16 +533,25 @@ async function main() {
     if (all.length === 0) {
       add('Compact runtime', 'not installed', expRuntime, 'SKIP');
     } else if (badLoaded.length) {
-      add('Compact runtime', shown, expRuntime, 'MISMATCH', 'a loaded copy is the wrong version');
-      fix(`${RUNTIME} ${listVersions(badLoaded)} is loaded (${badLoaded.map((c) => rel(c.dir)).join('; ')}); ${opts.network} needs ${expRuntime}. A contract compiled for one runtime fails on another with "Version mismatch: compiled code expects X, runtime is Y". Pin ${RUNTIME}@${expRuntime} exactly (an unpinned install takes npm's latest), reinstall, and check with \`npm ls ${RUNTIME}\` (or \`pnpm why\` / \`yarn why\`).`);
+      add('Compact runtime', shown, expRuntime, 'MISMATCH', forced.length ? 'midnight-js loads a forced copy' : 'a loaded copy is the wrong version');
+      if (forced.length) fix(`midnight-js loads ${RUNTIME} ${listVersions(forced)} (${forced.map((c) => rel(c.dir)).join('; ')}), but ${forcedBy.join(', ')}: an \`overrides\` (yarn: \`resolutions\`) entry or a lockfile pin forced it. Remove it, and keep ${RUNTIME} and midnight-js on one set from the matrix (${RUNTIME} ${expRuntime}, Midnight.js ${expMjs ?? '(none)'}).`);
+      // A wrong copy that is some midnight-js's own declared pin: only moving that midnight-js helps.
+      const owned = unforced.filter((c) => (sdkVia.get(c.dir) ?? []).some((p) => pinOf(p) && runtimeAccepts(pinOf(p), c.version)));
+      const ownedBy = [...new Set(owned.flatMap((c) => sdkVia.get(c.dir) ?? []).map((p) => `midnight-js ${p.version} (${rel(p.dir)})`))];
+      if (owned.length) fix(`${RUNTIME} ${listVersions(owned)} is the copy ${ownedBy.join(', ')} declares and loads; ${opts.network} needs ${expRuntime}. Pinning the runtime won't move it: install every midnight-js package at ${expMjs ?? 'the matrix version'}${npmFor('Midnight.js') ? ` from ${npmFor('Midnight.js').split('/')[0]}` : ''}, including any a dependency brings (\`npm ls\` shows which).`);
+      const rest = unforced.filter((c) => !owned.includes(c));
+      if (rest.length) fix(`${RUNTIME} ${listVersions(rest)} is loaded (${rest.map((c) => rel(c.dir)).join('; ')}); ${opts.network} needs ${expRuntime}. A contract compiled for one runtime fails on another with "Version mismatch: compiled code expects X, runtime is Y". Pin ${RUNTIME}@${expRuntime} exactly (an unpinned install takes npm's latest), reinstall, and check with \`npm ls ${RUNTIME}\` (or \`pnpm why\` / \`yarn why\`).`);
     } else if (others.some((c) => !runtimeAccepts(expRuntime, c.version))) {
       add('Compact runtime', shown, expRuntime, 'WARN', 'an unused copy is another version');
       fix(`Other ${RUNTIME} copies are installed but not loaded by the contract or midnight-js: ${others.map((c) => `${c.version} at ${rel(c.dir)}`).join('; ')}. Harmless today; remove them if nothing needs them.`);
+    } else if (prevLoaded.length) {
+      add('Compact runtime', shown, expRuntime, 'WARN', `${listVersions(prevLoaded)}: ${setLabel}`);
+      sayPrevSet();
     } else if (sdkL9Copies.length) {
-      add('Compact runtime', shown, expRuntime, 'WARN', `${listVersions(sdkL9Copies)} is midnight-js 5's own, for ledger 9 contracts`);
-      fix(`midnight-js 5 loads ${RUNTIME} ${listVersions(sdkL9Copies)} (${sdkL9Copies.map((c) => rel(c.dir)).join('; ')}) for ledger 9 contracts, and its ledger 8 copy for ${opts.network}'s. That's expected for a DApp that serves both ledgers, but the matrix tests midnight-js 4.1.1 on ${opts.network}. The contract rows below check the copy this contract loads.`);
+      add('Compact runtime', shown, expRuntime, 'WARN', `${listVersions(sdkL9Copies)} is midnight-js's own, for ledger 9 contracts`);
+      fix(`midnight-js ${listVersions(protocolCopies)} loads ${RUNTIME} ${listVersions(sdkL9Copies)} (${sdkL9Copies.map((c) => rel(c.dir)).join('; ')}) for ledger 9 contracts, and its ledger 8 copy for ${opts.network}'s. That's expected for a DApp that serves both ledgers, but the matrix tests midnight-js 4.1.1 on ${opts.network}. The contract rows below check the copy this contract loads.`);
     } else {
-      add('Compact runtime', shown, expRuntime, 'OK', all.length > 1 ? (aliasCopies.length ? `${listVersions(aliasCopies)} is midnight-js 5's ledger 8 copy` : 'all copies acceptable') : '');
+      add('Compact runtime', shown, expRuntime, 'OK', all.length > 1 ? (aliasCopies.length ? `${listVersions(aliasCopies)} is midnight-js's ledger 8 copy` : 'all copies acceptable') : '');
     }
 
     // On-chain runtime: the package the matrix names for this network (v3 on ledger 8, v4 on
@@ -500,20 +569,20 @@ async function main() {
     }
     if (otherOc.length) {
       if (era === 9) {
-        add('On-chain runtime (v3)', listVersions(otherOc), 'ledger 8 only', 'INFO', 'midnight-js 5 carries it for ledger 8 contracts');
+        add('On-chain runtime (v3)', listVersions(otherOc), 'ledger 8 only', 'INFO', 'midnight-js 5 and 6 carry it for ledger 8 contracts');
       } else {
         add('On-chain runtime (v4)', listVersions(otherOc), `not on ${opts.network}`, 'WARN', 'ledger 9 (compact-runtime 0.19+)');
-        fix(`${[...new Set(otherOc.map((c) => c.name))].join(' and ')} ${listVersions(otherOc)} is installed (${otherOc.map((c) => rel(c.dir)).join('; ')}). It comes with compact-runtime 0.19 and later (compilers 0.34+) and runs on ledger 9 networks${otherEraNets.length ? ` (${otherEraNets.join(', ')})` : ''}; ${opts.network} runs ledger 8. midnight-js 5 brings it too, which is fine; otherwise recompile with \`compact compile +${expToolchain} …\` and pin ${RUNTIME}@${expRuntime}.`);
+        fix(`${[...new Set(otherOc.map((c) => c.name))].join(' and ')} ${listVersions(otherOc)} is installed (${otherOc.map((c) => rel(c.dir)).join('; ')}). It comes with compact-runtime 0.19 and later (compilers 0.34+) and runs on ledger 9 networks${otherEraNets.length ? ` (${otherEraNets.join(', ')})` : ''}; ${opts.network} runs ledger 8. midnight-js 5 and 6 bring it too, which is fine; otherwise recompile with \`compact compile +${expToolchain} …\` and pin ${RUNTIME}@${expRuntime}.`);
       }
     }
 
     // Other matrix components: a different version is reported, not counted as a mismatch.
     for (const [component, names, note] of [
-      ['Compact JS', [COMPACT_JS]],
-      ['Platform JS', ['@midnight-ntwrk/platform-js']],
+      ['Compact JS', [COMPACT_JS, COMPACT_JS_NEW_SCOPE]],
+      ['Platform JS', ['@midnight-ntwrk/platform-js', '@midnightntwrk/platform-js']],
       ['Midnight.js', ['@midnight-ntwrk/midnight-js-contracts', PROTOCOL, '@midnightntwrk/midnight-js-contracts', PROTOCOL_NEW_SCOPE]],
-      ['testkit-js', ['@midnight-ntwrk/testkit-js']],
-      ['DApp Connector API', ['@midnight-ntwrk/dapp-connector-api']],
+      ['testkit-js', ['@midnight-ntwrk/testkit-js', '@midnightntwrk/testkit-js']],
+      ['DApp Connector API', ['@midnight-ntwrk/dapp-connector-api', '@midnightntwrk/dapp-connector-api']],
       ['Wallet SDK', ['@midnight-ntwrk/wallet-sdk', '@midnightntwrk/wallet-sdk']],
     ]) {
       const exp = expectedFor(component);
@@ -527,7 +596,12 @@ async function main() {
       const dup = names.some((n) => copies(n).length > 1);
       const shownV = dup ? `${cs.length} copies: ${vs}` : vs;
       if (!exp) add(component, shownV, '', 'WARN', 'not in matrix');
-      else add(component, shownV, exp, cs.every((c) => c.version === exp) ? 'OK' : 'DIFFERS', note ?? '');
+      else if (cs.every((c) => c.version === exp)) add(component, shownV, exp, 'OK', note ?? '');
+      // The previous set's own Midnight.js: a WARN with the rest of it (see the Compact runtime row).
+      else if (component === 'Midnight.js' && prevPin) {
+        add(component, shownV, exp, 'WARN', setLabel);
+        sayPrevSet();
+      } else add(component, shownV, exp, 'DIFFERS', note ?? '');
     }
 
     // testkit-js 4.1.1 pins wallet-sdk 1.1.0 while the matrix says 1.2.0: expected, say so.
@@ -537,10 +611,10 @@ async function main() {
     }
 
     // midnight-js packages should all be one release.
-    const mjsVersions = [...new Set([...pkgs.entries()].filter(([n]) => n.startsWith('@midnight-ntwrk/midnight-js')).flatMap(([, cs]) => cs.map((c) => c.version)))];
+    const mjsVersions = [...new Set([...pkgs.entries()].filter(([n]) => /^@midnight-?ntwrk\/midnight-js/.test(n)).flatMap(([, cs]) => cs.map((c) => c.version)))];
     if (mjsVersions.length > 1) {
       add('midnight-js-* packages', mjsVersions.join(', '), 'one version', 'WARN', 'mixed releases');
-      fix(`midnight-js packages are on mixed versions (${mjsVersions.join(', ')}). Install every @midnight-ntwrk/midnight-js-* package at the same version.`);
+      fix(`midnight-js packages are on mixed versions (${mjsVersions.join(', ')}). Install every midnight-js-* package at the same version, from one scope${npmFor('Midnight.js') ? ` (the matrix names ${npmFor('Midnight.js')})` : ''}.`);
     }
 
     // Wallet SDK: two scopes publish parallel packages.
@@ -590,16 +664,33 @@ async function main() {
       // A ledger 8 build on a ledger 9 network: midnight-js 5 refuses to deploy it, but calls to a
       // contract deployed before the fork still use it, so it can't be called broken outright.
       const preFork = !supported && era === 9 && wantsEra === 8;
-      add('Compiled contract wants runtime', wants, expRuntime, supported ? 'OK' : preFork ? 'WARN' : 'MISMATCH', supported ? '' : preFork ? 'ledger 8 build: calls to pre-fork contracts only' : 'built by an unsupported compiler');
-      if (!supported) {
+      // A build from the previous ledger 9 set, with the midnight-js that places it: still runs.
+      const prevBuild = !supported && Boolean(prevPin) && minorOf(wants) === minorOf(prevPin) && runtimeAccepts(wants, prevPin);
+      add('Compiled contract wants runtime', wants, expRuntime, supported ? 'OK' : preFork || prevBuild ? 'WARN' : 'MISMATCH', supported ? '' : preFork ? 'ledger 8 build: calls to pre-fork contracts only' : prevBuild ? setLabel : 'built by an unsupported compiler');
+      if (prevBuild) sayPrevSet(wants);
+      else if (!supported) {
         const why = wantsEra === era
           ? `Same ledger, different release: the network's runtime ${expRuntime} doesn't accept a contract built for ${wants} ("Version mismatch: compiled code expects ${wants}, runtime is ${expRuntime}").`
           : !wantsEra
-          ? `midnight-js 5 places runtime ${wants} on no ledger era and refuses it before proving (EraMismatchError, reason 'unknown-artifact-runtime-version'); midnight-js 4.1.1 fails with "Failed to configure constructor context with coin public key".`
+          ? `midnight-js 5 and 6 place runtime ${wants} on no ledger era and refuse it before proving (EraMismatchError, reason 'unknown-artifact-runtime-version'); midnight-js 4.1.1 fails with "Failed to configure constructor context with coin public key".`
           : wantsEra === 8
-            ? `That is a ledger 8 build, and ${opts.network} runs ledger 9: midnight-js 5 refuses to deploy it (EraMismatchError, reason 'ledger8-deploy-on-ledger9-network') or run a maintenance update with it. A contract deployed before the ledger 9 fork can still be called with the build it was deployed with.`
-            : `That is a ledger 9 build, and ${opts.network} runs ledger 8: midnight-js 5 refuses it (EraMismatchError, reason 'ledger9-artifact-on-ledger8-network'), and midnight-js 4.1.1 fails with "Failed to configure constructor context with coin public key".`;
+            ? `That is a ledger 8 build, and ${opts.network} runs ledger 9: midnight-js 5 and 6 refuse to deploy it (EraMismatchError, reason 'ledger8-deploy-on-ledger9-network') or run a maintenance update with it. A contract deployed before the ledger 9 fork can still be called with the build it was deployed with.`
+            : `That is a ledger 9 build, and ${opts.network} runs ledger 8: midnight-js 5 and 6 refuse it (EraMismatchError, reason 'ledger9-artifact-on-ledger8-network'), and midnight-js 4.1.1 fails with "Failed to configure constructor context with coin public key".`;
         fix(`The contract in ${rel(compiledDir)} was compiled for runtime ${wants}, but ${opts.network}'s stack uses ${expRuntime}. ${why} ${preFork ? `If this build is only for calling a contract deployed before the fork, keep it, and see the runbook's Remediation 6. ` : ''}${wantsEra === era ? '' : `Installing runtime ${wants} won't help. `}For a new deploy, recompile with \`compact compile +${expToolchain} …\` and keep ${RUNTIME} at ${expRuntime}.`);
+      }
+      // What the installed midnight-js does with the build: it reads the runtime from
+      // compiler/contract-info.json and refuses one its own table places on no ledger era.
+      if (sdkPlaces.length) {
+        const refusing = sdkPlaces.filter((s) => !s.places[minorOf(wants)]);
+        if (!refusing.length) {
+          const placed = sdkPlaces[0].places[minorOf(wants)];
+          add('midnight-js places the build', `ledger ${placed}`, `ledger ${era}`, placed === era ? 'OK' : 'INFO', placed === era ? '' : 'see the compiled-contract row');
+        } else {
+          const r = refusing[0];
+          const v5 = nums(r.copy.version)[0] >= 5;
+          add('midnight-js places the build', 'no era', `ledger ${era}`, 'MISMATCH', `${mjsLabel(r)} knows runtime ${Object.keys(r.places).join(', ')}`);
+          fix(`${mjsLabel(r)} (${rel(r.copy.dir)}) places runtime ${wants} on no ledger era: it knows ${Object.keys(r.places).join(' and ')}. ${v5 ? `It refuses the build before proving, with EraMismatchError, reason 'unknown-artifact-runtime-version'.` : 'It fails with "Failed to configure constructor context with coin public key".'} ${supported ? `The build is the matrix's: install every midnight-js package at ${expMjs ?? 'the matrix version'}${npmFor('Midnight.js') ? ` from ${npmFor('Midnight.js').split('/')[0]}` : ''}, with ${RUNTIME} ${expRuntime}.` : `Rebuild with \`compact compile +${expToolchain} …\` and use the matrix set (Midnight.js ${expMjs ?? '(none)'}, ${RUNTIME} ${expRuntime}), or keep this build with the midnight-js release it was made for.`}`);
+        }
       }
     }
     if (!pnpRoot) {
@@ -620,7 +711,7 @@ async function main() {
       // physical copy, or deploys fail with "expected instance of ContractMaintenanceAuthority".
       if (contractRuntime && !contractRuntime.unreadable) {
         const cOn = onchainOf(contractRuntime);
-        // A ledger 8 contract under midnight-js 5 goes through its ledger 8 runtime, so that's the
+        // A ledger 8 contract under midnight-js 5 or 6 goes through its ledger 8 runtime, so that's the
         // copy it has to share the on-chain runtime with.
         const viaL8 = eraOfRuntime(contractRuntime.version) === 8 && sdkL8Runtimes.length > 0;
         const sdkOn = (viaL8 ? sdkL8Runtimes : sdkRuntimes).map(onchainOf).filter(Boolean);
@@ -636,10 +727,10 @@ async function main() {
           add('Contract and midnight-js share the on-chain runtime', 'no', 'yes', 'MISMATCH', `${cOn ? `${cOn.name.split('/')[1]} ${cOn.version}` : 'none'} vs ${other.name.split('/')[1]} ${other.version}`);
           if (cOn && cOn.name !== other.name) {
             fix(era === 9
-              ? `The contract's runtime loads ${desc(cOn)}, midnight-js loads ${desc(other)}: different on-chain runtimes. ${opts.network} runs onchain-runtime-v4: a contract on v3 was built for ledger 8, and midnight-js on v3 is 4.1.1, which needs upgrading to 5.0.0. See the Compact runtime, Midnight.js and compiled-contract rows.`
+              ? `The contract's runtime loads ${desc(cOn)}, midnight-js loads ${desc(other)}: different on-chain runtimes. ${opts.network} runs onchain-runtime-v4: a contract on v3 was built for ledger 8, and midnight-js on v3 is 4.1.1, which needs upgrading to ${expMjs ?? 'the matrix version'}. See the Compact runtime, Midnight.js and compiled-contract rows.`
               : `The contract's runtime loads ${desc(cOn)}, midnight-js loads ${desc(other)}: different on-chain runtimes. A compact-runtime 0.19+ copy brings onchain-runtime-v4, which ${opts.network} doesn't run: an unpinned runtime install, or a contract compiled by 0.34+. See the Compact runtime and compiled-contract rows.`);
           } else if (viaL8) {
-            fix(`The ledger 8 contract reaches the on-chain runtime at ${desc(cOn)}, midnight-js 5's ledger 8 runtime at ${desc(other)}. They have to be one copy. midnight-js's v5.0.0 migration guide ("Dependencies of a ledger 8 contract") has the layout its own tests use: the contract in a workspace package that depends on ${RUNTIME}@0.16.0, with @midnight-ntwrk/onchain-runtime-v3 pinned to 3.1.2 so both resolve the same copy. A contract package with its own node_modules gets its own copy.`);
+            fix(`The ledger 8 contract reaches the on-chain runtime at ${desc(cOn)}, midnight-js's ledger 8 runtime at ${desc(other)}. They have to be one copy. midnight-js's v5.0.0 migration guide ("Dependencies of a ledger 8 contract") has the layout its own tests use: the contract in a workspace package that depends on ${RUNTIME}@0.16.0, with @midnight-ntwrk/onchain-runtime-v3 pinned to 3.1.2 so both resolve the same copy. A contract package with its own node_modules gets its own copy.`);
           } else {
             fix(`The contract reaches the on-chain runtime at ${desc(cOn)}, midnight-js at ${desc(other)}. Deploys fail with "expected instance of ContractMaintenanceAuthority" even when both are the same version. Install ${RUNTIME}@${expRuntime} once where both resolve it (usually the workspace root), not inside the contract package, then reinstall.`);
           }
@@ -694,6 +785,8 @@ async function main() {
     }
     if (unread) add('ZKIR format', `${unread} unreadable .bzkir`, '', 'WARN', rel(zkirDir));
   }
+
+  prevSetFix();
 
   // 4. Proof server.
   const expProof = expectedFor('Proof server');
