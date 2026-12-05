@@ -4,7 +4,7 @@ when_to_use: "A contract with many exported circuits fails to deploy with exceed
 audience: "developers support-agents"
 owner: "mn-servicedesk"
 compiled: "2026-09-29"
-last_reviewed: "2026-11-30"
+last_reviewed: "2026-12-05"
 error_strings:
   - "exceeded block limit in transaction fee computation"
   - "Transaction would exhaust the block limits"
@@ -28,11 +28,12 @@ does it, resumably.
 
 Each fact is in Key identifiers with its source. A claim marked **measured**, **reported**,
 **inferred** or **not tested** has none, so trust it less. Measurements: a local network on the
-Mainnet versions, midnight-js 5.0.1, and a 40-circuit contract from Compact 0.36.1.
+Mainnet versions, midnight-js 5.0.1 and 6.0.0, and 40-circuit contracts from Compact 0.36.1
+and 0.37.0.
 
 ## Symptom
 
-midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.cause` to the reason (**measured**).
+midnight-js wraps both deploy failures in `ProviderFailedError`: follow `.cause` to the reason (**measured**).
 
 | If you see | Go to |
 |---|---|
@@ -47,8 +48,9 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 
 - **A call, not a deploy, rejected with `Custom error: 111`.** One call writes too much. See the
   [1010 runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
-- **`EraMismatchError`, or `measure-deploy-cost.mjs` says the keys were built for ledger 8.** The
-  contract was compiled with Compact 0.35 or earlier (**measured**). See the
+- **`measure-deploy-cost.mjs` says the keys were built for ledger 8:** Compact 0.35 or earlier
+  (**measured**). **`EraMismatchError` on midnight-js 6:** possibly a 0.36 build
+  (`unknown-artifact-runtime-version`). Both: see the
   [version mismatch runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md).
 - **The deploy hangs with the CPU pinned and memory growing.** That's the
   [DUST balancing hang](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md).
@@ -72,10 +74,10 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 
 ## Before you start
 
-- **You need** the compiled contract with its keys (`<out>/keys/*.verifier`; not built with
-  `--skip-zk`) from Compact 0.36 or later, where `<out>` is the compiler's output directory; and,
-  for Diagnose 3 and Remediation 2, the DApp project that already deploys the contract, on
-  midnight-js 5.0.1.
+- **You need** the compiler's output directory `<out>` with keys (`<out>/keys/*.verifier`, not
+  `--skip-zk`): Compact 0.36 or later for Diagnose 1 and 2. Diagnose 3 and Remediation 2 need a
+  0.37.0 build and the DApp that deploys it, on midnight-js 6.0.0
+  ([5.0.1 script](https://github.com/midnightntwrk/servicedesk/blob/5701955/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts)).
 - **Safety.** Diagnose 1 and 2 are offline. Diagnose 3 uses the DApp's providers but signs and
   sends nothing. Remediation 2 is a dry run until you
   pass `execute: true`; then it signs with your wallet and the CMA key, submits, and pays DUST
@@ -96,7 +98,7 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 2. **Price the deploy against the block limits.**
 
    ```sh
-   mkdir /tmp/measure && cd /tmp/measure && npm i @midnight-ntwrk/ledger-v9@1.0.2
+   mkdir -p /tmp/measure && cd /tmp/measure && npm i @midnightntwrk/ledger-v9@1.0.2
    curl -fsSLO https://raw.githubusercontent.com/midnightntwrk/servicedesk/main/runbooks/contract-batched-deploy-runbook/scripts/measure-deploy-cost.mjs
    node measure-deploy-cost.mjs <out>
    ```
@@ -119,7 +121,7 @@ midnight-js 5 wraps both deploy failures in `ProviderFailedError`: follow `.caus
 ## Remediation
 
 1. **Shrink the deploy.** Helpers that aren't exported, and `export pure circuit`s, get no key
-   (**measured** on Compact 0.36.1). Unexport helpers, make pure what can be, or merge
+   (**measured**). Unexport helpers, make pure what can be, or merge
    near-duplicate entry points into one circuit with a selector argument. Then rerun Diagnose 2.
 
    *Trade-off:* it changes the contract's API, and a merged circuit can cost more to prove.
@@ -207,14 +209,14 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Ordinary transactions get 75% of a block's weight | `github:midnightntwrk/midnight-node/runtime/src/lib.rs` | `NORMAL_DISPATCH_RATIO: Perbill = Perbill::from_percent(75)` |
 | The ledger's error for a transaction over a whole block | `github:midnightntwrk/midnight-ledger/ledger/src/error.rs` | `exceeded block limit in transaction fee computation` |
 | Node error codes 107 and 108 on ledger 9 | `github:midnightntwrk/midnight-node/ledger/src/ledger_9/types.rs` | `InvalidError::VerifierKeyAlreadyPresent => 107` `InvalidError::ReplayCounterMismatch => 108` |
-| Every network runs midnight-js 5.0.1 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v5.0.1", "npmPackage": "@midnight-ntwrk/midnight-js"` |
-| Every network runs Compact 0.36.1 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"version": "0.36.1", "tag": "compactc-v0.36.1"` |
-| midnight-js inserts one key per transaction, on ledger 9 | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.d.ts` | `circuitId: Contract.ProvableCircuitId<C>, newVk: VerifierKey): Promise<Ledger9FinalizedMaintenanceTxData>;` |
-| findDeployedContract names the circuits with no key | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `Not registered on the deployed state: ` |
-| The error for a call to a circuit with no key | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `is undefined for contract '` |
-| midnight-js reports a provider's rejection with the reason on cause | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `rejected the transaction` |
-| Ledger 9 verifier keys are inserted at version v4, which both scripts use | `npm:@midnight-ntwrk/compact-js@3.0.2/dist/esm/effect/internal/ledger/v9.js` | `const CONTRACT_OPERATION_VERSION = 'v4';` |
-| The default contract maintenance authority is one key with threshold 1 | `npm:@midnight-ntwrk/compact-js@3.0.2/dist/esm/effect/internal/executable.js` | `const DEFAULT_CMA_THRESHOLD = 1;` |
+| Every network runs midnight-js 6.0.0 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v6.0.0", "npmPackage": "@midnightntwrk/midnight-js"` |
+| Every network runs Compact 0.37.0 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"version": "0.37.0", "tag": "compactc-v0.37.0"` |
+| midnight-js inserts one key per transaction, on ledger 9 | `npm:@midnightntwrk/midnight-js-contracts@6.0.0/dist/index.d.ts` | `circuitId: Contract.ProvableCircuitId<C>, newVk: VerifierKey): Promise<Ledger9FinalizedMaintenanceTxData>;` |
+| findDeployedContract names the circuits with no key | `npm:@midnightntwrk/midnight-js-contracts@6.0.0/dist/index.js` | `Not registered on the deployed state: ` |
+| The error for a call to a circuit with no key | `npm:@midnightntwrk/midnight-js-contracts@6.0.0/dist/index.js` | `is undefined for contract '` |
+| midnight-js reports a provider's rejection with the reason on cause | `npm:@midnightntwrk/midnight-js-contracts@6.0.0/dist/index.js` | `rejected the transaction` |
+| Ledger 9 verifier keys are inserted at version v4, which both scripts use | `npm:@midnightntwrk/compact-js@6.1.0/dist/esm/effect/internal/ledger/v9.js` | `const CONTRACT_OPERATION_VERSION = 'v4';` |
+| The default contract maintenance authority is one key with threshold 1 | `npm:@midnightntwrk/compact-js@6.1.0/dist/esm/effect/internal/executable.js` | `const DEFAULT_CMA_THRESHOLD = 1;` |
 | The docs send 1010 "would exhaust the block limits" here | `github:midnightntwrk/midnight-docs/docs/troubleshoot/decode-1010-transaction-rejection-errors.mdx` | `contract-batched-deploy-runbook` |
 
 ## Reference material

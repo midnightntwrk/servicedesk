@@ -11,19 +11,23 @@ Copy `batch-deploy.ts` into the DApp repo that already deploys the contract, nex
 builds `ContractProviders` and calls `deployContract`. It imports only published packages, so no
 relative imports need fixing:
 
-- `@midnight-ntwrk/midnight-js-contracts`
-- `@midnight-ntwrk/midnight-js-protocol` (`/v9`, `/v9/compact-js`, `/v9/compact-runtime`)
-- `@midnight-ntwrk/midnight-js-types`
+- `@midnightntwrk/midnight-js-contracts`
+- `@midnightntwrk/midnight-js-protocol` (`/v9`, `/v9/compact-js`, `/v9/compact-runtime`)
+- `@midnightntwrk/midnight-js-types`
 
 Before the first real run, check that the project has one copy of the types package:
-`npm ls @midnight-ntwrk/midnight-js-types` should show a single version (deduped).
-midnight-js 5's `submitTx` refuses a transaction sealed by a different copy, and the script would
+`npm ls @midnightntwrk/midnight-js-types` should show a single version (deduped), and
+`npm ls @midnight-ntwrk/midnight-js-types` should list nothing (a midnight-js 5 copy left over).
+midnight-js's `submitTx` refuses a transaction sealed by a different copy, and the script would
 already have stored the CMA key for an address that never gets deployed.
 
-It is written and type-checked against **midnight-js 5.0.1**, for contracts compiled with Compact
-0.36 or later (ledger 9). It doesn't handle ledger 8 contracts, which no network deploys now. On
-another midnight-js version, re-check the imports and signatures listed under "Re-verify when
-versions move".
+It is written and type-checked against **midnight-js 6.0.0** (the `@midnightntwrk` scope), for
+contracts compiled with Compact 0.37 (runtime 0.22, ledger 9). midnight-js 6 refuses a 0.36 build
+(see the [version mismatch runbook](../../toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md)). On midnight-js 5.0.1, use
+[the 5.0.1 copy](https://github.com/midnightntwrk/servicedesk/blob/5701955/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts), which imports from
+`@midnight-ntwrk`; a deploy started with it on 5.0.1 should be finished (resumed) with that same
+copy. It doesn't handle ledger 8 contracts, which no network deploys now. On another midnight-js version, re-check the imports and signatures listed
+under "Re-verify when versions move".
 
 ## Usage
 
@@ -32,16 +36,18 @@ Replace the `deployContract` call with this:
 ```ts
 import { batchDeploy } from './batch-deploy';
 
-// 1. Dry run (default) — prints the plan, submits nothing, touches no private state.
-await batchDeploy(providers, {
+const opts = {
   compiledContract,                 // same CompiledContract you pass to deployContract
   args: [/* constructor args */],
   // privateStateId / initialPrivateState — same as deployContract, if the contract has private state
   priorityCircuits: ['pause', 'setAdmin'], // optional: deploy these first
-});
+};
 
-// 2. Real run.
-const r = await batchDeploy(providers, { compiledContract, args: [...], execute: true });
+// 1. Dry run (default) — prints the plan, submits nothing, touches no private state.
+await batchDeploy(providers, opts);
+
+// 2. Real run: the same options, plus execute.
+const r = await batchDeploy(providers, { ...opts, execute: true });
 
 // 3. If interrupted: resume with the address printed by step 2.
 await batchDeploy(providers, { compiledContract, contractAddress: '<addr>', execute: true });
@@ -53,12 +59,16 @@ const contract = await findDeployedContract(providers, { compiledContract, contr
 Options:
 
 - `budget` overrides the network limits. The default is `MAINNET_BUDGET`, with `headroom: 0.6`.
-  Mainnet, Preprod and Preview have the same limits at node 2.1.101. Don't raise the headroom:
+  Mainnet, Preprod and Preview have the same limits at node 2.1.101. `headroom` must be in (0, 1].
+  Don't raise it:
   - The node's weight check lets a single tx use only part of a block.
   - On node 2.1.101, a deploy at 60.7% of `bytesWritten` (before balancing) was included and one
     at 64.7% was rejected with RPC 1010. On node 0.22.1 (ledger 8) the line was between 62.6% and
     68.1%, and at 0.7 and 0.8 the first batch was rejected, once by a call that simply hung.
-- `signingKey` sets your own CMA key (see the runbook caveats).
+- `signingKey` sets your own CMA key (see the runbook caveats). On a resume whose private state
+  store has no key for the address (a new machine, a lost store), pass the original key here: the
+  script checks it against the contract's maintenance authority and stores it before inserting.
+  A key that isn't in the authority, or that differs from the stored one, stops the run.
 - `log` redirects the output.
 
 **Test on preview or preprod first.** Mainnet transactions cost real DUST.
@@ -68,7 +78,7 @@ Options:
 1. It reads every provable circuit ID (`ContractExecutable.make(compiledContract).getProvableCircuitIds()`)
    and its key (`zkConfigProvider.getVerifierKeys`).
 2. It calls the SDK's `createUnprovenDeployTx`. This runs the constructor locally and builds the
-   full deploy tx, with every key, without submitting it. midnight-js 5 hands the tx back sealed;
+   full deploy tx, with every key, without submitting it. midnight-js hands the tx back sealed;
    the script decodes it with the ledger 9 `Transaction`.
 3. It **rewrites that tx in place** (`restrictDeployTo`):
    - It builds a new ledger `ContractState` holding the constructor's `data`,
@@ -133,10 +143,66 @@ rejected at well-formedness, stub-provider tests of the resume logic) were not r
 
 **Not yet verified:** Preview, Preprod or Mainnet.
 
+## Re-verified for midnight-js 6.0.0 and Compact 0.37.0 (2026-12-05)
+
+The support matrix moved every network to Compact 0.37.0 (runtime 0.22.0) and midnight-js 6.0.0,
+now published as `@midnightntwrk/midnight-js-*`
+([midnightntwrk/midnight-docs@34c8bc4a6e](https://github.com/midnightntwrk/midnight-docs/commit/34c8bc4a6e)). The script changed
+only its import scope: midnight-js 6 keeps every export and signature it uses, and
+`tsc --strict` against the 6.0.0 packages (with `@types/node`) is clean. `measure-deploy-cost.mjs`
+now imports `@midnightntwrk/ledger-v9` 1.0.2, the ledger midnight-js 6 depends on (the
+`@midnight-ntwrk` copy is the same version).
+
+**Keys didn't change for this contract.** A new 40-circuit contract (each circuit a `Map` insert after one to four
+`persistentHash` calls; the 2026-11-30 contract wasn't kept) compiled with 0.36.1 and with 0.37.0
+gives 40 byte-identical verifier keys, 2,121 B each (84,840 B), header `verifier-key[v7]`. Only
+the runtime pin differs (`checkRuntimeVersion('0.22.0')` on 0.37.0). `measure-deploy-cost.mjs`
+prints the same for both: a full deploy writes 98,782 `bytesWritten` (1.16 times the key bytes),
+at least 12 keys fit at 60%, and an insert costs up to 2,227. On 0.37.0 an unexported helper and
+an `export pure circuit` still get no key. Other contracts may differ between compilers: on resume
+the script compares every on-chain key with the local build (`verifierKeysEqual`) and stops on a
+difference, which is the safeguard against mixing builds.
+
+**Live**, on the same images as above (node 2.1.101, `indexer-standalone` 4.4.101, proof server
+9.0.2, `CFG_PRESET=dev`), with the compose from midnight-tooling's devnet template and two indexer
+overrides (`APP__INFRA__SPO_NODE__URL` pointed at the local node, and a placeholder Blockfrost id,
+which 4.4.101 requires to start), testkit-js 6.0.0's wallet from the genesis seed `...0001`,
+midnight-js 6.0.0, `compact-runtime` 0.22.0 and the 0.37.0 build:
+
+- **One-shot `deployContract`:** `ProviderFailedError: balanceTx rejected the transaction`, with
+  `exceeded block limit in transaction fee computation` on the `cause` chain.
+- **`batchDeploy` dry run, then `execute: true`, `priorityCircuits: ['c40']`:** batch 1 was 12
+  circuits (stopped at `c12`: 32,230 > 30,000), finalized in block 175; inserts of c12 to c14
+  followed about 18 s apart, then a simulated crash (the next `submitTx` threw).
+- **Partial state:** `findDeployedContract` threw `ContractTypeError: ... Not registered on the
+  deployed state: c15, ..., c39`. `c40` and `c1` (batch 1) were called with `SucceedEntirely`; `c39`
+  failed before submission with `InvalidArgumentError: Operation 'c39' is undefined for contract
+  '<address>'`.
+- **Resume with `contractAddress`:** found 15/40 on chain, inserted the other 25 (about 18 s
+  each, no stall), printed `All 40 circuits have verifier keys`. `findDeployedContract` then
+  succeeded and a `c39` call returned `SucceedEntirely`; a dry run on the address reported 40/40.
+- **Ceiling:** a batch 1 of 13 circuits (32,230 `bytesWritten` before balancing, 64.5%) was
+  included; 14 (34,498, 69.0%) was rejected at once with `ProviderFailedError: submitTx rejected
+  the transaction`, cause `RpcError: 1010: Invalid Transaction: Transaction would exhaust the block
+  limits`. That fits the 2026-11-30 pair (60.7% included, 64.7% refused, another contract), which
+  the runbook and scripts keep quoting; the 0.6 headroom stays.
+
+**Resume key check and headroom guard** (added in the same change). On the same stack, a
+one-circuit contract deployed with `batchDeploy`, then resumed: with the key in the level private
+state store it passed; from an empty store with the original key as `signingKey` it stored the key
+and resumed (the store held it afterwards); from an empty store with another key it stopped with
+`options.signingKey is not in the maintenance authority`. These resumes had no key left to insert,
+so an insert signed with a key stored this way was not run. Stub-provider dry runs covered the
+other cases (no key at all, a stored key differing from `signingKey`, a stored key outside the
+authority). `budget.headroom` of `NaN`, `0`, `-0.1`, `1.5` or `Infinity` is refused before anything
+runs; `1` passes.
+
+Not repeated: the 107 and 108 partial successes, and Preview, Preprod or Mainnet.
+
 ## Re-verify when versions move
 
 - midnight-js still exports `createUnprovenDeployTx`, `submitTx`, `submitInsertVerifierKeyTx`,
-  `TxFailedError` and `verifierKeysEqual` from `@midnight-ntwrk/midnight-js-contracts`, and the
+  `TxFailedError` and `verifierKeysEqual` from `@midnightntwrk/midnight-js-contracts`, and the
   `Ledger9*` provider and deploy-option types.
 - `deployContract` still has no option to deploy some circuits, and there is still no
   multi-insert API. If either appears upstream, use it and retire this script.
