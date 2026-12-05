@@ -48,8 +48,9 @@ midnight-js wraps both deploy failures in `ProviderFailedError`: follow `.cause`
 
 - **A call, not a deploy, rejected with `Custom error: 111`.** One call writes too much. See the
   [1010 runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
-- **`EraMismatchError`, or `measure-deploy-cost.mjs` says the keys were built for ledger 8.** The
-  contract was compiled with Compact 0.35 or earlier (**measured**). See the
+- **`measure-deploy-cost.mjs` says the keys were built for ledger 8:** Compact 0.35 or earlier
+  (**measured**). **`EraMismatchError` on midnight-js 6:** possibly a 0.36 build
+  (`unknown-artifact-runtime-version`). Both: see the
   [version mismatch runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/toolchain-version-mismatch-runbook/toolchain-version-mismatch-runbook.md).
 - **The deploy hangs with the CPU pinned and memory growing.** That's the
   [DUST balancing hang](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/wallet-dust-balancing-hang-runbook/wallet-dust-balancing-hang-runbook.md).
@@ -73,10 +74,10 @@ midnight-js wraps both deploy failures in `ProviderFailedError`: follow `.cause`
 
 ## Before you start
 
-- **You need** the compiled contract with its keys (`<out>/keys/*.verifier`; not built with
-  `--skip-zk`) from Compact 0.36 or later, where `<out>` is the compiler's output directory; and,
-  for Diagnose 3 and Remediation 2, the DApp project that already deploys the contract, on
-  midnight-js 6.0.0.
+- **You need** the compiler's output directory `<out>` with keys (`<out>/keys/*.verifier`, not
+  `--skip-zk`): Compact 0.36 or later for Diagnose 1 and 2. Diagnose 3 and Remediation 2 need a
+  0.37.0 build and the DApp that deploys it, on midnight-js 6.0.0
+  ([5.0.1 script](https://github.com/midnightntwrk/servicedesk/blob/5701955/runbooks/contract-batched-deploy-runbook/scripts/batch-deploy.ts)).
 - **Safety.** Diagnose 1 and 2 are offline. Diagnose 3 uses the DApp's providers but signs and
   sends nothing. Remediation 2 is a dry run until you
   pass `execute: true`; then it signs with your wallet and the CMA key, submits, and pays DUST
@@ -97,7 +98,7 @@ midnight-js wraps both deploy failures in `ProviderFailedError`: follow `.cause`
 2. **Price the deploy against the block limits.**
 
    ```sh
-   mkdir /tmp/measure && cd /tmp/measure && npm i @midnightntwrk/ledger-v9@1.0.2
+   mkdir -p /tmp/measure && cd /tmp/measure && npm i @midnightntwrk/ledger-v9@1.0.2
    curl -fsSLO https://raw.githubusercontent.com/midnightntwrk/servicedesk/main/runbooks/contract-batched-deploy-runbook/scripts/measure-deploy-cost.mjs
    node measure-deploy-cost.mjs <out>
    ```

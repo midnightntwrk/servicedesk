@@ -113,7 +113,7 @@ for (const { id, vk } of vks) {
   if (tag === LEDGER8_KEY) {
     fail(
       `${id}.verifier is a ledger 8 key ('${LEDGER8_KEY}'): it was built with Compact 0.35 or earlier, ` +
-        'which no public network accepts now. Recompile with Compact 0.36 or later and run this again.',
+        'which no public network accepts now. Recompile with Compact 0.37.0 and run this again.',
     );
   }
   if (tag !== LEDGER9_KEY) {

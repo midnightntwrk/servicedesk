@@ -36,6 +36,7 @@ import {
   type PreBinding,
   type PreProof,
   type SignatureEnabled,
+  signatureVerifyingKey,
   type SyntheticCost,
   Transaction
 } from '@midnightntwrk/midnight-js-protocol/v9';
@@ -80,7 +81,7 @@ export type BatchDeployOptions<C extends Contract.Any> = {
   /** For contracts with private state: the constructor's state is stored under `privateStateId` before the deploy is submitted. Required with `initialPrivateState`. */
   readonly privateStateId?: PrivateStateId;
   readonly initialPrivateState?: Contract.PrivateState<C>;
-  /** CMA signing key. If omitted a fresh one is sampled (as deployContract does). */
+  /** CMA signing key. If omitted a fresh one is sampled (as deployContract does). On a resume with no key stored locally, this key is checked against the contract's authority and stored. */
   readonly signingKey?: SigningKey;
   /** Circuits to put in the initial deploy first (e.g. admin/pause circuits). Others follow in compiled order. */
   readonly priorityCircuits?: readonly string[];
@@ -160,6 +161,9 @@ export async function batchDeploy<C extends Contract.Any>(
 ): Promise<BatchDeployResult> {
   const log = options.log ?? ((l: string) => console.log(l));
   const budget = options.budget ?? MAINNET_BUDGET;
+  if (!Number.isFinite(budget.headroom) || budget.headroom <= 0 || budget.headroom > 1) {
+    throw new Error(`budget.headroom must be a number in (0, 1], got ${budget.headroom}`);
+  }
   const execute = options.execute ?? false;
   const mode = execute ? 'EXECUTE' : 'DRY RUN';
 
@@ -259,8 +263,25 @@ export async function batchDeploy<C extends Contract.Any>(
       }
     }
     alreadyOnChain = ordered.filter((id) => onChain.has(id));
-    const sk = await providers.privateStateProvider.getSigningKey(options.contractAddress);
-    if (!sk) throw new Error(`no CMA signing key stored locally for ${options.contractAddress} — cannot insert keys`);
+    // The inserts are signed with the key stored under the address. Check it (or the one passed in
+    // options.signingKey, when nothing is stored) against the contract's authority before any insert.
+    // Keys are { tag, value } objects: compare them by both fields.
+    const keyId = (k: { tag: unknown; value: string }) => `${String(k.tag)}:${k.value}`;
+    const committee = state.maintenanceAuthority.committee.map(keyId);
+    const inAuthority = (key: SigningKey) => committee.includes(keyId(signatureVerifyingKey({ tag: key.tag, value: key.value } as SigningKey)));
+    const stored = await providers.privateStateProvider.getSigningKey(options.contractAddress);
+    if (stored) {
+      if (options.signingKey !== undefined && keyId(options.signingKey) !== keyId(stored)) {
+        throw new Error(`options.signingKey differs from the CMA key stored for ${options.contractAddress}; pass the stored one, or none`);
+      }
+      if (!inAuthority(stored)) throw new Error(`the CMA key stored for ${options.contractAddress} is not in its maintenance authority — cannot insert keys`);
+    } else if (options.signingKey !== undefined) {
+      if (!inAuthority(options.signingKey)) throw new Error(`options.signingKey is not in the maintenance authority of ${options.contractAddress} — cannot insert keys`);
+      if (execute) await providers.privateStateProvider.setSigningKey(options.contractAddress, options.signingKey);
+      log(`[${mode}] no CMA key was stored for ${options.contractAddress}: ${execute ? 'stored' : 'would store'} options.signingKey, which matches its authority`);
+    } else {
+      throw new Error(`no CMA signing key stored locally for ${options.contractAddress} — pass it as signingKey, or cannot insert keys`);
+    }
     log(`[${mode}] resuming ${options.contractAddress}: ${alreadyOnChain.length}/${ordered.length} circuits already on chain`);
   }
   const done = new Set([...deployed, ...alreadyOnChain]);
