@@ -165,12 +165,12 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | The rename hint's wording | `github:LFDT-Minokawa/compact/compiler/utils.ss` | `apparent use of an old standard-library / ledger operator name` |
 | The disclosure error's wording | `github:LFDT-Minokawa/compact/compiler/analysis-passes/track-witness-data.ss` | `potential witness-value disclosure must be declared but is not` |
 | Reserved words are reported as reserved | `github:LFDT-Minokawa/compact/compiler/parser.ss` | `(which is reserved for future use)` |
-| Map has member and lookup | `github:LFDT-Minokawa/compact/compiler/midnight-ledger.ss` | `Returns if a key is contained within this Map.` `Looks up the value of a key within this Map.` |
-| `kernel.caller()` reads none for a top-level call | `github:LFDT-Minokawa/compact/compiler/midnight-ledger.ss` | `Off-chain execution cannot yet know a top-level caller` |
+| Map has member and lookup | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `Returns if a key is contained within this Map.` `Looks up the value of a key within this Map.` |
+| `kernel.caller()` reads none for a top-level call | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `Off-chain execution cannot yet know a top-level caller` |
 | A contract type can't list a pure circuit | `github:LFDT-Minokawa/compact/compiler/lparser-to-lsrc.ss` | `a contract type cannot declare circuit ~a pure` |
 | `contract implements` rejects a circuit declared pure | `github:LFDT-Minokawa/compact/compiler/analysis-passes/infer-types.ss` | `it is declared pure, and a circuit declared in a contract type must have a proof` |
-| The signature checks are in the standard library | `github:LFDT-Minokawa/compact/compiler/standard-library.compact` | `export circuit secp256k1EcdsaVerify(` `export circuit ed25519Verify<#n>(` `export circuit jubjubSchnorrVerify<#N>(` |
-| A constructor can't call `kernel.self()` (0.37.0) | `github:LFDT-Minokawa/compact/compiler/midnight-ledger.ss` | `(function read self (allowed-in-constructor #f)` |
+| The signature checks are in the standard library | `github:LFDT-Minokawa/compact/compiler/ledger-9/standard-library.compact` | `export circuit secp256k1EcdsaVerify(` `export circuit ed25519Verify<#n>(` `export circuit jubjubSchnorrVerify<#N>(` |
+| A constructor can't call `kernel.self()` (0.37.0) | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `(function read self (allowed-in-constructor #f)` |
 | `contract implements` doesn't catch callees with no proof, still open | `issue:midnightntwrk/servicedesk#298` | `open` |
 | The deserialize crash in 0.35.0 and 0.36.0 is closed | `issue:LFDT-Minokawa/compact#856` | `closed` |
 
