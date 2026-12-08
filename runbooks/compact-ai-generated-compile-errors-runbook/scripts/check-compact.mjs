@@ -4,9 +4,9 @@
  * make, and an explainer for the compiler's error messages.
  *
  * Static scan (always): flags known mistake patterns line by line, with the fix. Every pattern was
- * reproduced against the real compilers (0.31.1, 0.35.0 and 0.36.1) before it was added.
- * --compile: also runs `compact compile +0.36.1 --skip-zk` on each contract (0.36.1 is the compiler
- * every network needs) and explains the error the compiler prints. If 0.36.1 fails and 0.31.1 is
+ * reproduced against the real compilers (0.31.1, 0.35.0, 0.36.1 and 0.37.0) before it was added.
+ * --compile: also runs `compact compile +0.37.0 --skip-zk` on each contract (0.37.0 is the compiler
+ * every network needs) and explains the error the compiler prints. If 0.37.0 fails and 0.31.1 is
  * installed, it tries 0.31.1 too, to spot code written for older Compact. Output goes to a
  * temporary directory; nothing in your project is written.
  *
@@ -15,7 +15,7 @@
  * Usage:
  *   node check-compact.mjs contracts/                 # static scan of every .compact file
  *   node check-compact.mjs --compile contracts/counter.compact
- *   node check-compact.mjs --compile --compiler 0.36.1 src/   # 0.36.1 is the default
+ *   node check-compact.mjs --compile --compiler 0.37.0 src/   # 0.37.0 is the default
  *   node check-compact.mjs --compile --timeout 900 big.compact  # seconds per compile (default 300)
  *   node check-compact.mjs --explain 'operation get undefined for ledger field type Map<Field, Field>'
  *   node check-compact.mjs --json contracts/
@@ -36,15 +36,18 @@ if (Number(process.versions.node.split('.')[0]) < 20) {
 
 const USAGE = 'usage: node check-compact.mjs [--compile] [--compiler <version>] [--timeout <seconds>] [--json] <file|dir> …\n       node check-compact.mjs --explain "<compiler message>"';
 
-// ---------- data, from the compiler source (LFDT-Minokawa/compact, tags compactc-v0.31.1 and
-// compactc-v0.36.1: compiler/standard-library.compact, zkir-v3-library.compact, midnight-natives.ss,
-// zkir-v3-natives.ss, midnight-ledger.ss, standard-library-aliases.ss) ----------
-const NETWORK_COMPILER = '0.36.1';
+// ---------- data, from the compiler source (LFDT-Minokawa/compact, tags compactc-v0.31.1, compactc-v0.36.1 and
+// compactc-v0.37.0: compiler/standard-library.compact, midnight-natives.ss, midnight-ledger.ss,
+// standard-library-aliases.ss; at compactc-v0.36.1 also zkir-v3-library.compact and zkir-v3-natives.ss, which 0.37.0
+// folds into standard-library.compact and midnight-natives.ss) ----------
+const NETWORK_COMPILER = '0.37.0';
 // The compiler most older code was written for; --compile tries it when the network compiler fails.
 const OLD_COMPILER = '0.31.1';
-const LANGUAGE = { '0.31.1': '0.23.0', '0.34.0': '0.26.0', '0.35.0': '0.27.0', '0.36.0': '0.28.0', '0.36.1': '0.28.0' };
+// The network compiler before 0.37.0; --compile tries it when 0.37.0 rejects a constructor.
+const PREV_COMPILER = '0.36.1';
+const LANGUAGE = { '0.31.1': '0.23.0', '0.34.0': '0.26.0', '0.35.0': '0.27.0', '0.36.0': '0.28.0', '0.36.1': '0.28.0', '0.37.0': '0.29.0' };
 
-// Old name → new name. 0.31.1 recognises all of these and names the replacement; 0.35.0 and 0.36.1
+// Old name → new name. 0.31.1 recognises all of these and names the replacement; 0.35.0 to 0.37.0
 // still recognise the circuit and ledger-operation names but not the two type names.
 const RENAMED = {
   transient_hash: 'transientHash', transient_commit: 'transientCommit', persistent_hash: 'persistentHash',
@@ -69,7 +72,7 @@ const RENAMED_OPS = {
   less_than: 'lessThan', pop_front: 'popFront', push_front: 'pushFront', push_front_coin: 'pushFrontCoin',
   reset_history: 'resetHistory', reset_to_default: 'resetToDefault', write_coin: 'writeCoin',
 };
-// Methods each ledger type has in circuits on 0.36.1 (0.31.1 has all but Kernel.caller): every
+// Methods each ledger type has in circuits on 0.36.1 and 0.37.0 (0.31.1 has all but Kernel.caller): every
 // `(function <kind> <name>` in midnight-ledger.ss, where <kind> may be a parenthesised form, except js-only.
 const ADT_METHODS = {
   Kernel: ['balance', 'balanceGreaterThan', 'balanceLessThan', 'blockTimeGreaterThan', 'blockTimeLessThan', 'checkpoint', 'claimContractCall', 'claimUnshieldedCoinSpend', 'claimZswapCoinReceive', 'claimZswapCoinSpend', 'claimZswapNullifier', 'incUnshieldedInputs', 'incUnshieldedOutputs', 'mintShielded', 'mintUnshielded', 'self', 'caller'],
@@ -86,7 +89,7 @@ const METHOD_HINTS = {
   delete: 'remove', value: 'read', get_value: 'read', add: 'insert', push: 'pushFront', pop: 'popFront',
   len: 'size', length: 'size', count: 'size', clear: 'resetToDefault',
 };
-// Standard library names on 0.36.1 (exports plus native circuits and types; all need the import).
+// Standard library names on 0.36.1 and 0.37.0 (exports plus native circuits and types; all need the import).
 const STDLIB = [
   'ContractAddress', 'Either', 'Maybe', 'MerkleTreeDigest', 'MerkleTreePath', 'MerkleTreePathEntry',
   'QualifiedShieldedCoinInfo', 'ShieldedCoinInfo', 'ShieldedSendResult', 'UserAddress', 'ZswapCoinPublicKey',
@@ -100,7 +103,8 @@ const STDLIB = [
   'upgradeFromTransient', 'JubjubPoint', 'JubjubScalar',
   // added since 0.31.1: in 0.36.1's standard-library.compact and midnight-natives.ss
   'keccak256', 'jubjubSchnorrVerify', 'JubjubSchnorrSignature', 'ecNeg', 'PublicAddress',
-  // the ZKIR v3 library and natives (zkir-v3-library.compact, zkir-v3-natives.ss)
+  // the ZKIR v3 library and natives (zkir-v3-library.compact, zkir-v3-natives.ss); 0.37.0 moves them into
+  // standard-library.compact and midnight-natives.ss, with the same names
   'sha512', 'secp256k1EcdsaVerify', 'secp256k1EthereumAddress', 'Secp256k1EcdsaSignature', 'secp256r1EcdsaVerify',
   'Secp256r1EcdsaSignature', 'ed25519Verify', 'Ed25519Signature', 'Secp256k1Base', 'Secp256k1Scalar', 'Secp256k1Point',
   'secp256k1PointX', 'secp256k1PointY', 'Secp256r1Base', 'Secp256r1Scalar', 'Secp256r1Point', 'secp256r1PointX',
@@ -111,6 +115,15 @@ const STDLIB = [
 const STATE_STDLIB = ['blockTimeGt', 'blockTimeGte', 'blockTimeLt', 'blockTimeLte', 'mergeCoin', 'mergeCoinImmediate',
   'mintShieldedToken', 'mintUnshieldedToken', 'receiveShielded', 'receiveUnshielded', 'sendImmediateShielded', 'sendShielded',
   'sendUnshielded', 'unshieldedBalance', 'unshieldedBalanceGt', 'unshieldedBalanceGte', 'unshieldedBalanceLt', 'unshieldedBalanceLte'];
+// What a constructor can't call since 0.37.0: the kernel operations marked (allowed-in-constructor #f) in
+// 0.37.0's midnight-ledger.ss, and the standard-library circuits that reach one (reproduced on 0.37.0; all
+// compile on 0.36.1). unshieldedBalance* and ownPublicKey are still allowed.
+const CTOR_FORBIDDEN_STDLIB = ['blockTimeGt', 'blockTimeGte', 'blockTimeLt', 'blockTimeLte', 'mergeCoin', 'mergeCoinImmediate',
+  'mintShieldedToken', 'mintUnshieldedToken', 'receiveShielded', 'receiveUnshielded', 'sendImmediateShielded', 'sendShielded', 'sendUnshielded'];
+const CTOR_FORBIDDEN_KERNEL = ['self', 'checkpoint', 'claimContractCall', 'claimUnshieldedCoinSpend', 'claimZswapCoinReceive',
+  'claimZswapCoinSpend', 'claimZswapNullifier', 'incUnshieldedInputs', 'incUnshieldedOutputs', 'mintShielded', 'mintUnshielded',
+  'blockTimeGreaterThan', 'blockTimeLessThan'];
+const CTOR_FIX = 'Since 0.37.0 a constructor can\'t mint, send, receive, read `kernel.self()` or check the block time, even through a helper circuit: the contract doesn\'t exist yet. Move it to an exported circuit called once after deployment (for an initial mint, guard it with a ledger flag and the owner check), and read `kernel.self()` in the circuits that need it (Remediation 8).';
 // Not in Compact 0.31.1, but in 0.36.1. An older compiler reports them as unbound.
 const NEWER_THAN_0311 = {
   keccak256: 'a hash function', jubjubSchnorrVerify: 'Schnorr signature verification',
@@ -120,7 +133,7 @@ const NEWER_THAN_0311 = {
   Secp256k1EcdsaSignature: 'a signature type', Secp256r1EcdsaSignature: 'a signature type', Ed25519Signature: 'a signature type',
   serialize: 'a built-in', deserialize: 'a built-in', emit: 'events',
 };
-const NEWER = (n) => `\`${n}\` (${NEWER_THAN_0311[n]}) is in Compact 0.36.1 but not in the compiler you ran, which is older. Every network needs 0.36.1: \`compact update 0.36\`, then \`compact compile +0.36.1\` (Remediation 8).`;
+const NEWER = (n) => `\`${n}\` (${NEWER_THAN_0311[n]}) is in Compact 0.36.1 and later but not in the compiler you ran, which is older. Every network needs 0.37.0: \`compact update 0.37\`, then \`compact compile +0.37.0\` (Remediation 8).`;
 // Names models invent or remember from older Compact. Each one is `unbound identifier <name>` on 0.31.1 (reproduced).
 const SECRET_IDENTITY = 'There is no built-in user identity: kernel.caller() names a calling contract, but reads none for a user\'s own call. Keep a secret in private state, return it from a witness, and compare persistentHash<…>(secret) with a public key stored in the ledger (see "Invented functions" in the runbook).';
 const INVENTED = {
@@ -178,7 +191,7 @@ const KEYWORD_FIX = {
 };
 // `event` as a declaration, as opposed to `event` used as a name (reserved since 0.34.0).
 const EVENT_DECL = 'A contract can\'t declare its own event types: emit one of the standard library\'s (`emit(Misc { … })` and the like), or record the event as public ledger fields.';
-const EMIT = '`emit` takes only the standard library\'s event types, written `emit(Event { … })`. Compilers before 0.34.0 (such as 0.31.1) have no emit at all: compile with 0.36.1.';
+const EMIT = '`emit` takes only the standard library\'s event types, written `emit(Event { … })`. Compilers before 0.34.0 (such as 0.31.1) have no emit at all: compile with 0.37.0.';
 const MATCH = 'Compact has no match or switch: use if / else if / else.';
 // Type-argument forms of the standard-library generics, for "no compatible function" messages.
 const GENERIC_FORM = {
@@ -225,7 +238,7 @@ for (let i = 0; i < args.length; i++) {
   else inputs.push(a);
 }
 if (!opts.explain && !inputs.length) fail(USAGE);
-if (!/^\d+\.\d+\.\d+$/.test(opts.compiler)) fail(`--compiler must be a version like 0.36.1`);
+if (!/^\d+\.\d+\.\d+$/.test(opts.compiler)) fail(`--compiler must be a version like 0.37.0`);
 if (!(opts.timeout > 0)) fail('--timeout must be a number of seconds');
 
 function fail(msg) {
@@ -422,8 +435,8 @@ function scan(file, src) {
     const lang = LANGUAGE[opts.compiler];
     if (lang) {
       const ok = pragmaAccepts(expr, lang);
-      if (ok === false) add(pragma.index, 'pragma-mismatch', `\`pragma language_version ${expr}\` rejects compiler ${opts.compiler} (language ${lang}).`, opts.compiler === NETWORK_COMPILER ? `Compiler ${opts.compiler} is language ${lang}. Use \`pragma language_version >= 0.28;\`: an older compiler then fails straight away instead of building code the networks can't run.` : pragmaAccepts(expr, LANGUAGE[NETWORK_COMPILER]) ? `The pragma is right for ${NETWORK_COMPILER}, which every network needs: compile with \`compact compile +${NETWORK_COMPILER}\` instead of ${opts.compiler}.` : `Compiler ${opts.compiler} is language ${lang}: use a pragma that accepts it. Every network needs 0.36.1 (language 0.28.0): \`pragma language_version >= 0.28;\`.`);
-      if (ok === undefined) add(pragma.index, 'pragma-syntax', `\`pragma language_version ${expr}\` isn't a form the compiler accepts.`, 'Combine bounds with && (e.g. `>= 0.28 && <= 0.28`).');
+      if (ok === false) add(pragma.index, 'pragma-mismatch', `\`pragma language_version ${expr}\` rejects compiler ${opts.compiler} (language ${lang}).`, opts.compiler === NETWORK_COMPILER ? `Compiler ${opts.compiler} is language ${lang}. Use \`pragma language_version >= 0.29;\`: an older compiler then fails straight away instead of building code the networks can't run.` : pragmaAccepts(expr, LANGUAGE[NETWORK_COMPILER]) ? `The pragma is right for ${NETWORK_COMPILER}, which every network needs: compile with \`compact compile +${NETWORK_COMPILER}\` instead of ${opts.compiler}.` : `Compiler ${opts.compiler} is language ${lang}: use a pragma that accepts it. Every network needs 0.37.0 (language 0.29.0): \`pragma language_version >= 0.29;\`.`);
+      if (ok === undefined) add(pragma.index, 'pragma-syntax', `\`pragma language_version ${expr}\` isn't a form the compiler accepts.`, 'Combine bounds with && (e.g. `>= 0.29 && <= 0.29`).');
     }
   }
 
@@ -534,6 +547,25 @@ function scan(file, src) {
   each(/\b(?:Historic)?MerkleTree\s*<\s*([A-Za-z]\w*)/g, (m) => sizeParams.has(m[1]) || add(m.index, 'merkletree-missing-depth', 'MerkleTree needs a depth first.', 'Write `MerkleTree<depth, T>`, e.g. `MerkleTree<10, Bytes<32>>`.'));
   each(/[=(,]\s*<\s*[A-Z]\w*(?:<[^>]*>)?\s*>\s*\w/g, (m) => add(m.index, 'angle-bracket-cast', 'Angle-bracket casts don\'t exist.', 'Cast with `as`: `x as Field`.'));
   if ((code.match(/\bconstructor\s*\(/g) ?? []).length > 1) add(code.search(/\bconstructor\s*\(/), 'multiple-constructors', 'More than one constructor.', 'A contract has at most one constructor.');
+  // A constructor calling what needs the contract to exist (0.37.0 and later). Direct calls only: through a
+  // helper circuit it's left to --compile, which names the chain.
+  if (cmpVer(opts.compiler, '0.37.0') >= 0) {
+    // The constructor's own body: the `{` right after its parameter list, matched directly, so a constructor
+    // with unbalanced braces is skipped rather than lending its rule to the next circuit.
+    const ctor = /\bconstructor\s*\(/.exec(code);
+    const paramsEnd = ctor ? matchClose(code, ctor.index + ctor[0].length - 1, '(', ')') : -1;
+    const brace = paramsEnd > 0 ? /\s*\{/y : undefined;
+    if (brace) brace.lastIndex = paramsEnd;
+    const open = brace && brace.test(code) ? brace.lastIndex - 1 : -1;
+    const end = open > 0 ? matchClose(code, open, '{', '}') : -1;
+    if (end > 0) {
+      const re = new RegExp(`(?<![\\w.])(${CTOR_FORBIDDEN_STDLIB.join('|')})\\s*(?:<[^;(){}]{0,300}>)?\\s*\\(|\\bkernel\\s*\\.\\s*(${CTOR_FORBIDDEN_KERNEL.join('|')})\\s*\\(`, 'g');
+      for (const c of code.slice(open, end).matchAll(re)) {
+        if (c[1] && defined.has(c[1])) continue;
+        add(open + c.index, 'constructor-forbidden-op', `\`${c[1] ?? `kernel.${c[2]}`}\` in the constructor: compiler ${opts.compiler} rejects it ("constructor cannot call …").`, CTOR_FIX);
+      }
+    }
+  }
   // operators Compact doesn't have
   each(/[\w)\]]\s*(?<![&|])([&|])(?![&|])\s*[\w(!]/g, (m) => add(m.index, 'bitwise', `\`${m[1]}\` isn't an operator.`, m[1] === '&' ? 'Boolean and is `&&`. There are no bitwise operators; use Vector<N, Boolean> flags.' : 'Boolean or is `||`. There are no bitwise operators; use Vector<N, Boolean> flags.'));
   each(/[\w)\]]\s*(\^)\s*[\w(]|~\s*[\w(]/g, (m) => add(m.index, 'bitwise', `\`${m[0].includes('~') ? '~' : '^'}\` isn't an operator.`, 'There are no bitwise operators. Use Vector<N, Boolean> flags, or != for Booleans.'));
@@ -654,7 +686,7 @@ function scan(file, src) {
     const [obj, method] = [m[1], m[2]];
     const type = obj === 'kernel' ? 'Kernel' : fields.get(obj);
     const methods = type && has(ADT_METHODS, type) ? ADT_METHODS[type] : undefined;
-    if (type === 'Kernel' && method === 'caller' && cmpVer(opts.compiler, '0.35.0') < 0) return add(m.index, 'newer-than-compiler', `\`kernel.caller()\` isn't in compiler ${opts.compiler} (0.35.0 and later).`, 'Every network needs 0.36.1: compile with `compact compile +0.36.1`.');
+    if (type === 'Kernel' && method === 'caller' && cmpVer(opts.compiler, '0.35.0') < 0) return add(m.index, 'newer-than-compiler', `\`kernel.caller()\` isn't in compiler ${opts.compiler} (0.35.0 and later).`, 'Every network needs 0.37.0: compile with `compact compile +0.37.0`.');
     if (!methods || methods.includes(method)) return;
     if (has(RENAMED_OPS, method)) return add(m.index, 'renamed', `\`${obj}.${method}()\` is an old name.`, `Use \`${obj}.${RENAMED_OPS[method]}()\`. 0.31.1's fixup rewrites old names (Remediation 1 in the runbook).`);
     const hint = has(METHOD_HINTS, method) ? METHOD_HINTS[method] : undefined;
@@ -804,20 +836,20 @@ function explain(message, line = '', compiler) {
     const n = r[1];
     const onCurrent = compiler !== undefined && cmpVer(compiler, '0.36.0') >= 0;
     if (has(NEWER_THAN_0311, n) && !STDLIB.includes(n)) return NEWER(n);
-    if (has(NEWER_THAN_0311, n)) return onCurrent ? `\`${n}\` comes from the standard library: add \`import CompactStandardLibrary;\` after the pragma.` : `\`${n}\` comes from the 0.36.1 standard library. If \`import CompactStandardLibrary;\` is missing, add it after the pragma; if it's there, the compiler that printed this is older than 0.36.1: ${NEWER(n).split(': ').slice(1).join(': ')}`;
+    if (has(NEWER_THAN_0311, n)) return onCurrent ? `\`${n}\` comes from the standard library: add \`import CompactStandardLibrary;\` after the pragma.` : `\`${n}\` comes from the standard library of 0.36.1 and later. If \`import CompactStandardLibrary;\` is missing, add it after the pragma; if it's there, the compiler that printed this is older than 0.36.1: ${NEWER(n).split(': ').slice(1).join(': ')}`;
     if (has(RENAMED_TYPES, n)) return `\`${n}\` is an old type name: use \`${RENAMED_TYPES[n]}\` (0.31.1 says so; newer compilers dropped the hint).`;
     if (has(INVENTED, n)) return INVENTED[n];
     if (n === 'range') return 'There is no range(): loop with `for (const i of 0..N) { … }`.';
     if (STDLIB.includes(n) || has(ADT_METHODS, n)) return `\`${n}\` comes from the standard library: add \`import CompactStandardLibrary;\` after the pragma.`;
     const near = closest(n, [...STDLIB, ...Object.keys(NEWER_THAN_0311)]);
-    return `\`${n}\` isn't defined here or in the 0.36.1 standard library${near ? `; did you mean \`${near}\`?` : '.'} Check the spelling and that \`import CompactStandardLibrary;\` is present.`;
+    return `\`${n}\` isn't defined here or in the 0.37.0 standard library${near ? `; did you mean \`${near}\`?` : '.'} Check the spelling and that \`import CompactStandardLibrary;\` is present.`;
   }
   if ((r = m(/apparent use of an old standard-library \/ ledger operator name (\w+):\s*the new name is (\w+)/)))
     return `Rename \`${r[1]}\` to \`${r[2]}\`. 0.31.1's fixup rewrites every old name at once (Remediation 1); it stops while a name or type error remains, so remove invented names first.`;
   if ((r = m(/operation = undefined for ledger field type (\w+)/))) return `A ${r[1]} can't be assigned with =: use its methods (${(has(ADT_METHODS, r[1]) ? ADT_METHODS[r[1]] : []).join(', ')}).`;
   if ((r = m(/operation (\w+) undefined for ledger field type (\w+)/))) {
     const [method, type] = [r[1], r[2]];
-    if (type === 'Kernel' && method === 'caller') return '`kernel.caller()` needs Compact 0.35.0 or later; every network needs 0.36.1 (`compact compile +0.36.1`). It names a calling contract only: for a user calling directly it reads none, so it can\'t authorize users. ' + SECRET_IDENTITY;
+    if (type === 'Kernel' && method === 'caller') return '`kernel.caller()` needs Compact 0.35.0 or later; every network needs 0.37.0 (`compact compile +0.37.0`). It names a calling contract only: for a user calling directly it reads none, so it can\'t authorize users. ' + SECRET_IDENTITY;
     const methods = has(ADT_METHODS, type) ? ADT_METHODS[type] : [];
     const hint = has(METHOD_HINTS, method) ? METHOD_HINTS[method] : undefined;
     return `${type} has no ${method}().${hint && methods.includes(hint) ? ` Use ${hint}().` : ''} ${type} methods: ${methods.join(', ')}.`;
@@ -849,7 +881,7 @@ function explain(message, line = '', compiler) {
     return `The arguments to \`${fn}\` don't match its declaration (in the standard library, or your own circuit): check the type arguments, and the argument types, count and order.`;
   }
   if ((r = m(/language version (\S+) mismatch/)))
-    return `The pragma doesn't accept this compiler's language version (${r[1]}). Compilers 0.36.0 and 0.36.1 are language 0.28.0, 0.35.0 is 0.27.0, 0.34.0 is 0.26.0 and 0.31.1 is 0.23.0. Every network needs 0.36.1: compile with \`compact compile +0.36.1\` and use \`pragma language_version >= 0.28;\`, which makes an older compiler fail straight away. A pragma pinned to an older language (\`<= 0.23\`, \`0.27\`) is code written for an older compiler (Remediation 8).`;
+    return `The pragma doesn't accept this compiler's language version (${r[1]}). Compiler 0.37.0 is language 0.29.0, 0.36.0 and 0.36.1 are 0.28.0, 0.35.0 is 0.27.0, 0.34.0 is 0.26.0 and 0.31.1 is 0.23.0. Every network needs 0.37.0: compile with \`compact compile +0.37.0\` and use \`pragma language_version >= 0.29;\`, which makes an older compiler fail straight away. A pragma pinned to an older language (\`<= 0.23\`, \`0.28\`) is code written for an older compiler (Remediation 8).`;
   if ((r = m(/structure (\w+) has no field named (\w+)/))) {
     const snake = r[2].replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
     return snake !== r[2] ? `Use \`${snake}\`: standard library struct fields are snake_case (camelCase names are planned, not available).` : `${r[1]} has no field ${r[2]}.`;
@@ -880,7 +912,7 @@ function explain(message, line = '', compiler) {
   if (m(/found "\w+" looking for "const"/)) return 'The loop variable needs const: `for (const i of 0..N) { … }`.';
   if (m(/looking for a non-negative numeric constant/)) return 'pad() needs a literal length: `pad(32, "text")`.';
   if (m(/found "\w+" looking for a string/)) return 'pad() needs a string literal: `pad(32, "text")`. For a variable, it\'s already Bytes.';
-  if (m(/found "<=" looking for ";", "\|\|", or "&&"/) || m(/found "<" looking for ";", "\|\|", or "&&"/)) return 'Combine pragma bounds with &&: `pragma language_version >= 0.28 && <= 0.28;`.';
+  if (m(/found "<=" looking for ";", "\|\|", or "&&"/) || m(/found "<" looking for ";", "\|\|", or "&&"/)) return 'Combine pragma bounds with &&: `pragma language_version >= 0.29 && <= 0.29;`.';
   if (m(/found keyword "export" looking for (?:an identifier|"ledger")/)) return 'Modifier order: `export sealed ledger name: Type;`.';
   if (m(/found keyword "from" looking for/)) return '`from` is a keyword: rename the identifier (e.g. `sender`).';
   if (m(/found ";" looking for "\("/) || m(/found ";" looking for "\|\|", "&&"/)) return 'Circuits aren\'t values: there are no lambdas or function references. Call the circuit directly.';
@@ -897,7 +929,7 @@ function explain(message, line = '', compiler) {
     if (on(/\bemit\b/)) return EMIT;
     if (on(/\bassert\b(?!\s*\()/)) return '`assert` is called like a function: `assert(condition, "message");`.';
     const ifFor = 'Write `if (condition)` and `for (const i of 0..N)`: parentheses are required, and that\'s the only loop form.';
-    return line ? ifFor : `${ifFor} If the line is \`emit X(…)\` (0.35.0 and 0.36.1 give this message for it too): ${EMIT}`;
+    return line ? ifFor : `${ifFor} If the line is \`emit X(…)\` (0.35.0 to 0.37.0 give this message for it too): ${EMIT}`;
   }
   if ((r = m(/unexpected character '(.)'/))) return r[1] === '%' ? '`%` isn\'t an operator: get quotient and remainder from a witness and check them.' : '`&`, `|`, `^`, `~` aren\'t operators: Boolean and/or are `&&` and `||`; there are no bitwise operators.';
   if (m(/found "\)" looking for ","/)) return '`assert` needs a message: `assert(condition, "message");`.';
@@ -917,13 +949,18 @@ function explain(message, line = '', compiler) {
   if (m(/might be referenced before it is assigned/)) return 'A name is used before its binding, e.g. `const y = x, x = 1;`: bind it first, in its own const statement.';
   if (m(/found multiple bindings for/)) return 'Two consts with the same name in one block: rename one.';
   if (m(/expected left-hand side of = to have an ADT type/)) return 'Locals can\'t be reassigned: declare a new const (or write to a ledger field).';
+  // 0.37.0: "constructor cannot emit event X but does so", "constructor cannot call circuit c from external contract T
+  // but does so"; 0.36.1: "constructor cannot emit an event but emits …", "constructor cannot call external contracts …".
+  if (m(/constructor cannot emit/)) return 'A constructor can\'t emit events: emit from the exported circuit that does the work, after deployment.';
+  if (m(/constructor cannot call (?:external contracts|circuit \w+ from external contract)/)) return 'A constructor can\'t call another contract: store the reference in the constructor and make the call from an exported circuit after deployment (Remediation 8).';
+  if ((r = m(/constructor cannot call (\S+) but does so/))) return `The constructor reaches \`${r[1]}\`${/called via/.test(msg) ? ' through the chain the compiler prints' : ''}. ${CTOR_FIX}`;
   if (m(/exported circuits cannot modify sealed ledger fields/)) return 'Sealed fields can only be set in the constructor (or circuits called only from it).';
-  if (m(/cross-contract calls are not yet supported|contract-info\.json/)) return 'The compiler you ran is 0.31.1 or older, which can\'t call other contracts (the contract-info.json message comes first; with the other contract compiled, it says cross-contract calls are not yet supported). Every network needs 0.36.1, which can: `compact compile +0.36.1` (Remediation 8).';
+  if (m(/cross-contract calls are not yet supported|contract-info\.json/)) return 'The compiler you ran is 0.31.1 or older, which can\'t call other contracts (the contract-info.json message comes first; with the other contract compiled, it says cross-contract calls are not yet supported). Every network needs 0.37.0, which can: `compact compile +0.37.0` (Remediation 8).';
   if ((r = m(/a contract type cannot declare circuit (\w+) pure/))) return `Remove \`pure\` circuits from the contract type: a cross-contract call needs the called circuit to have a proof, and \`${r[1]}\` has none. To reuse pure logic from another contract, import its module (Remediation 10).`;
   if ((r = m(/contract implements failure: this contract exports a circuit named (\w+), but it is declared pure/))) return `\`${r[1]}\` is declared pure, so it can't be called from another contract. Give it a proof: drop \`pure\` and make it touch the ledger. A circuit that is pure without the keyword, or that calls a witness, passes \`contract implements\` but fails at the first call (servicedesk#298, Remediation 10).`;
   if (m(/contract implements failure/)) return 'This contract doesn\'t export what the contract type requires, with the same parameter and return types: check every circuit the type lists (Remediation 10).';
   if (m(/cannot cast from type contract/) || m(/expected structure type, received contract/)) return 'A contract-typed value has no address to read: there\'s no cast to ContractAddress, and no .bytes or .address. To pay a contract you also call, store its address in its own ledger field, set with the reference (Remediation 10).';
-  if (m(/incompatible types Uint<0\.\.256> and Uint<0\.\.3> for relational operator/)) return 'If the compiler says "Internal error" and points at the pragma, it\'s a 0.35.0 and 0.36.0 bug with deserialize<Boolean, …>, fixed in 0.36.1 (compact#856): compile with 0.36.1. On an older compiler, compare the byte instead: `deserialize<Uint<8>, 1>(b) == 1`. Otherwise cast one side so the types match.';
+  if (m(/incompatible types Uint<0\.\.256> and Uint<0\.\.3> for relational operator/)) return 'If the compiler says "Internal error" and points at the pragma, it\'s a 0.35.0 and 0.36.0 bug with deserialize<Boolean, …>, fixed in 0.36.1 (compact#856): compile with 0.37.0. On an older compiler, compare the byte instead: `deserialize<Uint<8>, 1>(b) == 1`. Otherwise cast one side so the types match.';
   if (m(/cannot export type-parameterized function/)) return 'Export a concrete wrapper: `export circuit f(x: Field): … { return g<Field>(x); }`.';
   if (m(/mismatch between actual (?:return )?type/)) return 'Types don\'t match: cast with `as` (e.g. `(a + b) as Uint<64>`). Since 0.34.0 a bare number literal is a Uint, not a Field: write `0 as Field` (code written for 0.31.1 often needs this).';
   if (m(/incompatible (?:combination of )?types/)) return 'Cast one side so the types match. Field has no < or >; compare Uint values. Compare enums with `Enum.variant`.';
@@ -958,7 +995,7 @@ function explain(message, line = '', compiler) {
   if ((r = m(/found keyword "for" looking for a program element/))) return 'A for loop can only be inside a circuit or the constructor.';
   if ((r = m(/expected right-hand side of = to have type (.+?) but received (.+)$/))) return `The value is ${r[2]} but the target is ${r[1]}: make the types match (a cast with \`as\` where one exists).`;
   if ((r = m(/found "([^"]+)" looking for a program element or end of file/))) return `\`${r[1]}\` starts something that isn't a top-level declaration (pragma, import, include, struct, enum, ledger, witness, circuit, constructor, module). Check for a stray word or a missing \`}\` above it.`;
-  if (m(/looking for a version atom/)) return 'A pragma version is a plain number: `pragma language_version >= 0.28;`.';
+  if (m(/looking for a version atom/)) return 'A pragma version is a plain number: `pragma language_version >= 0.29;`.';
   if ((r = m(/found "(\w+)" looking for ",", ";"/))) return `Something is missing before \`${r[1]}\`: usually a \`,\` between two bindings or a \`;\` at the end of the statement.`;
   if ((r = m(/found keyword "(\w+)" looking for (.*)/))) return `\`${r[1]}\` is a keyword, so it can't be used here (the parser wanted ${r[2]}). Use another name, or check the syntax around it.`;
   return undefined;
@@ -1100,8 +1137,11 @@ async function main() {
       if (!c.ok) {
         problems++;
         if (opts.compiler === NETWORK_COMPILER && !c.timedOut) {
-          const older = await compileFile(path.resolve(f), OLD_COMPILER);
-          if (!older.missing) entry.compile.on_0_31_1 = older.ok ? 'compiles' : older.message;
+          // A constructor error is 0.37.0's new rule: the useful check is the compiler before it, not 0.31.1.
+          const ctorRule = /^constructor cannot/.test(c.message ?? '');
+          const v = ctorRule ? PREV_COMPILER : OLD_COMPILER;
+          const older = await compileFile(path.resolve(f), v);
+          if (!older.missing) entry.compile[`on_${v.replace(/\./g, '_')}`] = older.ok ? 'compiles' : older.message;
         }
       }
     }
@@ -1126,6 +1166,7 @@ async function main() {
         } else {
           console.log(`${e.file}${c.where ? `:${c.where.line}:${c.where.col}` : ''}  compile (${c.compiler})  ${c.message}`);
           console.log(`    fix: ${c.explanation ?? 'no explanation for this message yet: see the runbook message table.'}`);
+          if (c.on_0_36_1 === 'compiles') console.log(`    note: it compiles with ${PREV_COMPILER}; the constructor rule is new in ${NETWORK_COMPILER}. See Remediation 8 in the runbook.`);
           if (c.on_0_31_1 === 'compiles') console.log(`    note: it compiles with ${OLD_COMPILER}, so it was written for older Compact. See Remediation 8 in the runbook.`);
           if (!c.timedOut) console.log(`    ${ONE_ERROR}`);
         }

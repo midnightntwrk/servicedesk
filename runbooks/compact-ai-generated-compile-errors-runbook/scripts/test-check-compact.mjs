@@ -52,8 +52,8 @@ if (unknown.length || (only && !only.size)) {
   process.exit(1);
 }
 
-// The compiler every network needs. cases.json records 0.31.1 and 0.35.0 results too.
-const TARGET = '0.36.1';
+// The compiler every network needs. cases.json records 0.31.1, 0.35.0 and 0.36.1 results too.
+const TARGET = '0.37.0';
 const corpus = JSON.parse(fs.readFileSync(path.join(HERE, 'cases.json'), 'utf8'));
 if (only) {
   const missing = [...only].filter((s) => !corpus.cases.some((c) => c.slug === s));
@@ -114,10 +114,16 @@ const EXPLAIN_EXPECT = [
   ['expected structure type, received contract Treasury<deposit(Uint<128>): []>', 'its own ledger field'],
   ['incompatible types Uint<0..256> and Uint<0..3> for relational operator', 'compact#856'],
   ['operation caller undefined for ledger field type Kernel', 'reads none'],
-  ['unbound identifier keccak256', 'compact update 0.36'],
-  ['language version 0.27.0 mismatch', '>= 0.28'],
+  ['unbound identifier keccak256', 'compact update 0.37'],
+  ['language version 0.28.0 mismatch', '>= 0.29'],
   ['unbound identifier sha512', 'import CompactStandardLibrary'],
-  ['error opening /tmp/x/Adder/compiler/contract-info.json; try (re)compiling Adder.compact', '0.36.1'],
+  ['error opening /tmp/x/Adder/compiler/contract-info.json; try (re)compiling Adder.compact', '0.37.0'],
+  ['constructor cannot call kernel.claimUnshieldedCoinSpend but does so at <standard library> (called via constructor -> mintUnshieldedToken -> kernel.claimUnshieldedCoinSpend)', 'exported circuit called once after deployment'],
+  ['constructor cannot call kernel.self but does so at line 5 char 24', 'read `kernel.self()` in the circuits'],
+  ['constructor cannot emit event Misc but does so at line 6 char 3', 'can\'t emit events'],
+  ['constructor cannot emit an event but emits event Misc at line 6 char 3', 'can\'t emit events'],
+  ['constructor cannot call circuit deposit from external contract Treasury but does so at line 9 char 11', 'can\'t call another contract'],
+  ['constructor cannot call external contracts but calls circuit deposit from external contract Treasury at line 9 char 11', 'can\'t call another contract'],
 ];
 // Contracts that compile but are still wrong, and the warning each must get. The self-mint case's
 // right.compact is the catalogue's fix, which the runtime check showed counts the receipt twice (NOTES).
@@ -131,6 +137,15 @@ const EXPECT_WARNING = {
   'contract-implements-not-provable/wrong2.compact': 'implements-unprovable',
   'contract-implements-through-helpers/wrong.compact': 'implements-unprovable',
 };
+// Rejected files and the rule the static scan must flag them with.
+const EXPECT_RULE = {
+  'constructor-forbidden-op/wrong.compact': 'constructor-forbidden-op',
+  'constructor-forbidden-op/wrong2.compact': 'constructor-forbidden-op',
+};
+// Look-alikes: files that must not get this rule (the constructor is missing its `}` and the mint is in the next circuit).
+const FORBID_RULE = {
+  'constructor-forbidden-op/wrong4.compact': 'constructor-forbidden-op',
+};
 
 let wrongExplanations = 0;
 for (const [msg, want] of EXPLAIN_EXPECT) {
@@ -143,7 +158,7 @@ for (const [msg, want] of EXPLAIN_EXPECT) {
 
 const versions = Object.keys(corpus.compilers);
 let falsePositives = 0, caught = 0, leftToCompile = 0, drift = 0, unexplained = 0;
-let warned = 0, missedWarnings = 0, falseWarnings = 0;
+let warned = 0, missedWarnings = 0, falseWarnings = 0, missedRules = 0, wrongRules = 0;
 const skippedVersions = new Set();
 try {
   for (const c of corpus.cases) {
@@ -161,7 +176,10 @@ try {
       const findings = JSON.parse(r.stdout).files[0].findings;
       const errors = findings.filter((x) => x.severity === 'error');
       const rejected = f.results[TARGET]?.exit !== 0;
-      const expected = EXPECT_WARNING[`${c.slug}/${name}`];
+      const key = `${c.slug}/${name}`;
+      if (EXPECT_RULE[key] && !findings.some((x) => x.rule === EXPECT_RULE[key])) { missedRules++; console.log(`MISSING RULE ${key}: expected ${EXPECT_RULE[key]}`); }
+      if (FORBID_RULE[key] && findings.some((x) => x.rule === FORBID_RULE[key])) { wrongRules++; console.log(`WRONG RULE ${key}: ${FORBID_RULE[key]} must not fire`); }
+      const expected = EXPECT_WARNING[key];
       if (expected) {
         if (findings.some((x) => x.rule === expected)) warned++;
         else { missedWarnings++; console.log(`NO WARNING ${c.slug}/${name}: expected ${expected}`); }
@@ -202,6 +220,7 @@ const files = corpus.cases.reduce((n, c) => n + Object.keys(c.files).length, 0);
 console.log(`\n${corpus.cases.length} cases, ${files} files.`);
 console.log(`Static scan (judged by ${TARGET}): ${caught} rejected files flagged, ${leftToCompile} left to --compile, ${falsePositives} false positive(s) on files that compile.`);
 console.log(`Warnings: ${warned} of ${warned + missedWarnings} contracts that compile but are wrong get theirs, ${falseWarnings} on other right files.`);
+console.log(`Rules: ${Object.keys(EXPECT_RULE).length - missedRules} of ${Object.keys(EXPECT_RULE).length} rejected files get their rule, ${wrongRules} look-alike(s) get a rule they must not.`);
 console.log(`Explanations: ${EXPLAIN_EXPECT.length - wrongExplanations} of ${EXPLAIN_EXPECT.length} look-alike messages get the expected fix.`);
 if (compile) console.log(`Compilers: ${drift} result(s) differ from the corpus, ${unexplained} message(s) without an explanation.`);
-process.exitCode = falsePositives || missedWarnings || falseWarnings || wrongExplanations || drift || unexplained ? 2 : 0;
+process.exitCode = falsePositives || missedWarnings || falseWarnings || missedRules || wrongRules || wrongExplanations || drift || unexplained ? 2 : 0;

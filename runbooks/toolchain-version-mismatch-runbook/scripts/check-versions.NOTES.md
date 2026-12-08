@@ -10,15 +10,16 @@ script was tested. **The user runs it** against their own DApp repo.
 |---|---|---|
 | Compact devtools | `compact --version` | never (`DIFFERS` only) |
 | Compact compiler (default) | `compact compile --version` | never: `WARN`, because a build can pin `+<version>`; the compiled-contract rows decide |
-| Compact runtime | every physical copy, plus the copies the project root, the contract and midnight-js resolve | a **loaded** copy fails the runtime's own version rule against the matrix runtime; other copies are `WARN`. Not counted: midnight-js 5's `compact-runtime-ledger8` copy, a ledger 8 contract's own 0.16 on a ledger 9 network (the pre-fork call setup), and midnight-js 5's own 0.21 on a ledger 8 network (`WARN`) |
+| Compact runtime | every physical copy, plus the copies the project root, the contract and midnight-js resolve | a **loaded** copy fails the runtime's own version rule against the matrix runtime (the note says when midnight-js loads a copy its protocol doesn't declare: an override forced it); other copies are `WARN`. Not counted: midnight-js 5 and 6's `compact-runtime-ledger8` copy, a ledger 8 contract's own 0.16 on a ledger 9 network (the pre-fork call setup), midnight-js's own ledger 9 copy on a ledger 8 network (`WARN`), and copies of the previous ledger 9 set (`WARN`, below) |
 | On-chain runtime (v3 on ledger 8, v4 on ledger 9) | every copy of the package the matrix names for the network (`versions.<network>.npmPackage`); v4 under both scopes | never: `DIFFERS` if not the matrix version |
 | On-chain runtime (the other one) | v3 on a ledger 9 network, v4 on a ledger 8 network | never: `INFO` on ledger 9 (midnight-js 5 carries v3), `WARN` on ledger 8 |
-| Compact JS, Platform JS, Midnight.js, testkit-js, DApp Connector API, Wallet SDK | every physical copy | never (`DIFFERS` only) |
+| Compact JS, Platform JS, Midnight.js, testkit-js, DApp Connector API, Wallet SDK | every physical copy, both scopes | never (`DIFFERS` only; Midnight.js is `WARN` when it is the previous ledger 9 set) |
 | Wallet SDK via testkit-js | testkit-js installed with wallet-sdk 1.1.0 | never: `INFO` |
 | midnight-js-* packages, Wallet SDK scopes | all copies | never: `WARN` |
 | wallet-sdk-utilities | utilities resolved from each `wallet-sdk-facade` 4.1.0 | it resolves to 1.2.0 |
 | Ledger (ledger-v8) | every physical copy | never: `INFO`, or `WARN` for several versions |
-| Compiled contract wants runtime | `checkRuntimeVersion(…)` in `<out>/contract/index.js` (any quote style) | the matrix runtime wouldn't satisfy it |
+| Compiled contract wants runtime | `checkRuntimeVersion(…)` in `<out>/contract/index.js` (any quote style) | the matrix runtime wouldn't satisfy it, unless it is a ledger 8 build (pre-fork calls) or the previous ledger 9 set's (`WARN` for both) |
+| midnight-js places the build | the `compact-runtime` and `compact-runtime-ledger8` versions each installed `midnight-js-protocol` declares in its `package.json` | the build's runtime minor is in neither (`EraMismatchError` `unknown-artifact-runtime-version`); `INFO` when it is placed on another era than the network's |
 | Runtime the contract loads | the copy Node resolves from `<out>/contract` | none, or one that fails the runtime's rule |
 | Contract and midnight-js share the on-chain runtime | the on-chain runtime each side's `compact-runtime` depends on, resolved from it | different directories (different copies or different packages) |
 | ZKIR format | header of `<out>/zkir/*.bzkir` | `ir-source[v3…]` on a ledger 8 network; on a ledger 9 network v3 is expected and v2 is `DIFFERS`; `SKIP` when there's no `.bzkir` (a `--skip-zk` build) |
@@ -205,9 +206,10 @@ the reproductions above were re-run on 5.0.0.
 - Which runtime each compiler pins (`checkRuntimeVersion` in the compiled `contract/index.js`),
   and which on-chain runtime package each `compact-runtime` depends on.
 - What midnight-js pins: `compact-runtime`, `compact-js`, `onchain-runtime-v3`, `ledger-v8`
-  (`npm view @midnight-ntwrk/midnight-js-protocol@<v> dependencies`). midnight-js 5.0.0 is the
-  Mainnet and Preview set; its runtime-to-era table (`RUNTIME_VERSION_TO_ERA`, 0.16 and 0.21) is
-  copied into the script as `RUNTIME_ERA`, so a new runtime minor needs an entry there.
+  (`npm view @midnightntwrk/midnight-js-protocol@<v> dependencies`). What an installed midnight-js
+  accepts is read from those declared pins, so a new midnight-js needs no script change; but the
+  network's era comes from the matrix runtime through `RUNTIME_ERA` (0.16, 0.21, 0.22), so a new
+  runtime minor in the matrix needs an entry there, or the script exits 1 on every network.
 - `wallet-sdk-facade` / `wallet-sdk-utilities` pairing, which scope's `latest` is current, and
   what testkit-js pins.
 - The proof server's ZKIR support (`POST /k` with a `.bzkir` from the new compiler), and the 9.0.0
@@ -312,3 +314,81 @@ deployed before the fork (needs one on Mainnet, or a network that forks).
   rejects with `Unsupported ZKIR tag`, per the proof server runbook) passed as OK. It is now a
   `MISMATCH` with a fix to recompile. Same scratch project: `[v3-generic]` exits 0, `[v3]`
   exits 2.
+
+## Compiler 0.37.0 ahead of midnight-js (2026-12-02)
+
+Compact toolchain 0.37.0 was released on 2026-12-01 and is what a bare `compact update` installs. Its output
+calls `checkRuntimeVersion('0.22.0')`. midnight-examples' token-transfers (main at `8603247`, midnight-js
+5.0.1, `@midnight-ntwrk/compact-runtime` 0.21.0), with its pragma changed to `>= 0.28`, compiled with
+`+0.37.0 --skip-zk` and failed on import: `CompactError: Version mismatch: compiled code expects 0.22.0,
+runtime is 0.21.0`. The `+0.36.1` build imported. With the example's own `pragma language_version 0.28;`,
+0.37.0 refuses to compile (`language version 0.29.0 mismatch`). `check-versions.mjs --network preprod` on the
+0.37.0 build: `Compiled contract wants runtime 0.22.0 … MISMATCH built by an unsupported compiler`, and the
+fix to rebuild with `+0.36.1`.
+
+midnight-js 5.0.1 (`@midnight-ntwrk`) and 5.0.3 (`@midnightntwrk`) both pin compact-js 3.0.2 and runtime
+0.21.0. compact-js 6.0.0 (`@midnightntwrk/compact-js`, 2026-12-02) moves ledger 9 to runtime 0.22, and
+midnightntwrk/midnight-js#1784 (merged 2026-12-02) moves midnight-js main to it, so the era row now reads the
+5.0.1 package instead of `era.ts` on main. Filed as servicedesk#357.
+
+servicedesk#357 was closed on 2026-12-02 as a version mismatch, not a bug, with the docs to follow once a
+compatible midnight-js is published, so the runbook no longer has a row on it: the support matrix rows
+(compiler 0.36.1, runtime 0.21.0) change when that happens. On 2026-12-03 `@midnightntwrk/midnight-js-protocol`
+6.0.0 was on npm, pinning `@midnight-ntwrk/compact-runtime` 0.22.0 and `@midnightntwrk/compact-js` 6.1.0,
+while `midnight-js`, `midnight-js-contracts` and `testkit-js` were still 5.0.3 and the matrix still listed 5.0.1.
+
+## Matrix moves to compiler 0.37.0 and midnight-js 6 (2026-12-05)
+
+midnight-docs@34c8bc4a6e (2026-12-05 00:14 UTC) moved every network to Compact toolchain 0.37.0,
+`@midnight-ntwrk/compact-runtime` 0.22.0, and Midnight.js and testkit-js 6.0.0 under `@midnightntwrk`,
+with `@midnightntwrk/compact-js` 6.1.0 and `@midnightntwrk/platform-js` 4.0.0. From then the script exited 1
+on every network ("can't place runtime 0.22.0 on a ledger era"), so Diagnose 1 gave no answer. The daily
+fact check flagged the matrix rows (servicedesk#363), not the script.
+
+What changed in the script:
+
+- `RUNTIME_ERA` has 0.22 (ledger 9).
+- What the installed midnight-js accepts comes from the `compact-runtime` and `compact-runtime-ledger8`
+  versions its `midnight-js-protocol` declares, not from a table: 5.0.1 declares 0.21.0 and the alias, 6.0.0
+  declares 0.22.0 and the alias, 4.1.1 declares 0.16.0. The latest 5.0.4 prereleases (from 2026-12-02) already declare 0.22.0, so a
+  table keyed on the major would be wrong for them. A new row, "midnight-js places the build", is a
+  `MISMATCH` when the build's runtime minor is in neither. This is nel349's first point on servicedesk#358: a
+  project with midnight-js 6 and runtime 0.21.0 forced through `overrides` printed "no mismatch found" for a
+  0.36.1 build that midnight-js refuses. It is now caught whatever the matrix says.
+- The previous ledger 9 set (every installed midnight-js declares the same ledger 9 runtime, not the
+  matrix's) is `WARN`, not `MISMATCH`, wherever its parts agree: the Compact runtime, Midnight.js and
+  compiled-contract rows. A consistent midnight-js 5.0.1, runtime 0.21.0 and 0.36.1 project runs on ledger 9;
+  calling it a mismatch would push a deployed project to recompile, which can change its verifier keys
+  (midnight-js v6.0.0 breaking changes, item 1). The fix line says to move all three together. If the set
+  is newer than a lagging matrix, it says so, and says to keep the set and check again when the matrix moves.
+- A wrong runtime copy that midnight-js itself loads, while its protocol declares another version, is
+  reported as forced by an override or lockfile pin, since pinning the runtime again won't help.
+- Compact JS, Platform JS, testkit-js and DApp Connector API are read from both scopes, and the mixed
+  midnight-js check covers `@midnightntwrk/midnight-js-*` too.
+
+Reproduced on scratch npm projects, each with a 0.36.1 build and a 0.37.0 build (the counter, `--skip-zk`
+off) inside the project. The import column is `import()` of `contract/index.js`; the era column is the
+installed midnight-js-contracts' `RUNTIME_VERSION_TO_ERA` for the build's `runtime-version`. Script exit
+codes are against the live matrix.
+
+| Project | 0.36.1 build | 0.37.0 build |
+|---|---|---|
+| midnight-js 5.0.1, runtime 0.21.0 | import ok, v9; exit 0 (`WARN` previous set) | `Version mismatch: compiled code expects 0.22.0, runtime is 0.21.0`, no era; exit 2 |
+| midnight-js 5.0.1, runtime 0.22.0 at the root | `Version mismatch: … expects 0.21.0, runtime is 0.22.0`; exit 2 | import ok, no era; exit 2 |
+| midnight-js 6.0.0, runtime 0.22.0 | `Version mismatch: … expects 0.21.0, runtime is 0.22.0`, no era; exit 2 | import ok, v9; exit 0 |
+| midnight-js 6.0.0, runtime 0.21.0 by `overrides` | import ok, no era; exit 2 (the old script: 0) | `Version mismatch: … expects 0.22.0, runtime is 0.21.0`; exit 2 |
+
+Against the previous matrix (midnight-docs@89550e27bf, 0.36.1 and 5.0.1), the old and new scripts agree on
+six of the eight; the new one exits 2 for the override case (the bug above) and 0 for midnight-js 6 with the
+0.37.0 build, which works, labelled "a newer ledger 9 set than the matrix".
+
+Also checked: the pre-fork layout on midnight-js 6 (an npm workspace whose contract package depends on
+runtime 0.16.0 and `@midnight-ntwrk/onchain-runtime-v3` 3.1.2, with a 0.31.1 build) gives `WARN` "ledger 8
+build: calls to pre-fork contracts only", shares the on-chain runtime, and exits 0. Proof server 9.0.2 answers
+`POST /k` with 6 for both the 0.36.1 and 0.37.0 `.bzkir`. compactc 0.37.0 with `--feature-zkir-v3` prints only
+the usage line, as 0.36 does. The `ContractTypeError` row ("Deployed verifier key differs from the local one")
+is from the midnight-js 6.0.0 dist and its migration guide, step 4; it was not reproduced, since it needs a
+contract deployed from a 0.36.1 build whose keys 0.37.0 changes.
+
+Not tested: midnight-js 6 against a live network, and pnpm or Yarn layouts of midnight-js 6.
+

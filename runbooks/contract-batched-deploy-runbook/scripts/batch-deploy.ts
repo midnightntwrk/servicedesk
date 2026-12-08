@@ -9,8 +9,9 @@
 //
 // WHERE THIS FILE GOES: copy it into the DApp repo that already builds `ContractProviders` for the
 // contract (e.g. next to the code that calls `deployContract`). It only imports published
-// @midnight-ntwrk packages, so no relative imports need fixing. Written against midnight-js 4.1.1
-// (@midnight-ntwrk/midnight-js-contracts / -types / -protocol / -network-id / -utils @ 4.1.1).
+// @midnightntwrk packages, so no relative imports need fixing. Written against midnight-js 6.0.0
+// (@midnightntwrk/midnight-js-contracts / -types / -protocol @ 6.0.0) for contracts compiled for
+// ledger 9 with Compact 0.37 (runtime 0.22); it does not handle ledger 8 contracts.
 //
 // SAFETY: defaults to a dry run (prints the plan, submits nothing). Pass `execute: true` to submit.
 // Keys are read only through YOUR local providers; nothing private is logged. The CMA signing key
@@ -18,36 +19,44 @@
 // deploy is submitted — back it up: without the key the remaining circuits can never be added.
 
 import {
-  type ContractProviders,
   createUnprovenDeployTx,
-  DeployTxFailedError,
-  type DeployTxOptionsBase,
-  type DeployTxOptionsWithPrivateState,
+  type Ledger9ContractProviders,
+  type Ledger9DeployTxOptionsBase,
+  type Ledger9DeployTxOptionsWithPrivateState,
   submitInsertVerifierKeyTx,
-  submitTx
-} from '@midnight-ntwrk/midnight-js-contracts';
-import { type CompiledContract, ContractExecutable } from '@midnight-ntwrk/midnight-js-protocol/compact-js';
-import type { Contract } from '@midnight-ntwrk/midnight-js-protocol/compact-js/effect/Contract';
-import { sampleSigningKey, type SigningKey } from '@midnight-ntwrk/midnight-js-protocol/compact-runtime';
+  submitTx,
+  TxFailedError,
+  verifierKeysEqual
+} from '@midnightntwrk/midnight-js-contracts';
 import {
   type ContractAddress,
   ContractDeploy,
   ContractState as LedgerContractState,
   LedgerParameters,
+  type PreBinding,
+  type PreProof,
+  type SignatureEnabled,
+  signatureVerifyingKey,
   type SyntheticCost,
-  type UnprovenTransaction
-} from '@midnight-ntwrk/midnight-js-protocol/ledger';
-import { type PrivateStateId, SucceedEntirely, type VerifierKey } from '@midnight-ntwrk/midnight-js-types';
+  Transaction
+} from '@midnightntwrk/midnight-js-protocol/v9';
+import { type CompiledContract, ContractExecutable } from '@midnightntwrk/midnight-js-protocol/v9/compact-js';
+import type { Contract } from '@midnightntwrk/midnight-js-protocol/v9/compact-js/effect/Contract';
+import { sampleSigningKey, type SigningKey } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { LedgerTransaction, type PrivateStateId, SucceedEntirely, type VerifierKey } from '@midnightntwrk/midnight-js-types';
 
-/** Network limits the plan is checked against. Defaults: mainnet, midnight-node res/mainnet/ledger-parameters-config.json (2026-09-29). */
+type UnprovenTransaction = Transaction<SignatureEnabled, PreProof, PreBinding>;
+
+/** Network limits the plan is checked against. Defaults: midnight-node res/<net>/ledger-parameters-config.json at node-2.1.101, the same on Mainnet, Preprod and Preview. */
 export type BlockBudget = {
   readonly transactionByteLimit: bigint;
   readonly block: SyntheticCost;
   /**
    * Fraction of each block limit a single (unbalanced) tx may use. Default 0.6. A tx is weighted by its
    * largest normalized cost dimension, and normal txs only get 75% of block weight (midnight-node
-   * NORMAL_DISPATCH_RATIO), minus on-initialize/inherent weight. Measured on node 0.22.1: 62.6% of
-   * bytesWritten was included, 68.1% was rejected with 1010 "Transaction would exhaust the block limits".
+   * NORMAL_DISPATCH_RATIO), minus on-initialize/inherent weight. On node 2.1.101 a deploy at 60.7% of
+   * bytesWritten was included and one at 64.7% rejected with 1010 "Transaction would exhaust the block
+   * limits". Don't raise it.
    */
   readonly headroom: number;
 };
@@ -69,10 +78,10 @@ export type BatchDeployOptions<C extends Contract.Any> = {
   readonly compiledContract: CompiledContract.CompiledContract<C, any>;
   /** Constructor arguments, exactly as you would pass them to deployContract. */
   readonly args?: Contract.InitializeParameters<C>;
-  /** For contracts with private state: stored under `privateStateId` after the deploy succeeds. */
+  /** For contracts with private state: the constructor's state is stored under `privateStateId` before the deploy is submitted. Required with `initialPrivateState`. */
   readonly privateStateId?: PrivateStateId;
   readonly initialPrivateState?: Contract.PrivateState<C>;
-  /** CMA signing key. If omitted a fresh one is sampled (as deployContract does). */
+  /** CMA signing key. If omitted a fresh one is sampled (as deployContract does). On a resume with no key stored locally, this key is checked against the contract's authority and stored. */
   readonly signingKey?: SigningKey;
   /** Circuits to put in the initial deploy first (e.g. admin/pause circuits). Others follow in compiled order. */
   readonly priorityCircuits?: readonly string[];
@@ -103,7 +112,7 @@ const overBudget = (tx: UnprovenTransaction, budget: BlockBudget): string[] => {
   if (bytes > scaled(budget.transactionByteLimit)) bad.push(`txBytes ${bytes} > ${scaled(budget.transactionByteLimit)}`);
   const cost = tx.cost(LedgerParameters.initialParameters());
   for (const k of Object.keys(budget.block) as (keyof SyntheticCost)[]) {
-    if (cost[k] > scaled(budget.block[k])) bad.push(`${k} ${cost[k]} > ${scaled(budget.block[k])}`);
+    if (cost[k] > scaled(budget.block[k])) bad.push(`${String(k)} ${cost[k]} > ${scaled(budget.block[k])}`);
   }
   return bad;
 };
@@ -117,7 +126,7 @@ export const deployIn = (tx: UnprovenTransaction) => {
   const intents = tx.intents;
   if (!intents || intents.size !== 1) throw new Error('expected exactly one intent in the deploy tx');
   const [[segment, intent]] = [...intents.entries()];
-  const idx = intent.actions.findIndex((a) => a instanceof ContractDeploy);
+  const idx = intent.actions.findIndex((a: unknown) => a instanceof ContractDeploy);
   if (idx < 0) throw new Error('no ContractDeploy action in the deploy tx');
   return { segment, intent, idx, state: (intent.actions[idx] as ContractDeploy).initialState };
 };
@@ -147,11 +156,14 @@ export const restrictDeployTo = (
 };
 
 export async function batchDeploy<C extends Contract.Any>(
-  providers: ContractProviders<C>,
+  providers: Ledger9ContractProviders<C>,
   options: BatchDeployOptions<C>
 ): Promise<BatchDeployResult> {
   const log = options.log ?? ((l: string) => console.log(l));
   const budget = options.budget ?? MAINNET_BUDGET;
+  if (!Number.isFinite(budget.headroom) || budget.headroom <= 0 || budget.headroom > 1) {
+    throw new Error(`budget.headroom must be a number in (0, 1], got ${budget.headroom}`);
+  }
   const execute = options.execute ?? false;
   const mode = execute ? 'EXECUTE' : 'DRY RUN';
 
@@ -169,14 +181,20 @@ export async function batchDeploy<C extends Contract.Any>(
   let deployed: string[] = [];
 
   if (contractAddress === undefined) {
+    if (options.initialPrivateState !== undefined && options.privateStateId === undefined) {
+      // midnight-js's own deploy refuses this too: the constructor's private state would be lost.
+      throw new Error('initialPrivateState needs a privateStateId to store it under');
+    }
     const signingKey = options.signingKey ?? sampleSigningKey();
+    // midnight-js spreads `args` into the constructor, so leave the key out when there are none.
+    const base = { compiledContract: options.compiledContract, signingKey, ...(options.args !== undefined ? { args: options.args } : {}) };
     const deployOptions =
       options.initialPrivateState !== undefined
-        ? ({ compiledContract: options.compiledContract, args: options.args, signingKey, initialPrivateState: options.initialPrivateState } as unknown as DeployTxOptionsWithPrivateState<C>)
-        : ({ compiledContract: options.compiledContract, args: options.args, signingKey } as unknown as DeployTxOptionsBase<C>);
+        ? ({ ...base, initialPrivateState: options.initialPrivateState } as unknown as Ledger9DeployTxOptionsWithPrivateState<C>)
+        : (base as unknown as Ledger9DeployTxOptionsBase<C>);
     // Runs the constructor locally and builds the full deploy tx (every verifier key) — not submitted.
-    const unsubmitted = await createUnprovenDeployTx(providers, deployOptions);
-    const tx = unsubmitted.private.unprovenTx;
+    const unsubmitted = await createUnprovenDeployTx(providers, deployOptions as Ledger9DeployTxOptionsWithPrivateState<C>);
+    const tx = unsubmitted.private.unprovenTx.deserialize({ v9: Transaction }) as UnprovenTransaction;
     const fullState = deployIn(tx).state;
 
     // Greedy: add circuits in order while the deploy stays within budget.
@@ -199,42 +217,71 @@ export async function batchDeploy<C extends Contract.Any>(
       // Persist the CMA key and the constructor's private state under the (already known) address
       // BEFORE submitting, so a crash after the deploy lands cannot orphan the contract or lose its
       // private state (a resume can't recreate either). Both are keyed by this contract address
-      // (midnight-js 4.1.1 level provider: `${address}:${privateStateId}`), so they're harmless
+      // (midnight-js 6: setSigningKey and forContract(address)), so they're harmless
       // leftovers if the deploy then fails.
-      pds.setContractAddress(contractAddress);
       await pds.setSigningKey(contractAddress, unsubmitted.private.signingKey);
       if (options.privateStateId !== undefined) {
-        await pds.set(options.privateStateId, unsubmitted.private.initialPrivateState);
+        await pds.forContract(contractAddress).set(options.privateStateId, unsubmitted.private.initialPrivateState);
       }
       log(`[${mode}] contract address: ${contractAddress}  (CMA key stored; re-run with contractAddress to resume)`);
-      const finalized = await submitTx(providers, { unprovenTx: tx });
-      if (finalized.status !== SucceedEntirely) throw new DeployTxFailedError(finalized);
+      // submitTx accepts only handles made by its own copy of midnight-js-types: see the NOTES setup.
+      const finalized = await submitTx(providers, { unprovenTx: LedgerTransaction.seal('v9', 'Unproven', tx) });
+      if (finalized.status !== SucceedEntirely) {
+        throw new TxFailedError('deploy', finalized, { contractAddress, signingKey: unsubmitted.private.signingKey });
+      }
       log(`[${mode}] batch 1 finalized in block ${finalized.blockHeight} (tx ${finalized.txId})`);
     } else {
       log(`[${mode}] contract address would be ${contractAddress} (re-sampled on a real run)`);
     }
   }
 
+  // Reads the on-chain state as a ledger 9 ContractState (midnight-js 6 returns it serialized).
+  const onChainState = async (address: ContractAddress): Promise<LedgerContractState | undefined> => {
+    const read = await providers.publicDataProvider.queryContractState(address);
+    if (!read) return undefined;
+    if (read.contractState.era !== 'v9') {
+      throw new Error(`${address} is a ledger 8 contract; this script finishes ledger 9 deploys only. See the runbook.`);
+    }
+    return read.contractState.deserialize({ v9: LedgerContractState }) as LedgerContractState;
+  };
+
   // Resume / insert phase: diff compiled circuits against what is on chain.
   let alreadyOnChain: string[] = [];
   if (options.contractAddress !== undefined) {
-    const state = await providers.publicDataProvider.queryContractState(options.contractAddress);
+    const state = await onChainState(options.contractAddress);
     if (!state) throw new Error(`no contract state on chain at ${options.contractAddress}`);
-    const onChain = new Set(state.operations().map(String));
-    for (const id of onChain) {
+    // An operation with no key yet is a slot to fill, not a circuit already deployed.
+    const onChain = new Set(state.operations().map(String).filter((id) => state.operation(id)?.verifierKey));
+    for (const id of state.operations().map(String)) {
       const local = vks.get(id);
       if (!local) {
         throw new Error(`circuit '${id}' is on chain but not in this build — recompiled? Stop and see the runbook.`);
       }
       const remote = state.operation(id)?.verifierKey;
-      if (remote && Buffer.compare(Buffer.from(local), Buffer.from(remote)) !== 0) {
+      if (remote && !verifierKeysEqual(local, remote)) {
         throw new Error(`circuit '${id}' is on chain with a DIFFERENT verifier key — recompiled? Stop and see the runbook.`);
       }
     }
     alreadyOnChain = ordered.filter((id) => onChain.has(id));
-    providers.privateStateProvider.setContractAddress(options.contractAddress);
-    const sk = await providers.privateStateProvider.getSigningKey(options.contractAddress);
-    if (!sk) throw new Error(`no CMA signing key stored locally for ${options.contractAddress} — cannot insert keys`);
+    // The inserts are signed with the key stored under the address. Check it (or the one passed in
+    // options.signingKey, when nothing is stored) against the contract's authority before any insert.
+    // Keys are { tag, value } objects: compare them by both fields.
+    const keyId = (k: { tag: unknown; value: string }) => `${String(k.tag)}:${k.value}`;
+    const committee = state.maintenanceAuthority.committee.map(keyId);
+    const inAuthority = (key: SigningKey) => committee.includes(keyId(signatureVerifyingKey({ tag: key.tag, value: key.value } as SigningKey)));
+    const stored = await providers.privateStateProvider.getSigningKey(options.contractAddress);
+    if (stored) {
+      if (options.signingKey !== undefined && keyId(options.signingKey) !== keyId(stored)) {
+        throw new Error(`options.signingKey differs from the CMA key stored for ${options.contractAddress}; pass the stored one, or none`);
+      }
+      if (!inAuthority(stored)) throw new Error(`the CMA key stored for ${options.contractAddress} is not in its maintenance authority — cannot insert keys`);
+    } else if (options.signingKey !== undefined) {
+      if (!inAuthority(options.signingKey)) throw new Error(`options.signingKey is not in the maintenance authority of ${options.contractAddress} — cannot insert keys`);
+      if (execute) await providers.privateStateProvider.setSigningKey(options.contractAddress, options.signingKey);
+      log(`[${mode}] no CMA key was stored for ${options.contractAddress}: ${execute ? 'stored' : 'would store'} options.signingKey, which matches its authority`);
+    } else {
+      throw new Error(`no CMA signing key stored locally for ${options.contractAddress} — pass it as signingKey, or cannot insert keys`);
+    }
     log(`[${mode}] resuming ${options.contractAddress}: ${alreadyOnChain.length}/${ordered.length} circuits already on chain`);
   }
   const done = new Set([...deployed, ...alreadyOnChain]);
@@ -245,8 +292,8 @@ export async function batchDeploy<C extends Contract.Any>(
   if (execute) {
     for (const id of toInsert) {
       // Re-check on chain before each insert so an interrupted run can simply be re-run.
-      const state = await providers.publicDataProvider.queryContractState(contractAddress);
-      if (state?.operation(id)) {
+      const state = await onChainState(contractAddress);
+      if (state?.operation(id)?.verifierKey) {
         log(`  = ${id} already on chain, skipping`);
         continue;
       }
@@ -258,7 +305,7 @@ export async function batchDeploy<C extends Contract.Any>(
         vks.get(id)!
       );
       inserted.push(id);
-      log(`  + ${id} inserted (block ${res.blockHeight}) [${inserted.length}/${toInsert.length}]`);
+      log(`  + ${id} inserted (block ${res.public.blockHeight}) [${inserted.length}/${toInsert.length}]`);
     }
     log(`[${mode}] done. All ${ordered.length} circuits have verifier keys; findDeployedContract() will now succeed.`);
   } else {
