@@ -356,7 +356,7 @@ runtime 0.22.0).
 - An install copy without `zkir-v3`: `Warning: ZKIR not found; skipping final circuit compilation.`,
   exit 0, no `keys/`.
 - The checker on the 0.37.0 #299 output named #299 (the output is in the test as `panic299v037`).
-  The panic texts now say #616 is fixed in 0.36.1 and #299 happens through 0.37.0. Test: 83 of 83.
+  The panic texts now say #616 is fixed in 0.36.1 and #299 happens through 0.37.0. Test: 84 of 84.
 - Not re-run on these versions: -4 under QEMU, -9 in a small container, memory peaks, the Linux build
   in Docker on a Mac.
 
