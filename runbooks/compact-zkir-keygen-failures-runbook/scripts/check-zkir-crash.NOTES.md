@@ -326,6 +326,40 @@ below was checked again before it was fixed.
 - **Measured again here:** zkir 0.31.1 took 105 s and then 12 s for the k = 5 file from S3, and 2 of 6
   S3 connections waited 20 s.
 
+## 0.36.1 and 0.37.0 (2026-12-02, x86_64 macOS)
+
+Both installed into a scratch `compact --directory`, so the default install was untouched. 0.36.1 is the
+toolchain the docs give for Mainnet, Preview and Preprod; 0.37.0 was released on 2026-12-01 (Compact
+runtime 0.22.0).
+
+| Contract | 0.36.1 | 0.37.0 |
+|---|---|---|
+| #299, the contract from the issue | panic (`midnight-circuits-7.3.0`, `native_gadget.rs:179`, same message) | panic, same |
+| #616, the contract from the issue (`keccak256<JubjubScalar>(0 as JubjubScalar)`) | keys | keys |
+| #616, `ecMulGenerator(x as JubjubScalar)` with `x: Field` | keys | keys |
+| #757, the contract from the issue | keys | keys |
+| #280 (`p0 == p1` on `JubjubPoint`) | keys | keys |
+
+- #616 was closed on 2026-11-12: kmillikin says 0.36.1 has the zkir fix and proving needs proof server
+  9.0.2 or later (9.0.2-rc.1 first). The 0.36.1 release notes list it. #757 is closed too; #299 and
+  midnightntwrk/compact#42 are still open with no change.
+- Both ship only `zkir-v3`; `--feature-zkir-v3` prints the `Usage: compactc.bin` line, as on 0.36.0.
+- All 26 `PARAM_SHA256` values are in both `zkir-v3` binaries as raw bytes. `objdump -d` finds 8,203
+  `adcx`/`adox` instructions in each (macOS builds; the Linux builds weren't downloaded or run without ADX).
+- Empty cache through a CONNECT-logging proxy: both sent `CONNECT srs.midnight.network:443`, downloaded
+  `bls_midnight_2p11` and built keys. With `MIDNIGHT_PARAM_SOURCE` at a local server both sent
+  `GET /bls_midnight_2p11` with `User-Agent: Midnight Data Provider` and no `Range`, then printed
+  `Failed to fetch data from http://127.0.0.1:18081/bls_midnight_2p11 after 3 attempts. Giving up.` and
+  status 1.
+- One byte changed in the cached `2p11`: 0.37.0 printed `Hash mismatch in data stored at …`, status 1,
+  and left 0-byte `check.prover` and `check.verifier`. The checker named the damaged file.
+- An install copy without `zkir-v3`: `Warning: ZKIR not found; skipping final circuit compilation.`,
+  exit 0, no `keys/`.
+- The checker on the 0.37.0 #299 output named #299 (the output is in the test as `panic299v037`).
+  The panic texts now say #616 is fixed in 0.36.1 and #299 happens through 0.37.0. Test: 84 of 84.
+- Not re-run on these versions: -4 under QEMU, -9 in a small container, memory peaks, the Linux build
+  in Docker on a Mac.
+
 ## Not tested
 
 - Real hardware without ADX; only QEMU's CPU models.

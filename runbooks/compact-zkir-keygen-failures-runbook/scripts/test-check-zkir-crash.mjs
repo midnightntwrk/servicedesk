@@ -59,6 +59,13 @@ ZkStdLibArch must enable jubjub
 note: run with \`RUST_BACKTRACE=1\` environment variable to display a backtrace
 Exception: zkir returned a non-zero exit status 101
 `,
+  panic299v037: `Compiling 1 circuits:
+
+thread 'main' (1195521) panicked at /nix/var/nix/builds/nix-5265-1422568579/cargo-vendor-dir/midnight-circuits-7.3.0/src/field/native/native_gadget.rs:179:13:
+Trying to convert Fq(0x0000000000000000000000000000000000000000000000000000000000000100) to an AssignedBounded less than 2^8!
+note: run with \`RUST_BACKTRACE=1\` environment variable to display a backtrace
+Exception: zkir returned a non-zero exit status 101
+`,
   panic299v036: `Compiling 1 circuits:
 
 thread 'main' (13843943) panicked at /nix/var/nix/builds/nix-5711-1260811134/cargo-vendor-dir/midnight-circuits-7.3.0/src/field/native/native_gadget.rs:179:13:
@@ -268,8 +275,10 @@ const cases = [
   // panics with an issue
   { name: 'panic #757, 0.34.0 zkir-v3', args: ['--compiler', '0.34.0', '--offline'], input: LOG.panic757, exit: 0, has: ['exit status 101 (a Rust panic)', 'after "Compiling 1 circuits:"', 'JubjubScalar', 'Upgrade to compiler 0.35.0', '(r as Field) != (0 as Field)', 'LFDT-Minokawa/compact#757'] },
   { name: 'panic #616, 0.35.0 zkir-v3', args: ['--compiler', '0.35.0', '--offline'], input: LOG.panic616, exit: 0, has: ['Jubjub gadgets', 'cast to JubjubScalar', 'default<JubjubScalar>', 'Or build without --feature-zkir-v3', 'on 0.34.0 and 0.35.0', 'LFDT-Minokawa/compact#616'], not: ['no workaround'] },
-  { name: 'panic #616, 0.36.0 (v3 only)', args: ['--compiler', '0.36.0', '--offline'], input: LOG.panic616v036, exit: 0, has: ['`x as JubjubScalar`', 'Secp256k1Point on its own builds keys', 'Open on 0.34.0 to 0.36.0', 'no longer an option', 'JubjubScalar circuit argument or witness', 'default<JubjubScalar>', 'LFDT-Minokawa/compact#616'], not: ['Build without --feature-zkir-v3', 'no workaround'] },
-  { name: 'panic #299, 0.36.0', args: ['--compiler', '0.36.0', '--offline'], input: LOG.panic299v036, exit: 0, has: ['fixed at compile time, 256,', '0.31.1 to 0.36.0', 'LFDT-Minokawa/compact#299'] },
+  { name: 'panic #616, 0.36.0 (v3 only)', args: ['--compiler', '0.36.0', '--offline'], input: LOG.panic616v036, exit: 0, has: ['`x as JubjubScalar`', 'Secp256k1Point on its own builds keys', 'fixed in 0.36.1', 'Upgrade to compiler 0.36.1 or later', 'proof server 9.0.2', 'no longer an option', 'JubjubScalar circuit argument or witness', 'default<JubjubScalar>', 'LFDT-Minokawa/compact#616'], not: ['Build without --feature-zkir-v3', 'no workaround'] },
+  { name: 'panic #299, 0.36.0', args: ['--compiler', '0.36.0', '--offline'], input: LOG.panic299v036, exit: 0, has: ['fixed at compile time, 256,', '0.31.1 to 0.37.0', 'LFDT-Minokawa/compact#299'] },
+  { name: 'panic #299, 0.37.0 (real output, 2026-12-02)', args: ['--compiler', '0.37.0', '--offline'], input: LOG.panic299v037, exit: 0, has: ['fixed at compile time, 256,', 'unsigned type of 8 bits', 'LFDT-Minokawa/compact#299'] },
+  { name: 'panic #616 message on 0.37.0 is not the known case', args: ['--compiler', '0.37.0', '--offline'], input: LOG.panic616v036, exit: 2, has: ['fixed in 0.36.1', 'regression', 'LFDT-Minokawa/compact#616'], not: ['Upgrade to compiler 0.36.1'] },
   { name: 'unknown panic, 0.36.0', args: ['--compiler', '0.36.0', '--offline'], input: LOG.panic616v036.replace('ZkStdLibArch must enable jubjub', 'index out of bounds: the len is 3 but the index is 7'), exit: 2, has: ["isn't a known panic", "no other backend to try"], not: ['Try the other backend'] },
   { name: 'panic #299, constant out of range', args: ['--compiler', '0.31.1', '--offline'], input: LOG.panic299, exit: 0, has: ['fixed at compile time, 256,', 'type of 8 bits', 'LFDT-Minokawa/compact#299'] },
   { name: 'panic #280, 0.31.1 zkir-v3', args: ['--compiler', '0.31.1', '--offline'], input: LOG.panic280, exit: 0, has: ["can't compare JubjubPoint", 'LFDT-Minokawa/compact#280'] },
