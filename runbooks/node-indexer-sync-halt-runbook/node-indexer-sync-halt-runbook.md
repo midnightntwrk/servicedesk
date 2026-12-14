@@ -4,7 +4,7 @@ when_to_use: "A self-hosted indexer, or a node syncing from genesis, exits with 
 audience: "developers support-agents"
 owner: "mn-servicedesk"
 compiled: "2026-10-15"
-last_reviewed: "2026-11-23"
+last_reviewed: "2026-12-14"
 error_strings:
   - "Intent TTL has expired"
   - "dust is outside of its validity window"
@@ -39,6 +39,7 @@ What gives it away: the TTL is a few seconds before the "Current block" time, an
 
 - **A transaction your DApp submits now, rejected with `1010: Invalid Transaction: Custom error: 182`.** Its TTL really has passed. See [Node rejection codes](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
 - **A wallet that can't sync** (`values inserted non-linearly`, or progress that stops). See the [Preprod wallet sync runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/wallet-preprod-sync-runbook/wallet-preprod-sync-runbook.md).
+- **A 2.1.101 node that stops on Preprod or Mainnet** at the 2.1.300 upgrade. Run the release the [support matrix](https://docs.midnight.network/relnotes/support-matrix) lists.
 - **An indexer that exits at a runtime upgrade block**, for example with `CodeUpdated not found`. A different bug: [midnight-node#1960](https://github.com/midnightntwrk/midnight-node/issues/1960), [midnight-indexer#1397](https://github.com/midnightntwrk/midnight-indexer/issues/1397).
 
 ## Root cause
@@ -101,7 +102,7 @@ The ranges come from those pull requests and the release notes; `check-sync-halt
 
    *Trade-off:* a re-index takes the indexer's time to reach the tip, and the API serves incomplete data until then. Keep the old database until the new one is at the tip.
 
-2. **Node: run the support matrix's node release.** Upgrade directly from 1.0.400 or 2.1.100. Snapshot the data directory first: once the 2.1 release opens it, 1.0.400 can't start on it again. Keep the default `separate` storage layout: a node set to `storage_separation=unified` on a 1.0.400 data directory stops importing blocks ([ledger 9 upgrade page](https://docs.midnight.network/relnotes/ledger-9)).
+2. **Node: run your network's release from the support matrix:** 2.1.300 on Preprod and Mainnet, 2.1.101 on Preview. Snapshot the data directory first: once the 2.1 release opens it, 1.0.400 can't start on it again. Keep the default `separate` storage layout: a node set to `storage_separation=unified` on a 1.0.400 data directory stops importing blocks ([ledger 9 upgrade page](https://docs.midnight.network/relnotes/ledger-9)).
 
    *Trade-off:* the snapshot needs as much disk as the data directory, and there's no way back to 1.0.400 without it.
 
@@ -146,8 +147,8 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Only blocks from runtimes before 1.0.300 get the second time | `github:midnightntwrk/midnight-indexer/chain-indexer/src/domain/ledger_state.rs` | `const FIRST_UNSKEWED_NODE_1_0_SPEC_VERSION: u32 = 1_000_300;` |
 | The indexer fix and the runtime gate are released | `github:midnightntwrk/midnight-indexer/CHANGELOG.md` | `Accept the first regular transaction at either tblock (#1610)` `Gate first-tx tblock bump on the block's runtime (#1537)` |
 | The node checks an old first transaction at parent + 12 s, then retries at its block's own time | `github:midnightntwrk/midnight-node/ledger/src/ledger_8/mod.rs` | `const TBLOCK_CORRECTION_OFFSET_SECS: i128 = 12;` `Err(_) if strict_key.well_formed_tblock != block_context.tblock =>` |
-| The matrix's node release (2.1.101 at the last check) | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "node-2.1.101"` |
-| The node upgrade path | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Upgrade directly from 1.0.400 or 2.1.100` |
+| Preview's node release (2.1.101) | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "node-2.1.101"` |
+| Preprod and Mainnet need 2.1.300 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"version": "2.1.300"` `A node on 2.1.101 stops at the block that enacted this runtime` |
 | The matrix's indexer release (4.4.101 at the last check), and a Mainnet indexer re-indexes from genesis | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v4.4.101"` `Operators must re-index from genesis` |
 | A `unified` node on a 1.0.400 data directory stops importing | `github:midnightntwrk/midnight-docs/docs/relnotes/ledger-9.mdx` | `storage_separation=unified` |
 | The checker's outcomes and the `--versions` flag | `github:midnightntwrk/servicedesk/runbooks/node-indexer-sync-halt-runbook/scripts/check-sync-halt.mjs` | `Known pattern A.` `Known pattern B.` `Not a known pattern` `'--versions'` |

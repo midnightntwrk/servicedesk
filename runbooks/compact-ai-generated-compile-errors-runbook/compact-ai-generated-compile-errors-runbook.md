@@ -165,7 +165,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | The rename hint's wording | `github:LFDT-Minokawa/compact/compiler/utils.ss` | `apparent use of an old standard-library / ledger operator name` |
 | The disclosure error's wording | `github:LFDT-Minokawa/compact/compiler/analysis-passes/track-witness-data.ss` | `potential witness-value disclosure must be declared but is not` |
 | Reserved words are reported as reserved | `github:LFDT-Minokawa/compact/compiler/parser.ss` | `(which is reserved for future use)` |
-| Map has member and lookup | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `Returns if a key is contained within this Map.` `Looks up the value of a key within this Map.` |
+| Map has member and lookup | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `if the key is contained within this Map, otherwise` `Looks up the value of a key within this Map.` |
 | `kernel.caller()` reads none for a top-level call | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `Off-chain execution cannot yet know a top-level caller` |
 | A contract type can't list a pure circuit | `github:LFDT-Minokawa/compact/compiler/lparser-to-lsrc.ss` | `a contract type cannot declare circuit ~a pure` |
 | `contract implements` rejects a circuit declared pure | `github:LFDT-Minokawa/compact/compiler/analysis-passes/infer-types.ss` | `it is declared pure, and a circuit declared in a contract type must have a proof` |
