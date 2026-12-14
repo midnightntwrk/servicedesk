@@ -162,7 +162,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Every network's Compact runtime | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"component": "Compact runtime"` `"version": "0.22.0"` |
 | Every network's midnight-js | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v6.0.0", "npmPackage": "@midnightntwrk/midnight-js"` |
 | Every network's proof server | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "proof-server-9.0.2"` |
-| Preprod is on ledger 9, like Mainnet and Preview | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preprod network node (ledger 9)` |
+| Preprod is on ledger 9, like Mainnet and Preview | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preprod network node (ledger 9` |
 | Preview relaunched as a new chain | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `Preview relaunched as a new chain` |
 | midnight-js 5.0.1 places runtime 0.16 on ledger 8 and 0.21 on ledger 9, and no other | `npm:@midnight-ntwrk/midnight-js-contracts@5.0.1/dist/index.js` | `'0.16': 'v8',` `'0.21': 'v9'` |
 | midnight-js 6.0.0 places 0.16 on ledger 8 and 0.22 on ledger 9, and names changed keys | `npm:@midnightntwrk/midnight-js-contracts@6.0.0/dist/index.js` | `'0.16': 'v8',` `'0.22': 'v9'` `Deployed verifier key differs from the local one` |
