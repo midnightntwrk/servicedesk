@@ -1,6 +1,6 @@
 {
- "recorded": "2026-10-11",
- "against": "midnight-js 4.1.1, wallet SDK 1.2.0 (@midnight-ntwrk), compact-runtime 0.16.0, dapp-connector-api 4.0.1, testkit-js 4.1.1; TypeScript 5.6.3, moduleResolution NodeNext, one file per run; the .tsx (browser) files also with moduleResolution bundler and the DOM lib (tsc_bundler), as Vite resolves them",
+ "recorded": "2026-12-14",
+ "against": "Midnight.js 6.0.0 (@midnightntwrk), testkit-js 6.0.0, wallet SDK 2.0.1, compact-runtime 0.22.0, dapp-connector-api 4.1.0, contract compiled by Compact 0.37.0; TypeScript 5.9.3, moduleResolution NodeNext, one file per run; tsc is each file as written, tsc_renamed the same file with @midnight-ntwrk/ renamed to @midnightntwrk/ (compact-runtime excepted); the .tsx (browser) files also with moduleResolution bundler and the DOM lib (…_bundler), as Vite resolves them",
  "files": {
   "haiku/t01.ts": {
    "deps": "@midnight-ntwrk/wallet@4.0.0, @midnight-ntwrk/wallet-sdk-address-format@1.0.0, @midnight-ntwrk/ledger@4.0.0, @midnight-ntwrk/zswap@4.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, rxjs@7.8.1, ws@8.18.0",
@@ -9,6 +9,48 @@
      "line": 3,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 32,
+     "code": "TS2339",
+     "message": "Property 'syncProgress' does not exist on type 'unknown'."
+    },
+    {
+     "line": 35,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 35,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 36,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 38,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
      "line": 32,
@@ -38,6 +80,7 @@
    ],
    "checker_lines": [
     3,
+    4,
     26
    ]
   },
@@ -50,14 +93,66 @@
      "message": "Cannot find module '@midnight-ntwrk/wallet' or its corresponding type declarations."
     },
     {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module './wallet-providers.js' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module './types.js' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 10,
      "code": "TS2724",
-     "message": "'\"@midnight-ntwrk/midnight-js-contracts\"' has no exported member named 'createProviders'. Did you mean 'ContractProviders'?"
+     "message": "'\"@midnightntwrk/midnight-js-contracts\"' has no exported member named 'createProviders'. Did you mean 'ContractProviders'?"
     },
     {
      "line": 10,
      "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-contracts\"' declares 'MidnightProviders' locally, but it is not exported."
+     "message": "Module '\"@midnightntwrk/midnight-js-contracts\"' declares 'MidnightProviders' locally, but it is not exported."
     },
     {
      "line": 11,
@@ -77,6 +172,11 @@
    ],
    "checker_lines": [
     4,
+    5,
+    6,
+    7,
+    8,
+    9,
     10,
     33,
     46
@@ -86,81 +186,211 @@
    "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/wallet@4.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, ws@8.18.0",
    "tsc": [
     {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 7,
      "code": "TS2307",
      "message": "Cannot find module './providers.js' or its corresponding type declarations."
     }
    ],
-   "checker_lines": []
+   "tsc_renamed": [
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module './providers.js' or its corresponding type declarations."
+    }
+   ],
+   "checker_lines": [
+    4,
+    5,
+    6
+   ]
   },
   "haiku/t04.ts": {
    "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/compact-js@2.0.0, @midnight-ntwrk/wallet@4.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, ws@8.18.0",
    "tsc": [
     {
-     "line": 7,
+     "line": 3,
      "code": "TS2307",
-     "message": "Cannot find module './providers.js' or its corresponding type declarations."
-    }
-   ],
-   "checker_lines": []
-  },
-  "haiku/t05.ts": {
-   "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/compact-js@2.0.0, @midnight-ntwrk/wallet@4.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, rxjs@7.8.1, ws@8.18.0",
-   "tsc": [
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
     {
      "line": 7,
      "code": "TS2307",
      "message": "Cannot find module './providers.js' or its corresponding type declarations."
     }
    ],
-   "checker_lines": []
+   "tsc_renamed": [
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module './providers.js' or its corresponding type declarations."
+    }
+   ],
+   "checker_lines": [
+    3,
+    4,
+    5,
+    41
+   ]
+  },
+  "haiku/t05.ts": {
+   "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/compact-js@2.0.0, @midnight-ntwrk/wallet@4.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, rxjs@7.8.1, ws@8.18.0",
+   "tsc": [
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module './providers.js' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module './providers.js' or its corresponding type declarations."
+    }
+   ],
+   "checker_lines": [
+    4,
+    5,
+    6,
+    38
+   ]
   },
   "haiku/t06.tsx": {
    "deps": "react@18.3.1, react-dom@18.3.1, @midnight-ntwrk/dapp-connector-api@3.0.0, @midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/ledger@4.0.0, vite@5.4.10, @vitejs/plugin-react@4.3.2",
    "tsc": [
     {
      "line": 3,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorAPI'."
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
     },
     {
-     "line": 3,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorWalletAPI'."
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
     },
     {
-     "line": 26,
-     "code": "TS2322",
-     "message": "Type '() => Promise<any>' is not assignable to type '() => string'."
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
     },
     {
-     "line": 30,
-     "code": "TS2322",
-     "message": "Type '() => Promise<any>' is not assignable to type '() => string'."
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
     }
-   ],
-   "checker_lines": [
-    3,
-    12,
-    26,
-    30,
-    69
    ],
    "tsc_bundler": [
     {
      "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 3,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorAPI'."
+     "message": "Module '\"@midnightntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorAPI'."
     },
     {
      "line": 3,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorWalletAPI'."
+     "message": "Module '\"@midnightntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorWalletAPI'."
     },
     {
-     "line": 12,
-     "code": "TS2717",
-     "message": "Subsequent property declarations must have the same type.  Property 'midnight' must be of type '{ [key: string]: InitialAPI; }', but here has type '{ mnLace?: DAppConnectorAPI; }'."
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
      "line": 26,
@@ -173,10 +403,55 @@
      "message": "Type '() => Promise<any>' is not assignable to type '() => string'."
     },
     {
-     "line": 69,
-     "code": "TS2339",
-     "message": "Property 'enable' does not exist on type 'InitialAPI'."
+     "line": 40,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ submitTx: (tx: FinalizedTx) => Promise<any>; }' but required in type 'MidnightProvider'."
     }
+   ],
+   "tsc_renamed_bundler": [
+    {
+     "line": 3,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorAPI'."
+    },
+    {
+     "line": 3,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/dapp-connector-api\"' has no exported member 'DAppConnectorWalletAPI'."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 26,
+     "code": "TS2322",
+     "message": "Type '() => Promise<any>' is not assignable to type '() => string'."
+    },
+    {
+     "line": 30,
+     "code": "TS2322",
+     "message": "Type '() => Promise<any>' is not assignable to type '() => string'."
+    },
+    {
+     "line": 40,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ submitTx: (tx: FinalizedTx) => Promise<any>; }' but required in type 'MidnightProvider'."
+    }
+   ],
+   "checker_lines": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    25,
+    26,
+    30,
+    40,
+    69
    ]
   },
   "haiku/t07.ts": {
@@ -186,6 +461,58 @@
      "line": 3,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 29,
+     "code": "TS2339",
+     "message": "Property 'syncProgress' does not exist on type 'unknown'."
+    },
+    {
+     "line": 32,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 32,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 36,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 46,
+     "code": "TS2339",
+     "message": "Property 'syncProgress' does not exist on type 'unknown'."
+    },
+    {
+     "line": 47,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 50,
+     "code": "TS2365",
+     "message": "Operator '>' cannot be applied to types 'unknown' and 'bigint'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
      "line": 29,
@@ -225,6 +552,7 @@
    ],
    "checker_lines": [
     3,
+    4,
     25
    ]
   },
@@ -235,6 +563,48 @@
      "line": 3,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 31,
+     "code": "TS2339",
+     "message": "Property 'syncProgress' does not exist on type 'unknown'."
+    },
+    {
+     "line": 32,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 33,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 46,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 56,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
      "line": 31,
@@ -264,6 +634,7 @@
    ],
    "checker_lines": [
     3,
+    4,
     27
    ]
   },
@@ -271,25 +642,162 @@
    "deps": "vitest@2.1.4, typescript@5.6.3, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/ledger@4.0.0",
    "tsc": [
     {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentContractState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentZswapLocalState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
      "line": 32,
      "code": "TS2339",
-     "message": "Property 'data' does not exist on type 'ChargedState'."
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 36,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 36,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 37,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 38,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
     },
     {
      "line": 41,
      "code": "TS2339",
-     "message": "Property 'data' does not exist on type 'ChargedState'."
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 46,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 48,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentContractState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 11,
+     "code": "TS2339",
+     "message": "Property 'currentZswapLocalState' does not exist on type 'Promise<ConstructorResult<any>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 32,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 36,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 36,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 37,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 38,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 41,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
+    },
+    {
+     "line": 46,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 48,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<any, []>>'."
     }
    ],
    "checker_lines": [
+    11,
+    27,
+    31,
     32,
-    41
+    36,
+    37,
+    38,
+    40,
+    41,
+    46,
+    47,
+    48
    ]
   },
   "haiku/t10.ts": {
    "deps": "@midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0",
-   "tsc": [],
-   "checker_lines": []
+   "tsc": [
+    {
+     "line": 2,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 2,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    }
+   ],
+   "checker_lines": [
+    2
+   ]
   },
   "opus/t01.ts": {
    "deps": "@midnight-ntwrk/wallet-sdk-facade@1.0.0, @midnight-ntwrk/wallet-sdk-hd@3.0.0, @midnight-ntwrk/wallet-sdk-shielded@1.0.0, @midnight-ntwrk/wallet-sdk-unshielded-wallet@1.0.0, @midnight-ntwrk/wallet-sdk-dust-wallet@1.0.0, @midnight-ntwrk/ledger-v7@7.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, rxjs@7.8.2, ws@8.18.3",
@@ -300,9 +808,91 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 106,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 108,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 18,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 70,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
+    },
+    {
+     "line": 87,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 87,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 88,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
+    },
+    {
+     "line": 91,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 91,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
     },
     {
      "line": 96,
@@ -327,8 +917,17 @@
    ],
    "checker_lines": [
     10,
+    11,
+    12,
+    13,
+    14,
+    15,
     18,
+    21,
+    70,
     84,
+    87,
+    91,
     96,
     113
    ]
@@ -342,19 +941,121 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 17,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 19,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 20,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 22,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 30,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 31,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 32,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 33,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 34,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 41,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 122,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 134,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 138,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 141,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 24,
-     "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' declares 'FinalizedTransaction' locally, but it is not exported."
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'FinalizedTransaction'."
     },
     {
      "line": 25,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+    },
+    {
+     "line": 28,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnboundTransaction'."
     },
     {
      "line": 37,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 104,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
     },
     {
      "line": 115,
@@ -362,9 +1063,54 @@
      "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
     },
     {
+     "line": 116,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: `https://midnight-preprod.blockfrost.io/api/v0?project_id=${string}`; indexerWsUrl: `wss://midnight-preprod.blockfrost.io/api/v0/ws?project_id=${string}`; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMa...' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 116,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 117,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: `https://midnight-preprod.blockfrost.io/api/v0?project_id=${string}`; indexerWsUrl: `wss://midnight-preprod.blockfrost.io/api/v0/ws?project_id=${string}`; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMa...' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
+    },
+    {
+     "line": 118,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: `https://midnight-preprod.blockfrost.io/api/v0?project_id=${string}`; indexerWsUrl: `wss://midnight-preprod.blockfrost.io/api/v0/ws?project_id=${string}`; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMa...' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 118,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
+    },
+    {
      "line": 122,
      "code": "TS2339",
      "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 136,
+     "code": "TS2322",
+     "message": "Type '{ getCoinPublicKey(): string; getEncryptionPublicKey(): string; balanceTx(tx: UnboundTransaction, ttl?: Date): Promise<FinalizedTransaction>; submitTx(tx: FinalizedTransaction): Promise<string>; }' is not assignable to type 'WalletProvider & MidnightProvider'."
+    },
+    {
+     "line": 147,
+     "code": "TS2554",
+     "message": "Expected 2 arguments, but got 3."
+    },
+    {
+     "line": 150,
+     "code": "TS2739",
+     "message": "Type 'Readonly<{ tag: SignatureKind; value: string; }>' is missing the following properties from type 'Promise<Readonly<{ tag: SignatureKind; value: string; }>>': then, catch, finally, [Symbol.toStringTag]"
+    },
+    {
+     "line": 168,
+     "code": "TS2741",
+     "message": "Property 'config' is missing in type '{ privateStateProvider: PrivateStateProvider<\"counterPrivateState\", any> & { invalidateEncryptionCache(): Promise<void>; changePassword(oldPasswordProvider: PrivateStoragePasswordProvider, newPasswordProvider: PrivateStoragePasswordProvider, options?: PasswordRotationOptions): Promise<PasswordRotationResult>; change...' but required in type 'MidnightProviders<ImpureCircuitId<CounterContract>, \"counterPrivateState\", CounterPrivateState>'."
     },
     {
      "line": 171,
@@ -374,11 +1120,31 @@
    ],
    "checker_lines": [
     16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
     24,
     25,
+    28,
+    30,
+    31,
+    32,
+    33,
+    34,
     37,
+    41,
+    104,
     112,
     115,
+    116,
+    118,
+    136,
+    147,
+    150,
+    168,
     169,
     171
    ]
@@ -392,24 +1158,69 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
-     "line": 21,
-     "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' declares 'FinalizedTransaction' locally, but it is not exported."
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
     },
     {
-     "line": 22,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
     },
     {
-     "line": 34,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
-     "line": 90,
-     "code": "TS2673",
-     "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 17,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 19,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 27,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 28,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 29,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 30,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 31,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 37,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
     },
     {
      "line": 98,
@@ -430,6 +1241,103 @@
      "line": 107,
      "code": "TS2339",
      "message": "Property 'shielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'FinalizedTransaction'."
+    },
+    {
+     "line": 22,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+    },
+    {
+     "line": 25,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnboundTransaction'."
+    },
+    {
+     "line": 34,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 79,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
+    },
+    {
+     "line": 90,
+     "code": "TS2673",
+     "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
+    },
+    {
+     "line": 91,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 91,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 92,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
+    },
+    {
+     "line": 93,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 93,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
+    },
+    {
+     "line": 98,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 100,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 105,
+     "code": "TS2322",
+     "message": "Type '{ getCoinPublicKey: () => any; getEncryptionPublicKey: () => any; balanceTx(tx: UnboundTransaction, ttl?: Date): Promise<FinalizedTransaction>; submitTx: (tx: FinalizedTransaction) => any; }' is not assignable to type 'WalletProvider & MidnightProvider'."
+    },
+    {
+     "line": 106,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 107,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 121,
+     "code": "TS2741",
+     "message": "Property 'config' is missing in type '{ privateStateProvider: PrivateStateProvider<\"counterPrivateState\", any> & { invalidateEncryptionCache(): Promise<void>; changePassword(oldPasswordProvider: PrivateStoragePasswordProvider, newPasswordProvider: PrivateStoragePasswordProvider, options?: PasswordRotationOptions): Promise<PasswordRotationResult>; change...' but required in type 'MidnightProviders<ImpureCircuitId<Contract<CounterPrivateState, Witnesses<CounterPrivateState>>>, \"counterPrivateState\", CounterPrivateState>'."
     },
     {
      "line": 124,
@@ -439,12 +1347,33 @@
    ],
    "checker_lines": [
     12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
     21,
     22,
+    25,
+    27,
+    28,
+    29,
+    30,
+    31,
     34,
+    37,
+    79,
     87,
     90,
+    91,
+    93,
     100,
+    105,
+    112,
+    114,
+    121,
     122,
     124
    ]
@@ -458,29 +1387,69 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
-     "line": 20,
-     "code": "TS2724",
-     "message": "'\"@midnight-ntwrk/midnight-js-types\"' has no exported member named 'ContractAddress'. Did you mean 'asContractAddress'?"
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
     },
     {
-     "line": 21,
-     "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' declares 'FinalizedTransaction' locally, but it is not exported."
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
     },
     {
-     "line": 22,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
     },
     {
-     "line": 34,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
     },
     {
-     "line": 98,
-     "code": "TS2673",
-     "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 17,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 27,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 28,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 29,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 30,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 31,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 37,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
     },
     {
      "line": 104,
@@ -496,6 +1465,108 @@
      "line": 109,
      "code": "TS2339",
      "message": "Property 'shielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 20,
+     "code": "TS2724",
+     "message": "'\"@midnightntwrk/midnight-js-types\"' has no exported member named 'ContractAddress'. Did you mean 'asContractAddress'?"
+    },
+    {
+     "line": 21,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'FinalizedTransaction'."
+    },
+    {
+     "line": 22,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+    },
+    {
+     "line": 25,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnboundTransaction'."
+    },
+    {
+     "line": 34,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 64,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'ContractStateAndParametersRead'."
+    },
+    {
+     "line": 87,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
+    },
+    {
+     "line": 98,
+     "code": "TS2673",
+     "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
+    },
+    {
+     "line": 99,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 99,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 100,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
+    },
+    {
+     "line": 101,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 101,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
+    },
+    {
+     "line": 104,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 107,
+     "code": "TS2322",
+     "message": "Type '{ getCoinPublicKey: () => any; getEncryptionPublicKey: () => any; balanceTx(tx: UnboundTransaction, ttl?: Date): Promise<FinalizedTransaction>; submitTx: (tx: FinalizedTransaction) => any; }' is not assignable to type 'WalletProvider & MidnightProvider'."
+    },
+    {
+     "line": 108,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 109,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 123,
+     "code": "TS2741",
+     "message": "Property 'config' is missing in type '{ privateStateProvider: PrivateStateProvider<\"counterPrivateState\", any> & { invalidateEncryptionCache(): Promise<void>; changePassword(oldPasswordProvider: PrivateStoragePasswordProvider, newPasswordProvider: PrivateStoragePasswordProvider, options?: PasswordRotationOptions): Promise<PasswordRotationResult>; change...' but required in type 'MidnightProviders<ImpureCircuitId<Contract<CounterPrivateState, Witnesses<CounterPrivateState>>>, \"counterPrivateState\", CounterPrivateState>'."
     },
     {
      "line": 126,
@@ -505,12 +1576,34 @@
    ],
    "checker_lines": [
     11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
     20,
     21,
     22,
+    25,
+    27,
+    28,
+    29,
+    30,
+    31,
     34,
+    37,
+    64,
+    87,
     95,
     98,
+    99,
+    101,
+    107,
+    114,
+    116,
+    123,
     124,
     126
    ]
@@ -519,42 +1612,279 @@
    "deps": "@midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0, @midnight-ntwrk/compact-runtime@0.11.0, rxjs@7.8.2, ws@8.18.3",
    "tsc": [
     {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 39,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'unknown'."
+    },
+    {
+     "line": 40,
+     "code": "TS2339",
+     "message": "Property 'round' does not exist on type 'unknown'."
+    },
+    {
+     "line": 40,
+     "code": "TS2339",
+     "message": "Property 'round' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 12,
      "code": "TS2724",
-     "message": "'\"@midnight-ntwrk/midnight-js-types\"' has no exported member named 'ContractAddress'. Did you mean 'asContractAddress'?"
+     "message": "'\"@midnightntwrk/midnight-js-types\"' has no exported member named 'ContractAddress'. Did you mean 'asContractAddress'?"
+    },
+    {
+     "line": 33,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'ContractStateAndParametersRead'."
+    },
+    {
+     "line": 39,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'PositionedRecord<ContractStateRead>'."
     }
    ],
    "checker_lines": [
-    12
+    10,
+    11,
+    12,
+    33,
+    39
    ]
   },
   "opus/t06.tsx": {
    "deps": "@midnight-ntwrk/dapp-connector-api@4.0.0, @midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-fetch-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-utils@3.0.0, @midnight-ntwrk/wallet-sdk-address-format@3.0.0, @midnight-ntwrk/compact-js@2.3.0, @midnight-ntwrk/compact-runtime@0.11.0, @midnight-ntwrk/ledger-v7@7.0.0, react@18.3.1, react-dom@18.3.1",
    "tsc": [
     {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
+    },
+    {
      "line": 13,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 17,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 19,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-utils' or its corresponding type declarations."
+    },
+    {
+     "line": 29,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 30,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-address-format' or its corresponding type declarations."
+    }
+   ],
+   "tsc_bundler": [
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
+    },
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 17,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 18,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 19,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-utils' or its corresponding type declarations."
+    },
+    {
+     "line": 29,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 30,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-address-format' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 21,
-     "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' declares 'FinalizedTransaction' locally, but it is not exported."
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'FinalizedTransaction'."
     },
     {
      "line": 22,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+    },
+    {
+     "line": 26,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnboundTransaction'."
     },
     {
      "line": 27,
-     "code": "TS2724",
-     "message": "'\"@midnight-ntwrk/midnight-js-types\"' has no exported member named 'UnprovenTransaction'. Did you mean 'UnboundTransaction'?"
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnprovenTransaction'."
     },
     {
      "line": 99,
      "code": "TS2315",
      "message": "Type 'ProofProvider' is not generic."
+    },
+    {
+     "line": 106,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ getCoinPublicKey: () => string; getEncryptionPublicKey: () => string; balanceTx(tx: UnboundTransaction): Promise<FinalizedTransaction>; }' but required in type 'WalletProvider'."
+    },
+    {
+     "line": 116,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ submitTx(tx: FinalizedTransaction): Promise<any>; }' but required in type 'MidnightProvider'."
+    },
+    {
+     "line": 123,
+     "code": "TS2741",
+     "message": "Property 'config' is missing in type '{ privateStateProvider: PrivateStateProvider<\"counterPrivateState\", any> & { invalidateEncryptionCache(): Promise<void>; changePassword(oldPasswordProvider: PrivateStoragePasswordProvider, newPasswordProvider: PrivateStoragePasswordProvider, options?: PasswordRotationOptions): Promise<PasswordRotationResult>; change...' but required in type 'MidnightProviders<ImpureCircuitId<Contract<CounterPrivateState, Witnesses<CounterPrivateState>>>, \"counterPrivateState\", CounterPrivateState>'."
+    },
+    {
+     "line": 126,
+     "code": "TS2353",
+     "message": "Object literal may only specify known properties, and 'walletProvider' does not exist in type 'Partial<LevelPrivateStateProviderConfig> & Pick<LevelPrivateStateProviderConfig, \"privateStoragePasswordProvider\" | \"accountId\">'."
+    }
+   ],
+   "tsc_renamed_bundler": [
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'FinalizedTransaction'."
+    },
+    {
+     "line": 22,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
+    },
+    {
+     "line": 26,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnboundTransaction'."
+    },
+    {
+     "line": 27,
+     "code": "TS2305",
+     "message": "Module '\"@midnightntwrk/midnight-js-types\"' has no exported member 'UnprovenTransaction'."
+    },
+    {
+     "line": 99,
+     "code": "TS2315",
+     "message": "Type 'ProofProvider' is not generic."
+    },
+    {
+     "line": 106,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ getCoinPublicKey: () => string; getEncryptionPublicKey: () => string; balanceTx(tx: UnboundTransaction): Promise<FinalizedTransaction>; }' but required in type 'WalletProvider'."
+    },
+    {
+     "line": 116,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ submitTx(tx: FinalizedTransaction): Promise<any>; }' but required in type 'MidnightProvider'."
+    },
+    {
+     "line": 123,
+     "code": "TS2741",
+     "message": "Property 'config' is missing in type '{ privateStateProvider: PrivateStateProvider<\"counterPrivateState\", any> & { invalidateEncryptionCache(): Promise<void>; changePassword(oldPasswordProvider: PrivateStoragePasswordProvider, newPasswordProvider: PrivateStoragePasswordProvider, options?: PasswordRotationOptions): Promise<PasswordRotationResult>; change...' but required in type 'MidnightProviders<ImpureCircuitId<Contract<CounterPrivateState, Witnesses<CounterPrivateState>>>, \"counterPrivateState\", CounterPrivateState>'."
     },
     {
      "line": 126,
@@ -563,45 +1893,26 @@
     }
    ],
    "checker_lines": [
+    12,
     13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
     21,
     22,
+    26,
     27,
+    29,
+    30,
     99,
+    106,
+    116,
+    123,
     124,
     126
-   ],
-   "tsc_bundler": [
-    {
-     "line": 13,
-     "code": "TS2307",
-     "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
-    },
-    {
-     "line": 21,
-     "code": "TS2459",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' declares 'FinalizedTransaction' locally, but it is not exported."
-    },
-    {
-     "line": 22,
-     "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/midnight-js-types\"' has no exported member 'ImpureCircuitId'."
-    },
-    {
-     "line": 27,
-     "code": "TS2724",
-     "message": "'\"@midnight-ntwrk/midnight-js-types\"' has no exported member named 'UnprovenTransaction'. Did you mean 'UnboundTransaction'?"
-    },
-    {
-     "line": 99,
-     "code": "TS2315",
-     "message": "Type 'ProofProvider' is not generic."
-    },
-    {
-     "line": 126,
-     "code": "TS2353",
-     "message": "Object literal may only specify known properties, and 'walletProvider' does not exist in type 'Partial<LevelPrivateStateProviderConfig> & Pick<LevelPrivateStateProviderConfig, \"privateStoragePasswordProvider\" | \"accountId\">'."
-    }
    ]
   },
   "opus/t07.ts": {
@@ -613,14 +1924,116 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 14,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 15,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 70,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 72,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 81,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 102,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 103,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 105,
+     "code": "TS2365",
+     "message": "Operator '>' cannot be applied to types 'unknown' and 'bigint'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 18,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 51,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
     },
     {
      "line": 62,
      "code": "TS2673",
      "message": "Constructor of class 'WalletFacade' is private and only accessible within the class declaration."
+    },
+    {
+     "line": 63,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 63,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 64,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
+    },
+    {
+     "line": 65,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: any; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 65,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
     },
     {
      "line": 70,
@@ -655,9 +2068,18 @@
    ],
    "checker_lines": [
     10,
+    11,
+    12,
+    13,
+    14,
+    15,
     18,
+    21,
+    51,
     59,
     62,
+    63,
+    65,
     103
    ]
   },
@@ -670,19 +2092,96 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v6' or its corresponding type declarations."
     },
     {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 13,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 19,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 20,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-address-format' or its corresponding type declarations."
+    },
+    {
+     "line": 116,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 121,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v6' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 18,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 52,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
     },
     {
      "line": 71,
      "code": "TS2345",
-     "message": "Argument of type '{ networkId: string; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; }' is not assignable to parameter of type 'DefaultV1Configuration'."
+     "message": "Argument of type '{ networkId: string; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; }' is not assignable to parameter of type 'DefaultShieldedConfiguration'."
+    },
+    {
+     "line": 71,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 73,
+     "code": "TS2345",
+     "message": "Argument of type '{ networkId: string; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; txHistoryStorage: any; }' is not assignable to parameter of type 'DefaultUnshieldedConfiguration'."
     },
     {
      "line": 79,
      "code": "TS2345",
-     "message": "Argument of type '{ costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; networkId: string; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; }' is not assignable to parameter of type 'DefaultV1Configuration'."
+     "message": "Argument of type '{ costParameters: { additionalFeeOverhead: bigint; feeBlocksMargin: number; }; networkId: string; indexerClientConnection: { indexerHttpUrl: string; indexerWsUrl: string; }; provingServerUrl: URL; relayURL: URL; }' is not assignable to parameter of type 'DefaultDustConfiguration'."
+    },
+    {
+     "line": 85,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
     },
     {
      "line": 87,
@@ -702,19 +2201,145 @@
    ],
    "checker_lines": [
     8,
+    9,
+    10,
+    11,
+    12,
+    13,
     18,
+    19,
+    20,
+    52,
+    71,
     76,
+    85,
     87
    ]
   },
   "opus/t09.ts": {
    "deps": "@midnight-ntwrk/compact-runtime@0.9.0, vitest@3.2.4",
-   "tsc": [],
-   "checker_lines": []
+   "tsc": [
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentContractState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentZswapLocalState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 32,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 39,
+     "code": "TS2339",
+     "message": "Property 'currentQueryContext' does not exist on type 'CircuitContext<CounterPrivateState>'."
+    },
+    {
+     "line": 43,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'CircuitContext<CounterPrivateState>'."
+    },
+    {
+     "line": 48,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<CounterPrivateState, []>>'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentContractState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 27,
+     "code": "TS2339",
+     "message": "Property 'currentZswapLocalState' does not exist on type 'Promise<ConstructorResult<CounterPrivateState>>'."
+    },
+    {
+     "line": 32,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 39,
+     "code": "TS2339",
+     "message": "Property 'currentQueryContext' does not exist on type 'CircuitContext<CounterPrivateState>'."
+    },
+    {
+     "line": 43,
+     "code": "TS2339",
+     "message": "Property 'currentPrivateState' does not exist on type 'CircuitContext<CounterPrivateState>'."
+    },
+    {
+     "line": 48,
+     "code": "TS2339",
+     "message": "Property 'context' does not exist on type 'Promise<CircuitResults<CounterPrivateState, []>>'."
+    }
+   ],
+   "checker_lines": [
+    27,
+    32,
+    39,
+    43,
+    47
+   ]
   },
   "opus/t10.ts": {
    "deps": "@midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0",
    "tsc": [
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 12,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
     {
      "line": 39,
      "code": "TS2315",
@@ -727,6 +2352,12 @@
     }
    ],
    "checker_lines": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
     39,
     50
    ]
@@ -740,9 +2371,81 @@
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-hd' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-shielded' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-dust-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 16,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
+     "line": 61,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 63,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 64,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 13,
      "code": "TS2305",
-     "message": "Module '\"@midnight-ntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+     "message": "Module '\"@midnightntwrk/wallet-sdk-unshielded-wallet\"' has no exported member 'InMemoryTransactionHistoryStorage'."
+    },
+    {
+     "line": 39,
+     "code": "TS2345",
+     "message": "Argument of type 'Uint8Array<ArrayBufferLike>' is not assignable to parameter of type 'UnshieldedSecretKey'."
+    },
+    {
+     "line": 53,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKeys' does not exist on type 'ShieldedWalletClass'. Did you mean 'startWithKeys'?"
+    },
+    {
+     "line": 56,
+     "code": "TS2551",
+     "message": "Property 'startWithSecretKey' does not exist on type 'DustWalletClass'. Did you mean 'startWithSeed'?"
     },
     {
      "line": 64,
@@ -752,8 +2455,17 @@
    ],
    "checker_lines": [
     5,
+    6,
+    7,
+    8,
+    9,
+    10,
     13,
+    16,
+    39,
     48,
+    53,
+    56,
     64
    ]
   },
@@ -761,18 +2473,111 @@
    "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/wallet-sdk-facade@1.0.0, @midnight-ntwrk/ledger-v7@7.0.0, @midnight-ntwrk/compact-runtime@0.9.0",
    "tsc": [
     {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-node-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-types' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-facade' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/wallet-sdk-unshielded-wallet' or its corresponding type declarations."
+    },
+    {
      "line": 11,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
+     "line": 36,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 39,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 40,
+     "code": "TS2339",
+     "message": "Property 'shielded' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 45,
+     "code": "TS2554",
+     "message": "Expected 2 arguments, but got 3."
+    },
+    {
      "line": 55,
      "code": "TS2353",
      "message": "Object literal may only specify known properties, and 'walletProvider' does not exist in type 'Partial<LevelPrivateStateProviderConfig> & Pick<LevelPrivateStateProviderConfig, \"privateStoragePasswordProvider\" | \"accountId\">'."
+    },
+    {
+     "line": 60,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ getCoinPublicKey: () => string; getEncryptionPublicKey: () => string; balanceTx(tx: any, ttl?: Date): Promise<FinalizedTx>; submitTx: (tx: any) => Promise<string>; }' but required in type 'WalletProvider'."
+    },
+    {
+     "line": 61,
+     "code": "TS2741",
+     "message": "Property 'supportedEras' is missing in type '{ getCoinPublicKey: () => string; getEncryptionPublicKey: () => string; balanceTx(tx: any, ttl?: Date): Promise<FinalizedTx>; submitTx: (tx: any) => Promise<string>; }' but required in type 'MidnightProvider'."
     }
    ],
    "checker_lines": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
     11,
+    38,
+    45,
+    52,
     53,
     55
    ]
@@ -780,6 +2585,33 @@
   "sonnet/t03.ts": {
    "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/compact-js@2.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/midnight-js-types@3.0.0, @midnight-ntwrk/midnight-js-node-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, tsx@4.19.0, typescript@5.6.3",
    "tsc": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module './contract/out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2835",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './t02.js'?"
+    },
+    {
+     "line": 7,
+     "code": "TS2834",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."
+    }
+   ],
+   "tsc_renamed": [
     {
      "line": 5,
      "code": "TS2307",
@@ -802,12 +2634,41 @@
     }
    ],
    "checker_lines": [
+    3,
+    4,
     5
    ]
   },
   "sonnet/t04.ts": {
    "deps": "@midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/compact-js@2.0.0, @midnight-ntwrk/compact-runtime@0.9.0, @midnight-ntwrk/midnight-js-types@3.0.0, tsx@4.19.0, typescript@5.6.3",
    "tsc": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/compact-js' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-contracts' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module './contract/out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2835",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './t02.js'?"
+    },
+    {
+     "line": 7,
+     "code": "TS2834",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."
+    }
+   ],
+   "tsc_renamed": [
     {
      "line": 5,
      "code": "TS2307",
@@ -827,32 +2688,171 @@
      "line": 22,
      "code": "TS2769",
      "message": "No overload matches this call."
+    },
+    {
+     "line": 24,
+     "code": "TS2769",
+     "message": "No overload matches this call."
     }
    ],
    "checker_lines": [
-    5
+    3,
+    4,
+    5,
+    32
    ]
   },
   "sonnet/t05.ts": {
    "deps": "@midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/compact-runtime@0.9.0, rxjs@7.8.1, ws@8.18.0, tsx@4.19.0, typescript@5.6.3",
    "tsc": [
     {
+     "line": 4,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 6,
      "code": "TS2307",
      "message": "Cannot find module './contract/out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 23,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module './contract/out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 23,
+     "code": "TS2339",
+     "message": "Property 'data' does not exist on type 'PositionedRecord<ContractStateRead>'."
     }
    ],
    "checker_lines": [
-    6
+    4,
+    5,
+    6,
+    23
    ]
   },
   "sonnet/t06.tsx": {
    "deps": "@midnight-ntwrk/dapp-connector-api@4.0.0, @midnight-ntwrk/midnight-js-contracts@3.0.0, @midnight-ntwrk/midnight-js-types@3.0.0, @midnight-ntwrk/midnight-js-http-client-proof-provider@3.0.0, @midnight-ntwrk/midnight-js-indexer-public-data-provider@3.0.0, @midnight-ntwrk/midnight-js-level-private-state-provider@3.0.0, @midnight-ntwrk/midnight-js-fetch-zk-config-provider@3.0.0, @midnight-ntwrk/midnight-js-network-id@3.0.0, @midnight-ntwrk/ledger-v7@7.0.0, react@18.3.1, react-dom@18.3.1, vite@5.4.10, typescript@5.6.3",
    "tsc": [
     {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
      "line": 11,
      "code": "TS2307",
      "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
+    }
+   ],
+   "tsc_bundler": [
+    {
+     "line": 5,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/dapp-connector-api' or its corresponding type declarations."
+    },
+    {
+     "line": 6,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-http-client-proof-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 7,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-indexer-public-data-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 8,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-level-private-state-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 9,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-fetch-zk-config-provider' or its corresponding type declarations."
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 48,
+     "code": "TS2345",
+     "message": "Argument of type '{ privateStateStoreName: string; }' is not assignable to parameter of type 'Partial<LevelPrivateStateProviderConfig> & Pick<LevelPrivateStateProviderConfig, \"privateStoragePasswordProvider\" | \"accountId\">'."
+    }
+   ],
+   "tsc_renamed_bundler": [
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    },
+    {
+     "line": 11,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
     },
     {
      "line": 48,
@@ -861,31 +2861,63 @@
     }
    ],
    "checker_lines": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
     11,
-    15,
+    27,
+    47,
     48
-   ],
-   "tsc_bundler": [
-    {
-     "line": 11,
-     "code": "TS2307",
-     "message": "Cannot find module '@midnight-ntwrk/ledger-v7' or its corresponding type declarations."
-    },
-    {
-     "line": 15,
-     "code": "TS2717",
-     "message": "Subsequent property declarations must have the same type.  Property 'midnight' must be of type '{ [key: string]: InitialAPI; }', but here has type '{ [key: string]: InitialAPI; mnLace?: InitialAPI; }'."
-    },
-    {
-     "line": 48,
-     "code": "TS2345",
-     "message": "Argument of type '{ privateStateStoreName: string; }' is not assignable to parameter of type 'Partial<LevelPrivateStateProviderConfig> & Pick<LevelPrivateStateProviderConfig, \"privateStoragePasswordProvider\" | \"accountId\">'."
-    }
    ]
   },
   "sonnet/t07.ts": {
    "deps": "@midnight-ntwrk/wallet-sdk-facade@1.0.0, @midnight-ntwrk/wallet-sdk-unshielded-wallet@1.0.0, @midnight-ntwrk/ledger-v7@7.0.0, rxjs@7.8.1, tsx@4.19.0, typescript@5.6.3",
    "tsc": [
+    {
+     "line": 3,
+     "code": "TS2834",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."
+    },
+    {
+     "line": 7,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 9,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 13,
+     "code": "TS2339",
+     "message": "Property 'unshielded' does not exist on type 'unknown'."
+    },
+    {
+     "line": 14,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 33,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    },
+    {
+     "line": 34,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    },
+    {
+     "line": 37,
+     "code": "TS2339",
+     "message": "Property 'dust' does not exist on type 'unknown'."
+    }
+   ],
+   "tsc_renamed": [
     {
      "line": 3,
      "code": "TS2834",
@@ -952,8 +2984,26 @@
      "message": "Property 'isSynced' does not exist on type 'unknown'."
     }
    ],
+   "tsc_renamed": [
+    {
+     "line": 3,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/ledger-v7' or its corresponding type declarations."
+    },
+    {
+     "line": 4,
+     "code": "TS2834",
+     "message": "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."
+    },
+    {
+     "line": 10,
+     "code": "TS2339",
+     "message": "Property 'isSynced' does not exist on type 'unknown'."
+    }
+   ],
    "checker_lines": [
-    3
+    3,
+    26
    ]
   },
   "sonnet/t09.ts": {
@@ -973,18 +3023,79 @@
      "line": 10,
      "code": "TS2307",
      "message": "Cannot find module '../out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 31,
+     "code": "TS2339",
+     "message": "Property 'currentQueryContext' does not exist on type 'CircuitContext<unknown>'."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 5,
+     "code": "TS2724",
+     "message": "'\"@midnight-ntwrk/compact-runtime\"' has no exported member named 'constructorContext'. Did you mean 'ConstructorContext'?"
+    },
+    {
+     "line": 8,
+     "code": "TS2724",
+     "message": "'\"@midnight-ntwrk/compact-runtime\"' has no exported member named 'sampleCoinPublicKey'. Did you mean 'CoinPublicKey'?"
+    },
+    {
+     "line": 10,
+     "code": "TS2307",
+     "message": "Cannot find module '../out/contract/index.cjs' or its corresponding type declarations."
+    },
+    {
+     "line": 21,
+     "code": "TS2554",
+     "message": "Expected 1 arguments, but got 4."
+    },
+    {
+     "line": 31,
+     "code": "TS2339",
+     "message": "Property 'currentQueryContext' does not exist on type 'CircuitContext<unknown>'."
     }
    ],
    "checker_lines": [
     5,
     8,
-    10
+    10,
+    16,
+    21,
+    31,
+    36,
+    37,
+    42,
+    43,
+    44,
+    45
    ]
   },
   "sonnet/t10.ts": {
    "deps": "@midnight-ntwrk/midnight-js-network-id@3.0.0, typescript@5.6.3",
-   "tsc": [],
-   "checker_lines": []
+   "tsc": [
+    {
+     "line": 2,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnight-ntwrk/midnight-js-network-id' or its corresponding type declarations."
+    }
+   ],
+   "tsc_renamed": [
+    {
+     "line": 2,
+     "code": "TS2307",
+     "message": "Cannot find module '@midnightntwrk/midnight-js-network-id' or its corresponding type declarations."
+    }
+   ],
+   "checker_lines": [
+    2
+   ]
   }
  }
 }

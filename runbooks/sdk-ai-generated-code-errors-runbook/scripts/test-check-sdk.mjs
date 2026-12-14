@@ -7,14 +7,17 @@
  * 2. cases/right-forms.ts, the form the checker recommends for each mistake: no findings.
  * 3. cases/explain.json: each real error text gets the expected explanation and exit code.
  * 4. A NodeNext project that uses the DApp connector: flagged with 4.0.1 installed (its index.d.ts imports
- *    without extensions), not flagged with a fixed build installed (`.js` imports, midnight-dapp-connector-api#61),
- *    flagged with the status note when nothing is installed. Built in a temporary directory, removed afterwards.
+ *    without extensions), not flagged with 4.1.0 installed (`.js` imports, midnight-dapp-connector-api#61);
+ *    with nothing installed, flagged when 4.0.1 is pinned and not when 4.1.0 is. Built in a temporary
+ *    directory, removed afterwards.
  *
- * With --tsc <dir>, where <dir> has the network set and typescript installed (see check-sdk.NOTES.md),
- * it also re-checks the ground truth: compiles cases/contract/counter.compact with Compact 0.31.1, runs
- * tsc on each corpus file and compares the errors with expected.json `tsc` (NodeNext) and, for the browser
- * files, `tsc_bundler` (bundler resolution, as Vite resolves them), and typechecks right-forms.ts under
- * bundler resolution (0 errors). The `compact` CLI must be installed; its default is not changed.
+ * With --tsc <dir>, where <dir> has the network set, typescript and the corpus's other imports installed
+ * (see check-sdk.NOTES.md), it also re-checks the ground truth: compiles cases/contract/counter.compact with
+ * Compact 0.37.0, runs tsc on each corpus file as written and with the scope renamed (`@midnight-ntwrk/` →
+ * `@midnightntwrk/`, compact-runtime excepted), and compares the errors with expected.json `tsc` and
+ * `tsc_renamed` (NodeNext) and, for the browser files, `tsc_bundler` and `tsc_renamed_bundler` (bundler
+ * resolution, as Vite resolves them). It typechecks right-forms.ts with --strict under bundler and NodeNext
+ * resolution (0 errors). The `compact` CLI must be installed; its default is not changed.
  *
  * Usage: node test-check-sdk.mjs [--tsc <dir>]
  * Needs Node >= 20. Without --tsc nothing is installed or sent; with it, a temporary copy of cases/ is
@@ -82,26 +85,27 @@ console.log(`explain: ${explained} of ${explainCases.length} cases`);
 
 // ---------- 4. the DApp connector under NodeNext, by what's installed ----------
 {
-  // The first lines of dist/index.d.ts in 4.0.1 and in the canary that has the fix.
+  // The first lines of dist/index.d.ts in 4.0.1 and in 4.1.0, which has the fix.
   const BROKEN = "import './globals';\nexport type { InitialAPI, ConnectedAPI } from './api';\nexport { ErrorCodes } from './errors';\n";
   const FIXED = "export * from './globals.js';\nexport type { InitialAPI, ConnectedAPI } from './api.js';\nexport { ErrorCodes } from './errors.js';\n";
   const setups = [
-    { name: '4.0.1 installed', version: '4.0.1', dts: BROKEN, expect: 'Installed: dapp-connector-api 4.0.1' },
-    { name: 'fixed canary installed', version: '4.1.0-canary.20260819082604-3b622cb', dts: FIXED, expect: null },
-    { name: 'nothing installed', version: '4.0.1', dts: null, expect: 'midnight-dapp-connector-api#61' },
+    { name: '4.0.1 installed', pkg: '@midnight-ntwrk/dapp-connector-api', version: '4.0.1', dts: BROKEN, expect: 'Installed: dapp-connector-api 4.0.1' },
+    { name: '4.1.0 installed', pkg: '@midnightntwrk/dapp-connector-api', version: '4.1.0', dts: FIXED, expect: null },
+    { name: 'nothing installed, 4.0.1 pinned', pkg: '@midnight-ntwrk/dapp-connector-api', version: '4.0.1', dts: null, expect: 'midnight-dapp-connector-api#61' },
+    { name: 'nothing installed, 4.1.0 pinned', pkg: '@midnightntwrk/dapp-connector-api', version: '4.1.0', dts: null, expect: null },
   ];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-sdk-connector-'));
   try {
     for (const t of setups) {
       const dir = path.join(tmp, t.name.replace(/\W+/g, '-'));
       fs.mkdirSync(dir);
-      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ type: 'module', dependencies: { '@midnight-ntwrk/dapp-connector-api': t.version } }));
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ type: 'module', dependencies: { [t.pkg]: t.version } }));
       fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({ compilerOptions: { module: 'NodeNext', moduleResolution: 'NodeNext', skipLibCheck: true } }));
-      fs.writeFileSync(path.join(dir, 'app.ts'), "import type { InitialAPI } from '@midnight-ntwrk/dapp-connector-api';\nexport type W = InitialAPI;\n");
+      fs.writeFileSync(path.join(dir, 'app.ts'), `import type { InitialAPI } from '${t.pkg}';\nexport type W = InitialAPI;\n`);
       if (t.dts) {
-        const pkg = path.join(dir, 'node_modules', '@midnight-ntwrk', 'dapp-connector-api');
+        const pkg = path.join(dir, 'node_modules', ...t.pkg.split('/'));
         fs.mkdirSync(path.join(pkg, 'dist'), { recursive: true });
-        fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@midnight-ntwrk/dapp-connector-api', version: t.version }));
+        fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: t.pkg, version: t.version }));
         fs.writeFileSync(path.join(pkg, 'dist', 'index.d.ts'), t.dts);
       }
       const r = spawnSync(process.execPath, [CHECKER, dir], { encoding: 'utf8' });
@@ -131,11 +135,22 @@ if (tscDir) {
   try {
     fs.cpSync(CASES, work, { recursive: true });
     fs.writeFileSync(path.join(work, 'package.json'), '{"type":"module"}\n');
+    // The same files with the scope renamed, as a developer's first fix would leave them.
+    const renamed = path.join(work, 'renamed');
+    for (const m of MODELS) {
+      fs.mkdirSync(path.join(renamed, m), { recursive: true });
+      for (const f of fs.readdirSync(path.join(work, m))) {
+        const text = fs.readFileSync(path.join(work, m, f), 'utf8');
+        fs.writeFileSync(path.join(renamed, m, f), text.replace(/@midnight-ntwrk\/(?!compact-runtime\b)/g, '@midnightntwrk/'));
+      }
+    }
     // The models import the compiled contract both as ../contract/… and ./contract/…; the recording had both resolve.
     for (const m of MODELS) fs.symlinkSync('../contract', path.join(work, m, 'contract'));
-    const c = spawnSync('compact', ['compile', '+0.31.1', '--skip-zk', 'contract/counter.compact', 'contract/out'], { cwd: work, encoding: 'utf8' });
+    fs.symlinkSync('../contract', path.join(renamed, 'contract'));
+    for (const m of MODELS) fs.symlinkSync('../contract', path.join(renamed, m, 'contract'));
+    const c = spawnSync('compact', ['compile', '+0.37.0', '--skip-zk', 'contract/counter.compact', 'contract/out'], { cwd: work, encoding: 'utf8' });
     if (c.status !== 0) {
-      console.error(`compact compile +0.31.1 failed (is the compact CLI installed, with 0.31.1?):\n${c.stdout}${c.stderr}`);
+      console.error(`compact compile +0.37.0 failed (is the compact CLI installed, with 0.37.0?):\n${c.stdout}${c.stderr}`);
       process.exit(1);
     }
     const base = {
@@ -156,24 +171,28 @@ if (tscDir) {
       if (same(got, want)) return;
       const key = (e) => `${e.line} ${e.code} ${e.message}`;
       const gotK = new Set(got.map(key));
-      const wantK = new Set(want.map(key));
+      const wantK = new Set((want ?? []).map(key));
       fail(what, `new: ${JSON.stringify([...gotK].filter((k) => !wantK.has(k)))}; no longer reported: ${JSON.stringify([...wantK].filter((k) => !gotK.has(k)))}`);
     };
     let tscErrors = 0;
     for (const [file, rec] of Object.entries(expected.files)) {
-      const got = runTsc('tsconfig.one.json', base, [file]);
-      tscErrors += got.length;
-      compare(`tsc ${file}`, got, rec.tsc);
-      if (rec.tsc_bundler) {
-        const gotB = runTsc('tsconfig.one.json', bundler, [file]);
-        tscErrors += gotB.length;
-        compare(`tsc (bundler) ${file}`, gotB, rec.tsc_bundler);
+      for (const [key, prefix] of [['tsc', ''], ['tsc_renamed', 'renamed/']]) {
+        const got = runTsc('tsconfig.one.json', base, [prefix + file]);
+        tscErrors += got.length;
+        compare(`${key} ${file}`, got, rec[key]);
+        if (rec[`${key}_bundler`]) {
+          const gotB = runTsc('tsconfig.one.json', bundler, [prefix + file]);
+          tscErrors += gotB.length;
+          compare(`${key}_bundler ${file}`, gotB, rec[`${key}_bundler`]);
+        }
       }
     }
-    console.log(`tsc: ${Object.keys(expected.files).length} files, ${tscErrors} errors compared (recorded ${expected.against})`);
-    const right = runTsc('tsconfig.right.json', bundler, ['right-forms.ts']);
-    if (right.length) fail('tsc right-forms.ts (bundler)', JSON.stringify(right));
-    else console.log('tsc right-forms.ts: 0 errors (moduleResolution bundler)');
+    console.log(`tsc: ${Object.keys(expected.files).length} files as written and renamed, ${tscErrors} errors compared (recorded ${expected.against})`);
+    for (const [label, opts] of [['bundler', bundler], ['NodeNext', { ...base, lib: ['ES2022', 'DOM'] }]]) {
+      const right = runTsc('tsconfig.right.json', { ...opts, strict: true, noImplicitAny: true }, ['right-forms.ts']);
+      if (right.length) fail(`tsc --strict right-forms.ts (${label})`, JSON.stringify(right));
+      else console.log(`tsc --strict right-forms.ts: 0 errors (moduleResolution ${label})`);
+    }
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }

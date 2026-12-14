@@ -1,24 +1,30 @@
 # check-sdk.mjs: notes
 
-How the SDK runbook's claims were reproduced, and how the checker was tested. Everything ran on
-2026-10-10 and 2026-10-11 on macOS (x86_64) with Node 24.20.0, npm 11.19.0 and TypeScript 5.6.3.
-Contracts were compiled with the `compact` CLI as `compact compile +0.31.1 --skip-zk`, which
-leaves the default compiler alone. `test-check-sdk.mjs` re-runs all of it (see the end).
+How the SDK runbook's claims were reproduced, and how the checker was tested. The current pass ran on
+2026-12-14 on macOS with Node 24.20.0, npm 11.19.0 and TypeScript 5.9.3. Contracts were compiled with
+`compact compile +0.37.0 --skip-zk`, which leaves the default compiler alone. `test-check-sdk.mjs`
+re-runs all of it (see the end). The first pass (2026-10-10/11, midnight-js 4.1.1) is in git history.
 
 ## The network set
 
-Taken from the support matrix, `midnight-docs` `docs/relnotes/support-matrix.json` at `5263f40`
-(2026-10-09). The pieces:
+The support matrix (docs.midnight.network/relnotes/support-matrix, the same on Mainnet, Preview and
+Preprod): Compact toolchain 0.37.0 (language 0.29), compact-runtime 0.22.0 (still
+`@midnight-ntwrk/compact-runtime`, the name compiled contracts import), Midnight.js 6.0.0 and testkit-js
+6.0.0 (published only as `@midnightntwrk/…`; the `@midnight-ntwrk/midnight-js-*` names stop at 5.0.1),
+wallet SDK 2.0.1, DApp Connector API 4.1.0 (both scopes publish them; the matrix names `@midnightntwrk`),
+compact-js 6.1.0, platform-js 4.0.0, onchain-runtime-v4 4.0.2. Installed in one project with every
+`@midnightntwrk/midnight-js-*` package at 6.0.0 and the barrel, plus the overrides mnkit uses
+(`wallet-sdk` 2.0.1, `ledger-v9` 1.0.2, `onchain-runtime-v4` 4.0.2, `zkir-v3` 3.2.1). There is no
+`midnight-js-network-id` at 6.0.0 (`@midnightntwrk/…` is a 404; `@midnight-ntwrk/…` stops at 4.1.1).
 
-- compiler 0.31.1, `compact-runtime` 0.16.0 and `compact-js` 2.5.1;
-- midnight-js 4.1.1 (it pins `ledger-v8` 8.1.0 and `onchain-runtime-v3` 3.0.0);
-- the wallet SDK 1.2.0 umbrella (facade 4.1.0, dust-wallet 4.2.0, hd 3.0.3, shielded 3.0.2,
-  unshielded 3.1.0);
-- `dapp-connector-api` 4.0.1 and `testkit-js` 4.1.1.
+## The older generations (legacy sets)
 
-It was installed in one project from `@midnight-ntwrk`. It needed an `overrides` entry for
-`onchain-runtime-v3` 3.0.0, then `npm dedupe`. Without that, npm puts a second copy at the root (the
-problem described in the proof-server runbook's NOTES).
+Three installs, newest first: midnight-js 5.0.1 (last `@midnight-ntwrk` release; wallet-sdk 2.0.0,
+compact-runtime 0.21.0, compact-js 3.0.2, testkit-js 5.0.1), midnight-js 4.1.1 (wallet-sdk 1.2.0,
+compact-runtime 0.16.0, dapp-connector-api 4.0.1, testkit-js 4.1.1, `onchain-runtime-v3` overridden to
+3.0.0) and midnight-js 3.0.0 (compact-runtime 0.9.0, dapp-connector-api 3.0.0, wallet-sdk-* 1.0.0,
+ledger-v7 7.0.3, `@midnight-ntwrk/wallet` 4.0.0, zswap 4.0.0; needs `--legacy-peer-deps`). A name found
+in any of them is reported as moved or renamed, not invented.
 
 ## The corpus
 
@@ -65,269 +71,88 @@ as the models wrote them, with two changes:
 
   Each URL stayed on its line, and no recorded result changed.
 
-The contract is `cases/contract/counter.compact`. For type checking, each model directory got a
+The contract is `cases/contract/counter.compact` (its pragma is now `language_version 0.29`, for Compact 0.37.0). For type checking, each model directory got a
 `contract -> ../contract` link, because the models wrote both `./contract/out/…` and
 `../contract/out/…`.
 
-## What the models pinned
+## What changed between the generations (each reproduced)
 
-Every file has a `// deps:` line. Against the network set:
+With the corpus renamed to `@midnightntwrk` (compact-runtime excepted) and compiled against the set,
+or with a probe file, tsc and Node report:
 
-| Package | Haiku | Sonnet | Opus | Network set |
-|---|---|---|---|---|
-| midnight-js (every `midnight-js-*` package) | 3.0.0 (36 pins) | 3.0.0 (24) | 3.0.0 (40) | 4.1.1 |
-| `compact-runtime` | 0.9.0 (6) | 0.9.0 (5) | 0.11.0 (5, never published), 0.9.0 (1) | 0.16.0 |
-| `compact-js` | 2.0.0 (2, never published) | 2.0.0 (2, never published) | 2.3.0 (4) | 2.5.1 |
-| Ledger | `ledger` 4.0.0 (5), `zswap` 4.0.0 (3) | `ledger-v7` 7.0.0 (5) | `ledger-v7` 7.0.0 (6), `ledger-v6` 6.1.0 (1, never published) | `ledger-v8` 8.1.0, via `midnight-js-protocol` |
-| Wallet | `wallet` 4.0.0 (7), the pre-SDK API; `wallet-sdk-address-format` 1.0.0 (2) | `wallet-sdk-*` 1.0.0 | `wallet-sdk-*` 1.0.0, `wallet-sdk-hd` 3.0.0 | `wallet-sdk` 1.2.0 |
-| `dapp-connector-api` | 3.0.0 | 4.0.0 | 4.0.0 | 4.0.1 |
+| Change | Evidence |
+|---|---|
+| `@midnight-ntwrk/midnight-js-*@6.0.0`, `testkit-js@6.0.0` | npm ETARGET `No matching version found` |
+| `midnight-js-network-id` gone, `setNetworkId` gone | npm E404 for `@midnightntwrk/…`; TS2307; TS2305 and Node `does not provide an export named 'setNetworkId'` from the barrel |
+| `midnight-js-protocol/ledger`, `/compact-runtime`, `/compact-js` → `/v9…` | TS2307; Node `Package subpath './ledger' is not defined by "exports"` |
+| provider sets need `config: { networkId, ttlSeconds }` | TS2741 `Property 'config' is missing` |
+| hand-written wallet / midnight providers | TS2741 `Property 'supportedEras' is missing`; `createLedger9WalletProvider` / `createLedger9MidnightProvider` compile |
+| `queryContractState(…).data`, observable `.data` | TS2339 on `ContractStateAndParametersRead`, `PositionedRecord<ContractStateRead>` |
+| `UnboundTransaction` gone from midnight-js-types | TS2305 |
+| `createKeystore(rawKey, id)` | TS2345 `… parameter of type 'UnshieldedSecretKey'` |
+| `startWithSecretKeys` / `startWithSecretKey` | TS2551 |
+| `balanceUnboundTransaction(tx, keys, { ttl })` | TS2554 `Expected 2 arguments, but got 3.` |
+| `signRecipe(…, (p) => ks.signData(p))` | TS2739 (`signDataAsync` compiles) |
+| `createCircuitContext(a, b, c, d)` | TS2554 `Expected 1 arguments, but got 4.` |
+| `initialState(…)` and circuits are async | TS2339 on `Promise<ConstructorResult<…>>`, `Promise<CircuitResults<…>>` |
+| `ctx.currentQueryContext` | TS2339 on `CircuitContext` (it is `callContext.currentQueryContext`) |
+| runtime mismatch | `CompactError: Version mismatch: compiled code expects 0.22.0, runtime is 0.21.0` (0.37.0 contract on 0.21.0), and `… expects 0.16.0, runtime is 0.22.0` (0.31.1 contract on 0.22.0) |
+| dapp-connector-api 4.1.0 | `dist/index.d.ts` imports `./globals.js`, `./api.js`: the NodeNext bug (midnight-dapp-connector-api#61) is fixed; `window.midnight` is a global `var`, and the corpus's own `Window` declarations no longer give TS2717 |
 
-All 100 midnight-js pins are 3.0.0, the January 2026 release (3.1.0 and 3.2.0 followed before
-4.0). Its API, and the wallet SDK 1.0 of the same months, is what the models wrote against.
+Still true and re-checked: `WalletFacade` constructor private (TS2673), `walletBalance` (TS2339),
+`ProofProvider` not generic (TS2315), async key getters (TS2322), `levelPrivateStateProvider` fields
+(TS2345, TS2353), `new InMemoryTransactionHistoryStorage()` (TS2554), `ChargedState` has no `data`,
+Compact 0.37.0 writes `contract/index.js`. `@openzeppelin/compact-simulator` 0.6.0 depends on
+compact-runtime ^0.21.0 and `@midnight-ntwrk/midnight-js-*` ^5.0.0.
 
-Two installs show what the pins do on their own:
+`cases/right-forms.ts` holds the recommended form for each: `tsc --strict` 0 errors under bundler and
+NodeNext resolution, and its contract-test part runs (`round after increment: 1n`).
 
-- **Haiku t03's nine pins** install cleanly (95 packages, exit 0). The contract compiled with
-  0.31.1 then fails on import: `TypeError: __compactRuntime.checkRuntimeVersion is not a function`.
-  `compact-runtime` 0.9.0 predates the version check that compiled contracts call.
-- **Sonnet t03's pins** fail at install with `npm error notarget No matching version found for
-  @midnight-ntwrk/compact-js@2.0.0.`
+## Results
 
-What the compiler writes, for the same contract:
+The index (2026-12-14): current 144 modules / 5 911 exports; legacy 5.0.1 28 / 2 283, 4.1.1 75 / 2 400,
+3.0.0 49 / 1 111 (modules identical to the current set's, in either scope, are dropped); 98 package names
+with their versions; 13 names confirmed missing.
 
-| Compiler | Output | `checkRuntimeVersion(…)` |
-|---|---|---|
-| 0.28.0, 0.29.0 | `contract/index.js`, `index.d.ts`, `index.js.map` | `'0.14.0'` |
-| 0.31.1 | the same | `'0.16.0'` |
-| 0.35.0 | the same | `'0.20.0'` |
+**Corpus.** tsc reports errors in all 30 files, as written and renamed (505 errors recorded in
+`expected.json`). As written, 169 distinct non-cascade errors: the checker flags the line of 168 (the miss
+is a use of an un-awaited circuit result, flagged on the call line). Renamed, 169: it flags 159; the misses
+are 7 wallet configuration objects (TS2345, not modelled), that same circuit-result line, and two uses of a
+wallet provider built in a separate `const` (flagged where the literal is). The checker flags 288 lines in
+30 of 30 files (before this pass: 87 lines in 24 files against 4.1.1); 41 of them are lines tsc doesn't
+reach because an earlier error hides them.
 
-None of them writes `index.cjs`, which four of Sonnet's files import.
-
-## Type errors against the network set
-
-Each file was compiled on its own, because the browser files' global declarations leak into each
-other otherwise. The tsconfig:
-
-```json
-{ "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "jsx": "react-jsx",
-  "strict": false, "noImplicitAny": false, "skipLibCheck": true, "esModuleInterop": true,
-  "noEmit": true, "types": ["node"] }
-```
-
-Strictness is off so that only API errors count. The three browser files (`t06.tsx`) were also
-compiled with `"moduleResolution": "bundler"` and the DOM lib, the way Vite resolves them; see the
-connector section for why.
-
-Results:
-- **NodeNext:** 123 errors in 27 of 30 files. Only `haiku/t10.ts`, `sonnet/t10.ts` and `opus/t09.ts`
-  compile.
-- **Bundler, browser files only:** 15 errors. Three of them NodeNext doesn't show.
-
-Not every error is an SDK mistake. Of the 126 distinct errors:
-- **43 are cascades on `unknown`.** Once `@midnight-ntwrk/wallet` or another package fails to
-  resolve, every property access on its values errors.
-- **6 are the ESM extension rule** (TS2834, TS2835) on the models' own relative imports.
-- **5 are imports of helper files the models assumed existed:** `./providers.js`, `./types.js`
-  and similar.
-- **2 are TS2769 overload cascades.**
-
-That leaves 70 SDK errors. Each one is a name, package, version or call shape that the network
-set doesn't have:
-
-| Mistake | tsc | Files (Haiku / Sonnet / Opus) |
-|---|---|---|
-| `@midnight-ntwrk/wallet` and `WalletBuilder` (the pre-SDK wallet) | TS2307 | 4 / – / – |
-| `ledger-v7`, `ledger-v6` | TS2307 | – / 4 / 7 |
-| `contract/index.cjs` | TS2307 | – / 4 / – |
-| `InMemoryTransactionHistoryStorage` from `wallet-sdk-unshielded-wallet` | TS2305 | – / 1 / 6 |
-| `new WalletFacade(…)` | TS2673 | – / – / 6 |
-| `walletBalance` on the DUST state | TS2339 | – / 1 / 1 |
-| `ImpureCircuitId` | TS2305 | – / – / 4 |
-| `FinalizedTransaction`, `UnprovenTransaction` from `midnight-js-types` | TS2459, TS2724 | – / – / 4 |
-| `ContractAddress` from `midnight-js-types` | TS2724 | – / – / 2 |
-| `MidnightProviders` from `midnight-js-contracts` | TS2459 | 1 / – / – |
-| `createProviders` (invented) | TS2724 | 1 / – / – |
-| `constructorContext`, `sampleCoinPublicKey` from `compact-runtime` | TS2724 | – / 1 / – |
-| `currentQueryContext.state.data` | TS2339 | 1 / – / – |
-| `DAppConnectorAPI`, `DAppConnectorWalletAPI`, `.enable()` | TS2305, TS2339 (bundler) | 1 / – / – |
-| Own `Window.midnight` declaration with another type | TS2717 (bundler) | 1 / 1 / – |
-| `ProofProvider<…>` | TS2315 | – / – / 2 |
-| `async getCoinPublicKey()` | TS2322 | 1 / – / – |
-| `levelPrivateStateProvider` with `walletProvider`, or without its two required fields | TS2353, TS2345 | 1 / 2 / 5 |
-| Wallet configuration objects missing fields | TS2345 | – / – / 1 |
-
-The same mistakes repeat across tasks. Opus, for example, wrote `new WalletFacade(…)` with
-history storage from the wrong package in all six of its wallet files.
-
-### dapp-connector-api 4.0.1 under NodeNext
-
-`dist/index.d.ts` re-exports `./api`, `./errors` and `./globals` without file extensions, and the
-package is `"type": "module"`. TypeScript's NodeNext resolution doesn't load extensionless
-relative paths there. `--traceResolution` shows `Module name './api' was not resolved.` and the
-same for `./globals`. The effect, on this test file:
-
-```ts
-import type { ConnectedAPI, InitialAPI } from '@midnight-ntwrk/dapp-connector-api';
-export const c: ConnectedAPI = 42;
-export const i: InitialAPI = 'not a wallet';
-export const n: number = (null as unknown as ConnectedAPI).noSuchMethod();
-```
-
-| Resolution | `skipLibCheck` | tsc |
-|---|---|---|
-| NodeNext | true | no errors: every connector type is `any` |
-| NodeNext | false | three TS2834 errors inside the package's `index.d.ts` |
-| bundler | true or false | the three expected errors (TS2322, TS2322, TS2339) |
-
-`window.midnight` is also undeclared under NodeNext (TS2339). The corpus's NodeNext pass therefore
-didn't check the browser files' wallet calls. Its bundler pass did, and it found Haiku's
-`.enable()` and the two conflicting `Window` declarations. 3.0.0 has the same extensionless
-re-exports. That's why the index lists no exports for it, and the checker's renames table covers
-its names instead.
-
-**Upstream status.** The fix is
-[midnight-dapp-connector-api#61](https://github.com/midnightntwrk/midnight-dapp-connector-api/pull/61),
-merged 2026-08-05 as commit `3bed777`. As of 2026-10-11 no stable release has it: 4.0.1 and
-4.1.0-beta.1 (tagged 2026-07-02) are older, and npm's `latest` is still 4.0.1. The test file
-above was re-run on a clean install, with only the connector and TypeScript, under NodeNext with
-`skipLibCheck`:
-
-| dapp-connector-api | TypeScript 5.6.3 | TypeScript 7.0.2 |
-|---|---|---|
-| 4.0.1 | 1 error (`window.midnight`); the three wrong lines compile | the same |
-| `4.1.0-canary.20260819082604-3b622cb` | the three expected errors; `window.midnight` typed | the same |
-
-The two builds differ in `dist/index.d.ts`, where 4.0.1 has `from './api'` and the canary
-`from './api.js'`. The checker uses that as its test: when the connector is installed next to a
-NodeNext tsconfig, it reads that file and reports nothing if the imports carry `.js`.
-
-## Checking the fixes
-
-`cases/right-forms.ts` holds the form the checker recommends for each mistake: imports from
-where the names live now, `WalletFacade.init` with wallet factories,
-`InMemoryTransactionHistoryStorage(WalletEntrySchema, mergeWalletEntries)`,
-`state.dust.balance(new Date())`, the two `levelPrivateStateProvider` fields, synchronous key
-getters, a non-generic `ProofProvider`, `InitialAPI.connect('preprod')`, and a contract test with
-`createConstructorContext` and `createCircuitContext`.
-
-- **tsc, bundler resolution:** 0 errors.
-- **tsc, NodeNext:** one error, the `window.midnight` TS2339 above.
-- **Run with tsx:** the contract-test part increments twice and reads the ledger from the
-  `ChargedState`, printing `round after 1: 1n | after 2: 2n`.
-
-Other facts the checker's messages rely on, each checked directly:
-
-- **`new InMemoryTransactionHistoryStorage()`** with no arguments fails with `TS2554: Expected 1-2
-  arguments, but got 0.`
-- **`ChargedState`** in `onchain-runtime-v3` 3.0.0 has `state` and `toString`, and no `data`.
-- **`UnprovenTransaction`:** `midnight-js-types` 0.2.5, 1.0.0 and 2.1.0 re-export it from
-  `@midnight-ntwrk/ledger`. 3.2.0 and 4.1.1 only import it.
-- **`DAppConnectorAPI` and `DAppConnectorWalletAPI`** (with `enable()`) are in `dapp-connector-api`
-  1.2.3, 2.0.0 and 3.0.0. Their `window.midnight` is `{ [key: string]: DAppConnectorAPI }`.
-  4.0.1 has `InitialAPI` and `ConnectedAPI` (`getShieldedAddresses()` and the rest).
-- **`WalletProvider.getCoinPublicKey()` and `getEncryptionPublicKey()`** return plain values in
-  midnight-js 3.0.0 and 4.1.1.
-- **`engines`:** none of `midnight-js-contracts`, `midnight-js-types`, `wallet-sdk`,
-  `wallet-sdk-facade`, `compact-runtime`, `ledger-v8` or `dapp-connector-api` declares it.
-- **`@openzeppelin/compact-simulator`:** 0.3.1 depends on `compact-runtime` 0.16.0, and 0.4.1 on
-  0.19.0. `@openzeppelin-compact/contracts-simulator` is a 404.
-- **npm and the `latest` tag:**
-  - `@midnight-ntwrk/wallet-sdk`'s `latest` tag is 1.1.0 although 1.2.0 is published
-    ([midnight-wallet#791](https://github.com/midnightntwrk/midnight-wallet/issues/791)).
-    `"^1.0.0"` therefore installs 1.1.0 (checked with `npm install --package-lock-only`).
-  - The same lag holds for `wallet-sdk-hd` (`latest` 3.0.2, the set has 3.0.3) and
-    `wallet-sdk-facade` (`latest` 4.0.1, the set has 4.1.0).
-  - The `@midnightntwrk` scope's `latest` is current, but only the wallet SDK packages and a
-    few others are published there.
-- **Names that 404 in both scopes** (checked 2026-10-11): `compact`, `compact-compiler`,
-  `compactc`, `zkir`, `midnight-sdk`, `midnight-js-wallet`.
-  - `@midnightntwrk/midnight-js` is also a 404. `@midnight-ntwrk/midnight-js` is a real barrel
-    package (4.0.3 to 4.1.1).
-  - There is no `@midnight` scope.
-
-## The checker
-
-**The index.** `sdk-index.json` is built by `gen-sdk-index.mjs` from two installs:
-- **current:** the network set;
-- **legacy:** midnight-js 3.0.0, `compact-runtime` 0.9.0, `dapp-connector-api` 3.0.0,
-  `wallet-sdk-*` 1.0.0, `ledger-v7` 7.0.3 and `wallet` 4.0.0, which brought `compact-js` 2.4.0
-  and `onchain-runtime-v2` 2.0.1.
-
-The 2026-10-11 index holds:
-- 111 modules with 2 773 exports in the current set;
-- 64 modules with 1 177 exports in the legacy set;
-- the published versions and `latest` tag of 83 package names;
-- 13 names confirmed missing.
-
-**Coverage on the corpus.** Of the 70 SDK errors, the checker flags the line of 68. The two misses
-are Opus t08's wallet configuration objects (TS2345). They need the configuration types, which
-the checker doesn't model; tsc reports them.
-
-The checker also flags 16 lines where tsc reports nothing, because an earlier error hides the
-problem:
-- 4 × `WalletBuilder.build…`, after the old wallet package failed to resolve;
-- 7 × `new InMemoryTransactionHistoryStorage()` with no arguments, after the import failed;
-- 5 × `levelPrivateStateProvider` without `accountId` or `privateStoragePasswordProvider`.
-
-Each one is a real error once the earlier one is fixed. The TS2554 above confirms the history
-storage case.
-
-**False positives.** The checker was run on maintained code that targets the network set:
+**False positives** (must be 0):
 
 | Code | Files read | Findings |
 |---|---|---|
-| `midnight-examples` `95d4f50` (2026-10-09), `examples/` | 442 | 0 |
-| the same, `templates/` | 67 | 0 |
-| the same, `packages/` | 30 | 0 |
-| `example-bboard` `f9df09a` (2026-10-09) | 59 | 0 |
-| `midnight-local-dev` `902561d` | 16 | 0 |
-| `example-counter` `273f083` (2026-08-14) | 29 | 7 |
+| `midnight-examples` `9c11360` (2026-12-13), `examples/` | 528 | 0 |
+| the same, `packages/` and root files | 162 + 21 | 0 |
+| mnkit `hello-world` and `my-app` (whole project, not node_modules) | 15 + 15 | 0 |
+| `cases/right-forms.ts` | 1 | 0 |
 
-The 7 example-counter findings are all real. Five are drift from the network set:
-`compact-runtime` 0.15.0, and wallet-sdk sub-packages at `^2.0.0` and `^3.0.0`, which install
-2.1.0 and 3.0.0. The other two are `InMemoryTransactionHistoryStorage` from
-`wallet-sdk-unshielded-wallet` and its no-argument constructor. The repo's `wallet-sdk-shielded`
-2.1.0 is the version in
-[midnight-wallet#648](https://github.com/midnightntwrk/midnight-wallet/issues/648).
+`experimental/q2-ledger9` in the same repo pins midnight-js 5.0.1 and gets 16 real findings. The previous
+checker gave 692 findings on `examples/` and 38 on each mnkit project. To get to 0 the checker now skips
+compiler output (`import * as __compactRuntime`), imports inside strings, array methods on lists named
+`circuits`, and object keys named `currentQueryContext`.
 
-Two things had to be fixed in the checker to get this clean:
-- **Workspace packages.** Names like `@midnight-ntwrk/example-fast-sync` are workspace members,
-  not npm packages. The checker now reads `workspaces` and skips them.
-- **Patch-level drift.** A range that installs `wallet-sdk-hd` 3.0.2 instead of 3.0.3 isn't
-  reported; only major or minor drift is.
-
-**`--explain`.** `cases/explain.json` holds 33 real error texts. Each comes from the corpus runs or
-is quoted in the issue it names, and each has the substring the explanation must contain. One is
-a Compact compiler error, which the checker must decline with exit 2.
+**`--explain`.** `cases/explain.json` holds 64 real error texts; one Compact compiler error must be
+declined with exit 2.
 
 ## Re-running
 
-`node test-check-sdk.mjs` takes about 10 s with no install. It checks four things:
-- the flagged lines for each corpus file against `cases/expected.json`;
-- no findings on `right-forms.ts`;
-- the 33 explain cases;
-- the connector tsconfig check in three setups, built from the two `index.d.ts` forms above:
-  4.0.1 installed (reported), the fixed canary installed (silent), and nothing installed
-  (reported, with the status note).
+`node test-check-sdk.mjs` (about 15 s, no install): corpus lines, right-forms, the 64 explain cases, and
+four connector setups (4.0.1 installed or pinned: reported; 4.1.0 installed or pinned: silent).
 
-`node test-check-sdk.mjs --tsc <dir>` also re-checks the ground truth. `<dir>` must have the
-network set, `typescript` 5.6.3 and `@types/node` installed. The run takes about 2 minutes:
-- it compiles the contract with 0.31.1;
-- it runs tsc on every corpus file (NodeNext, and bundler for the browser files) and compares the
-  138 errors with the recording;
-- it typechecks `right-forms.ts` under bundler resolution.
+`node test-check-sdk.mjs --tsc <dir>`: `<dir>` has the set above, `typescript` 5.9.3, `@types/node`, and
+the corpus's other imports (`react@18`, `react-dom@18`, their `@types`, `vitest`, `ws`, `@types/ws`,
+`rxjs`). It compiles the contract with 0.37.0, runs tsc on every corpus file as written and renamed
+(NodeNext; bundler too for the `.tsx` files), compares with `expected.json`, and typechecks right-forms.ts
+with `--strict`.
 
-When the network set moves, the order is:
-1. Install the new set.
-2. Re-run `gen-sdk-index.mjs`.
-3. Run the test with `--tsc` against the new install.
-4. Update the messages that name versions.
-5. Re-record `expected.json` only for changes you have read.
+When the set moves: install it, re-run `gen-sdk-index.mjs --current <dir> --legacy <dir> …` (newest legacy
+first), run the test with `--tsc`, update the messages that name versions, and re-record `expected.json`
+only for changes you have read.
 
-**Not tested:**
-- pnpm and Yarn PnP layouts;
-- Windows;
-- plain JavaScript projects (the checker reads them, but the corpus is TypeScript);
-- tsconfig `extends` chains (the checker doesn't follow them);
-- code from other assistants, or from models with documentation or MCP tools available. The
-  corpus is three models recalling from memory, the worst case.
+**Not tested:** pnpm and Yarn PnP layouts; Windows; tsconfig `extends`; code from assistants with docs or
+MCP tools (the corpus is three models recalling from memory, the worst case).

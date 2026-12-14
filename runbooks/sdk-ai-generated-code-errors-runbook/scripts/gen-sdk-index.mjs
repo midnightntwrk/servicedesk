@@ -3,16 +3,26 @@
  * gen-sdk-index.mjs: build sdk-index.json, the data check-sdk.mjs reads.
  *
  * It lists every export (values and types) of every @midnight-ntwrk / @midnightntwrk package
- * installed in two projects, using the TypeScript compiler API:
+ * installed in one current project and one or more legacy projects, using the TypeScript compiler API:
  *
- *   --current <dir>  a project with the network set installed (midnight-js, wallet SDK, compact-runtime,
- *                    dapp-connector-api, testkit-js … at the support-matrix versions) and `typescript`
- *   --legacy <dir>   a project with the older generation installed (midnight-js 3.x, compact-runtime 0.9,
- *                    dapp-connector-api 3.0, wallet-sdk 1.0.x, ledger-v7, @midnight-ntwrk/wallet) and `typescript`
+ *   --current <dir>  a project with the network set installed and `typescript`. As of 2026-12-14
+ *                    (support matrix, same on Mainnet, Preview and Preprod): every
+ *                    `@midnightntwrk/midnight-js-*` package and the `@midnightntwrk/midnight-js` barrel at
+ *                    6.0.0, `@midnightntwrk/testkit-js` 6.0.0, `@midnightntwrk/wallet-sdk` 2.0.1,
+ *                    `@midnightntwrk/dapp-connector-api` 4.1.0, `@midnight-ntwrk/compact-runtime` 0.22.0,
+ *                    `@midnightntwrk/compact-js` 6.1.0, `@midnightntwrk/platform-js` 4.0.0,
+ *                    `@midnightntwrk/onchain-runtime-v4` 4.0.2, `@midnightntwrk/ledger-v9` 1.0.2.
+ *   --legacy <dir>   a project with an older generation installed and `typescript`. Repeat it, newest
+ *                    first. The index is built from three: midnight-js 5.0.1 (the last `@midnight-ntwrk`
+ *                    release: wallet-sdk 2.0.0, compact-runtime 0.21.0, testkit-js 5.0.1), midnight-js 4.1.1
+ *                    (wallet-sdk 1.2.0, compact-runtime 0.16.0, dapp-connector-api 4.0.1, testkit-js 4.1.1)
+ *                    and midnight-js 3.0.0 (compact-runtime 0.9.0, dapp-connector-api 3.0.0,
+ *                    wallet-sdk-* 1.0.0, ledger-v7 7.0.3, @midnight-ntwrk/wallet 4.0.0).
  *
  * and fetches every published version of each package name in both scopes from the npm registry.
+ * check-sdk.mjs treats a name found in any legacy set as moved or renamed, not invented.
  *
- * Usage: node gen-sdk-index.mjs --current <dir> --legacy <dir> [--out sdk-index.json]
+ * Usage: node gen-sdk-index.mjs --current <dir> --legacy <dir> [--legacy <dir> …] [--out sdk-index.json]
  * Needs Node >= 20 and network access to registry.npmjs.org. Writes only --out.
  */
 import fs from 'node:fs';
@@ -20,11 +30,15 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const args = Object.fromEntries(
-  process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
-);
-if (!args.current || !args.legacy) {
-  console.error('usage: node gen-sdk-index.mjs --current <dir> --legacy <dir> [--out sdk-index.json]');
+const args = { legacy: [] };
+for (let i = 2; i < process.argv.length; i += 2) {
+  const [k, v] = [process.argv[i], process.argv[i + 1]];
+  if (k === '--legacy' && v) args.legacy.push(v);
+  else if ((k === '--current' || k === '--out') && v) args[k.slice(2)] = v;
+  else args.bad = true;
+}
+if (args.bad || !args.current || !args.legacy.length) {
+  console.error('usage: node gen-sdk-index.mjs --current <dir> --legacy <dir> [--legacy <dir> …] [--out sdk-index.json]');
   process.exit(1);
 }
 const outFile = args.out ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'sdk-index.json');
@@ -82,8 +96,8 @@ function exportsOf(projectDir) {
 
 // Package names AI tools use that the installs don't contain: older generations, which exist on npm,
 // and names that were never published. Both are checked against the registry at generation time.
-const EXTRA_NAMES = ['wallet', 'wallet-api', 'ledger', 'ledger-v6', 'ledger-v7', 'ledger-v9', 'zswap', 'onchain-runtime', 'onchain-runtime-v1', 'onchain-runtime-v2', 'onchain-runtime-v4', 'midnight-js-testing', 'compact-js-command'];
-const NEVER_PUBLISHED_CANDIDATES = ['compact-compiler', 'compactc', 'compact', 'zkir', 'midnight-js', 'midnight-sdk', 'midnight-js-wallet'];
+const EXTRA_NAMES = ['wallet', 'wallet-api', 'ledger', 'ledger-v6', 'ledger-v7', 'ledger-v8', 'ledger-v9', 'midnight-js-network-id', 'zswap', 'onchain-runtime', 'onchain-runtime-v1', 'onchain-runtime-v2', 'onchain-runtime-v3', 'onchain-runtime-v4', 'midnight-js-testing', 'compact-js-command', 'mnkit-wallet', 'mnkit-sim', 'mnkit-coins'];
+const NEVER_PUBLISHED_CANDIDATES = ['compact-compiler', 'compactc', 'compact', 'zkir', 'midnight-js', 'midnight-sdk', 'midnight-js-wallet', 'midnight-js-network-id'];
 
 async function searchScope(scope) {
   const names = new Set();
@@ -121,11 +135,21 @@ async function registry(names) {
 }
 
 const current = exportsOf(args.current);
-const legacy = exportsOf(args.legacy);
+// Each legacy set is labelled by its midnight-js version (either scope), else by its compact-runtime.
+const legacy = args.legacy.map((dir) => {
+  const set = exportsOf(dir);
+  const v = (n) => set.versions[`@midnight-ntwrk/${n}`] ?? set.versions[`@midnightntwrk/${n}`];
+  const name = v('midnight-js-contracts') ? `midnight-js ${v('midnight-js-contracts')}` : `compact-runtime ${v('compact-runtime')}`;
+  // A module the current set has, under either scope, with the same exports adds nothing.
+  const twin = (spec) => (spec.startsWith('@midnight-ntwrk/') ? spec.replace('@midnight-ntwrk/', '@midnightntwrk/') : spec.replace('@midnightntwrk/', '@midnight-ntwrk/'));
+  const same = (spec) => [spec, twin(spec)].some((s) => current.modules[s]?.join() === set.modules[spec].join());
+  const modules = Object.fromEntries(Object.entries(set.modules).filter(([spec]) => !same(spec)));
+  return { name, versions: set.versions, modules };
+});
 // Every package name either project has, plus the same short name in the other scope.
 const searched = [...(await searchScope('midnight-ntwrk')), ...(await searchScope('midnightntwrk'))];
 const short = new Set(
-  [...Object.keys(current.versions), ...Object.keys(legacy.versions), ...searched].map((n) => n.split('/')[1]).concat(EXTRA_NAMES, NEVER_PUBLISHED_CANDIDATES),
+  [...Object.keys(current.versions), ...legacy.flatMap((l) => Object.keys(l.versions)), ...searched].map((n) => n.split('/')[1]).concat(EXTRA_NAMES, NEVER_PUBLISHED_CANDIDATES),
 );
 const names = [...short].flatMap((s) => SCOPES.map((sc) => `${sc}/${s}`)).sort();
 const packages = await registry(names);
@@ -136,7 +160,7 @@ const index = {
   generated: new Date().toISOString().slice(0, 10),
   typescript: current.typescript,
   current: { versions: current.versions, modules: current.modules },
-  legacy: { versions: legacy.versions, modules: legacy.modules },
+  legacy, // newest first
   packages,
   missing,
 };
@@ -144,5 +168,6 @@ fs.writeFileSync(outFile, JSON.stringify(index) + '\n');
 const count = (m) => Object.values(m).reduce((a, v) => a + v.length, 0);
 console.log(
   `${outFile}: current ${Object.keys(current.modules).length} modules / ${count(current.modules)} exports, ` +
-    `legacy ${Object.keys(legacy.modules).length} / ${count(legacy.modules)}, ${Object.keys(packages).length} packages on npm, ${missing.length} names confirmed missing`,
+    `legacy ${legacy.map((l) => `${l.name}: ${Object.keys(l.modules).length} / ${count(l.modules)}`).join(', ')}, ` +
+    `${Object.keys(packages).length} packages on npm, ${missing.length} names confirmed missing`,
 );

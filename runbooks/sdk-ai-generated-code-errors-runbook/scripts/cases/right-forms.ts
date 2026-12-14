@@ -1,20 +1,44 @@
-// The form check-sdk.mjs recommends for each mistake, typechecked against the network set
-// (midnight-js 4.1.1, wallet SDK 1.2.0, compact-runtime 0.16.0, dapp-connector-api 4.0.1).
-import type { MidnightProviders, ProofProvider, UnboundTransaction, WalletProvider } from '@midnight-ntwrk/midnight-js-types';
-import type { FinalizedTransaction, UnprovenTransaction, CoinPublicKey, EncPublicKey } from '@midnight-ntwrk/midnight-js-protocol/ledger';
-import { sampleCoinPublicKey } from '@midnight-ntwrk/midnight-js-protocol/ledger';
-import { type ContractAddress, createConstructorContext, createCircuitContext, sampleContractAddress } from '@midnight-ntwrk/compact-runtime';
-import type { Contract } from '@midnight-ntwrk/compact-js';
-import { InMemoryTransactionHistoryStorage, mergeWalletEntries, WalletEntrySchema, WalletFacade, type FacadeState } from '@midnight-ntwrk/wallet-sdk';
-import { levelPrivateStateProvider } from '@midnight-ntwrk/midnight-js-level-private-state-provider';
-import type { InitialAPI, ConnectedAPI } from '@midnight-ntwrk/dapp-connector-api';
-import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
+// The form check-sdk.mjs recommends for each mistake, typechecked (tsc --strict) against the network set
+// (Midnight.js 6.0.0 under @midnightntwrk, wallet SDK 2.0.1, compact-runtime 0.22.0, dapp-connector-api 4.1.0),
+// with cases/contract/counter.compact compiled by Compact 0.37.0 into ./contract/out.
+import {
+  createLedger9MidnightProvider,
+  createLedger9WalletProvider,
+  type ContractStateRead,
+  type Ledger9WalletProvider,
+  type MidnightProvider,
+  type MidnightProviders,
+  type ProofProvider,
+  type PublicDataProvider,
+  type WalletProvider,
+  type ZKConfigProvider,
+} from '@midnightntwrk/midnight-js-types';
+import type { FinalizedTransaction, UnprovenTransaction, TransactionId } from '@midnightntwrk/midnight-js-protocol/v9';
+import { sampleCoinPublicKey } from '@midnightntwrk/midnight-js-protocol/v9';
+import {
+  type ContractAddress,
+  ContractState,
+  createConstructorContext,
+  createCircuitContext,
+  sampleContractAddress,
+} from '@midnight-ntwrk/compact-runtime';
+import type { Contract } from '@midnightntwrk/compact-js';
+import {
+  createKeystore,
+  InMemoryTransactionHistoryStorage,
+  mergeWalletEntries,
+  WalletEntrySchema,
+  WalletFacade,
+  type FacadeState,
+  type ShieldedWallet,
+  type DustWallet,
+} from '@midnightntwrk/wallet-sdk';
+import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
+import type { InitialAPI, ConnectedAPI } from '@midnightntwrk/dapp-connector-api';
 import * as Counter from './contract/out/contract/index.js';
 
-setNetworkId('preprod');
-
-// Moved names: imported from where they live now.
-export type Moved = [MidnightProviders<string>, FinalizedTransaction, UnprovenTransaction, ContractAddress];
+// Moved names: imported from where they live now (ledger 9 types from /v9).
+export type Moved = [MidnightProviders, FinalizedTransaction, UnprovenTransaction, ContractAddress];
 
 // ImpureCircuitId → Contract.ProvableCircuitId
 export type CounterCircuit = Contract.ProvableCircuitId<Counter.Contract<undefined>>;
@@ -22,6 +46,17 @@ export type CounterCircuit = Contract.ProvableCircuitId<Counter.Contract<undefin
 // WalletFacade: static init with wallet factories; history storage takes a schema.
 export const history = new InMemoryTransactionHistoryStorage(WalletEntrySchema, mergeWalletEntries);
 export const makeWallet = (init: Parameters<typeof WalletFacade.init>[0]): Promise<WalletFacade> => WalletFacade.init(init);
+
+// Wallet SDK 2: the keystore takes the key with its signature scheme; balancing takes no keys.
+export const keystore = (secret: Uint8Array, networkId: string) => createKeystore({ kind: 'schnorr', secret }, networkId);
+export const balance = (facade: WalletFacade, tx: Parameters<WalletFacade['balanceUnboundTransaction']>[0], ttl: Date) =>
+  facade.balanceUnboundTransaction(tx, { ttl });
+export const sign = (facade: WalletFacade, recipe: Parameters<WalletFacade['signRecipe']>[0], ks: ReturnType<typeof createKeystore>) =>
+  facade.signRecipe(recipe, (payload) => ks.signDataAsync(payload));
+
+// Wallet SDK 2: the sub-wallets start from a seed (or keys by epoch), not startWithSecretKey(s).
+export const startShielded = (w: ReturnType<typeof ShieldedWallet>, seed: Uint8Array) => w.startWithSeed(seed);
+export const startDust = (w: ReturnType<typeof DustWallet>, seed: Uint8Array) => w.startWithSeed(seed);
 
 // DUST balance: a method on the DUST wallet state, at a point in time.
 export const dustNow = (state: FacadeState): bigint => state.dust.balance(new Date());
@@ -34,15 +69,26 @@ export const privateState = levelPrivateStateProvider({
   accountId: 'the wallet address',
 });
 
-// WalletProvider: synchronous key getters (read the keys first).
-export const walletProvider = (keys: { coin: CoinPublicKey; enc: EncPublicKey }, balance: (tx: UnboundTransaction, ttl?: Date) => Promise<FinalizedTransaction>): WalletProvider => ({
-  getCoinPublicKey: () => keys.coin,
-  getEncryptionPublicKey: () => keys.enc,
-  balanceTx: balance,
-});
+// Wallet and midnight providers: a ledger 9 implementation lifted by the midnight-js-types helpers
+// (synchronous key getters; read the keys first).
+export const walletProvider = (impl: Ledger9WalletProvider): WalletProvider => createLedger9WalletProvider(impl);
+export const midnightProvider = (submit: (tx: Parameters<Parameters<typeof createLedger9MidnightProvider>[0]>[0]) => Promise<TransactionId>): MidnightProvider =>
+  createLedger9MidnightProvider(submit);
+
+// The provider set carries the network ID (setNetworkId is gone) and the transaction TTL.
+export const providers = (
+  parts: Omit<MidnightProviders<CounterCircuit>, 'config' | 'zkConfigProvider'> & { zkConfigProvider: ZKConfigProvider<CounterCircuit> },
+): MidnightProviders<CounterCircuit> => ({ ...parts, config: { networkId: 'preprod', ttlSeconds: 3600 } });
 
 // ProofProvider: not generic.
 export type Proofs = ProofProvider;
+
+// Reading the ledger: the read holds serialized state; decode it with compact-runtime's ContractState.
+export const readRound = async (pdp: PublicDataProvider, address: ContractAddress): Promise<bigint> => {
+  const read: ContractStateRead | null = await pdp.queryContractState(address);
+  if (read === null) throw new Error('no contract at that address');
+  return Counter.ledger(read.contractState.deserialize({ v9: ContractState }).data).round;
+};
 
 // DApp connector 4.x: InitialAPI at window.midnight[walletId], connect() returns ConnectedAPI.
 export const connect = async (walletId: string): Promise<ConnectedAPI> => {
@@ -51,9 +97,19 @@ export const connect = async (walletId: string): Promise<ConnectedAPI> => {
   return initial.connect('preprod');
 };
 
-// Contract test without a network: constructor and circuit contexts, and ledger() on the ChargedState.
-const contract = new Counter.Contract({});
-const { currentContractState } = contract.initialState(createConstructorContext({}, sampleCoinPublicKey()));
-const ctx = createCircuitContext(sampleContractAddress(), sampleCoinPublicKey(), currentContractState.data, {});
-const next = contract.circuits.increment(ctx);
-export const round: bigint = Counter.ledger(next.context.currentQueryContext.state).round;
+// Contract test without a network: the constructor and circuits are async, createCircuitContext takes one
+// options object, and the results sit under context.callContext.
+export const roundAfterIncrement = async (): Promise<bigint> => {
+  const contract = new Counter.Contract({});
+  const coinPublicKey = sampleCoinPublicKey();
+  const { currentContractState, currentPrivateState } = await contract.initialState(createConstructorContext({}, coinPublicKey));
+  const ctx = createCircuitContext({
+    circuitId: 'increment',
+    contractAddress: sampleContractAddress(),
+    coinPublicKeyOrZswapState: coinPublicKey,
+    contractState: currentContractState.data,
+    privateState: currentPrivateState,
+  });
+  const next = await contract.circuits.increment(ctx);
+  return Counter.ledger(next.context.callContext.currentQueryContext.state).round;
+};
