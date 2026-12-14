@@ -53,7 +53,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 2. **`skipLedgerV8DustHistory: true` doesn't help through Blockfrost.** Its binary search for the first ledger 9 DUST event (about 25 lookups, 10 s each, one connection) found nothing in 8 of 8 runs on wallet SDK 2.0.0 and 2.0.1 (**measured**), and the failure is swallowed (at most a `Could not read the dust event at N` line, N being a lookup), so the wallet starts from the beginning. The same search with a fresh socket per lookup takes about 20 s.
 3. **The eventless DUST sync leaves a wallet that can't transact.** Built with `makeEventLessSyncService` on 2.0.0, the dust wallet reported protocol version 0, so the facade stayed `Crossing`: `isSynced` was true, testkit's `syncWallet` never returned, nothing could be built (**measured**). Whether 2.0.1's `dustWalletProbes` fixes it is **not tested**.
 4. **Nothing is kept between runs** unless the app saves each sub-wallet with `serializeState()` and restores it with `restore()`.
-5. **A sync can stop after a network failure.** On 2.0.0, after `ECONNRESET`, DUST stopped for over an hour; a restart from saved state recovered (**measured**). See [servicedesk#251](https://github.com/midnightntwrk/servicedesk/issues/251), [#297](https://github.com/midnightntwrk/servicedesk/issues/297), [midnight-wallet#742](https://github.com/midnightntwrk/midnight-wallet/issues/742) and [#743](https://github.com/midnightntwrk/midnight-wallet/issues/743).
+5. **A sync can stop after a network failure.** On 2.0.0, after `ECONNRESET`, DUST stopped for over an hour; a restart from saved state recovered (**measured**). See [servicedesk#251](https://github.com/midnightntwrk/servicedesk/issues/251), [midnight-wallet#926](https://github.com/midnightntwrk/midnight-wallet/issues/926), [#742](https://github.com/midnightntwrk/midnight-wallet/issues/742) and [#743](https://github.com/midnightntwrk/midnight-wallet/issues/743).
 
 ## Before you start
 
@@ -192,7 +192,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Slow DUST sync on Preprod, still open | `issue:midnightntwrk/servicedesk#319` | `open` |
 | testkit seed logging, still open | `issue:midnightntwrk/servicedesk#320` | `open` |
 | A DUST stream that goes quiet on an open socket, still open | `issue:midnightntwrk/servicedesk#251` | `open` |
-| The wallet's indexer client doesn't retry network failures, still open | `issue:midnightntwrk/servicedesk#297` | `open` |
+| The wallet's indexer client doesn't retry network failures, still open | `issue:midnightntwrk/midnight-wallet#926` | `open` |
 
 ## Reference material
 
