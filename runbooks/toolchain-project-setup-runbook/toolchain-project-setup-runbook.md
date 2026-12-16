@@ -24,7 +24,7 @@ error_strings:
   - "This repository is archived and no longer maintained"
   - "DEPRECATED — migrate to Kapa + Midnight Expert"
 review_when:
-  - "The docs' Getting started gains a scaffolder command (an npx starter that replaces create-mn-app): point Remediation 2 at it"
+  - "The docs' Quickstart stops starting projects with `npx mnkit init` (another scaffolder replaces mnkit): point Remediation 2 at it"
   - "The docs' Hello world or midnight-examples move off npm, or the docs stop recommending WSL on Windows: re-check Remediations 4 and 5"
 ---
 
@@ -102,7 +102,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 
    *Trade-off:* none.
 
-2. **Use the commands of the project you have, or start from a maintained one.** `npm run` (or `yarn run`) in the project folder lists its scripts; a guide's command that isn't there was written for another project. Don't patch an archived repo or a create-mn-app project: the archived repo's README names its replacement. To start over, use the docs' [Hello world](https://docs.midnight.network/getting-started/hello-world) or the [midnight-examples learning path](https://github.com/midnightntwrk/midnight-examples#learning-path), and that README's commands.
+2. **Use the commands of the project you have, or start from a maintained one.** `npm run` (or `yarn run`) in the project folder lists its scripts; a guide's command that isn't there was written for another project. Don't patch an archived repo or a create-mn-app project: the archived repo's README names its replacement. To start over, run `npx mnkit init <name>`, as in the docs' [Quickstart](https://docs.midnight.network/getting-started/quickstart), or use the [midnight-examples learning path](https://github.com/midnightntwrk/midnight-examples#learning-path) and its README's commands.
 
    *Trade-off:* a project on an archived starter moves over by hand.
 
@@ -165,6 +165,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | create-mn-app projects have a setup script, and package.json says create-mn-app made them | `github:midnightntwrk/create-mn-app/templates/hello-world/package.json.template` | `"setup": "npx tsx src/setup.ts"` `created with create-mn-app` |
 | midnight-examples: a learning path, Node through nvm, and a newer npm than Node 22's | `github:midnightntwrk/midnight-examples/README.md` | `## Learning path` `nvm use` `Node 22 bundles npm 10` |
 | The docs' Hello world: Node 22 or later, in an mnkit project that runs on npm | `github:midnightntwrk/midnight-docs/docs/getting-started/hello-world.mdx` | `22 or later` `mnkit` `npm run compile:fast` |
+| The docs' Quickstart starts a project with mnkit | `github:midnightntwrk/midnight-docs/docs/getting-started/quickstart.mdx` | `npx mnkit init` |
 | midnight-examples uses npm, not Yarn | `github:midnightntwrk/midnight-examples/package.json` | `"name": "npm"` |
 | The docs don't support Windows natively and recommend WSL | `github:midnightntwrk/midnight-docs/docs/getting-started/installation.mdx` | `Windows is not supported natively` `development through WSL is recommended` |
 | The docs' Linux fix for global installs | `github:midnightntwrk/midnight-docs/docs/troubleshoot/fix-package-repository-access-failures.mdx` | `## Platform-specific fixes` `npm config set prefix` |
