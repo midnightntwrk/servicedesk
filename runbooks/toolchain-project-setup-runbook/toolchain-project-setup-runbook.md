@@ -4,7 +4,7 @@ when_to_use: "npm or yarn fails before any Midnight code runs: no package.json, 
 audience: "developers support-agents"
 owner: "mn-servicedesk"
 compiled: "2026-10-28"
-last_reviewed: "2026-10-28"
+last_reviewed: "2026-12-16"
 error_strings:
   - "Could not read package.json"
   - "Missing script:"
@@ -25,7 +25,7 @@ error_strings:
   - "DEPRECATED — migrate to Kapa + Midnight Expert"
 review_when:
   - "The docs' Getting started gains a scaffolder command (an npx starter that replaces create-mn-app): point Remediation 2 at it"
-  - "midnight-examples stops using Yarn through Corepack, or the docs stop recommending WSL on Windows: re-check Remediations 4 and 5"
+  - "The docs' Hello world or midnight-examples move off npm, or the docs stop recommending WSL on Windows: re-check Remediations 4 and 5"
 ---
 
 # Runbook: npm, yarn or Node fail while setting up a Midnight project
@@ -122,7 +122,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 
    *Trade-off:* projects under `/mnt/c/` still run, but Microsoft recommends the WSL file system for speed.
 
-5. **Yarn and global installs, without sudo.** Yarn comes from Corepack: run `corepack enable` once, open a new shell, and each project gets the Yarn it pins. Don't `npm install -g yarn` for these projects. A global Yarn 1 first on PATH (the `YARN` line names it) blocks a newer pinned Yarn: `corepack enable` replaces it, or point `--install-directory` at a folder earlier on PATH (**reported**). On EACCES from either, use Node from nvm (Remediation 3), which npm's docs call the best way to avoid these errors. To keep a system Node whose version suits the project instead:
+5. **Yarn and global installs, without sudo.** The docs' Hello world and midnight-examples use npm, not Yarn. An older project that pins Yarn in package.json (`"packageManager": "yarn@…"`) gets it from Corepack: run `corepack enable` once, open a new shell, and each project gets the Yarn it pins. Don't `npm install -g yarn` for these projects. A global Yarn 1 first on PATH (the `YARN` line names it) blocks a newer pinned Yarn: `corepack enable` replaces it, or point `--install-directory` at a folder earlier on PATH (**reported**). On EACCES from either, use Node from nvm (Remediation 3), which npm's docs call the best way to avoid these errors. To keep a system Node whose version suits the project instead:
 
    ```sh
    corepack enable --install-directory ~/.local/bin   # a folder already on your PATH
@@ -164,7 +164,8 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | create-mn-app's README says it is archived | `github:midnightntwrk/create-mn-app/README.md` | `is no longer Midnight's project scaffolder` |
 | create-mn-app projects have a setup script, and package.json says create-mn-app made them | `github:midnightntwrk/create-mn-app/templates/hello-world/package.json.template` | `"setup": "npx tsx src/setup.ts"` `created with create-mn-app` |
 | midnight-examples: a learning path, Node through nvm, and a newer npm than Node 22's | `github:midnightntwrk/midnight-examples/README.md` | `## Learning path` `nvm use` `Node 22 bundles npm 10` |
-| The docs' Hello world: Node and Yarn | `github:midnightntwrk/midnight-docs/docs/getting-started/hello-world.mdx` | `22 or 24` `corepack enable` `the project uses the Yarn version it pins` |
+| The docs' Hello world: Node 22 or later, in an mnkit project that runs on npm | `github:midnightntwrk/midnight-docs/docs/getting-started/hello-world.mdx` | `22 or later` `mnkit` `npm run compile:fast` |
+| midnight-examples uses npm, not Yarn | `github:midnightntwrk/midnight-examples/package.json` | `"name": "npm"` |
 | The docs don't support Windows natively and recommend WSL | `github:midnightntwrk/midnight-docs/docs/getting-started/installation.mdx` | `Windows is not supported natively` `development through WSL is recommended` |
 | The docs' Linux fix for global installs | `github:midnightntwrk/midnight-docs/docs/troubleshoot/fix-package-repository-access-failures.mdx` | `## Platform-specific fixes` `npm config set prefix` |
 | Where corepack enable writes its shims | `npm:corepack/README.md` | `will create shims next` `--install-directory` |
