@@ -160,7 +160,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | The compiler runs zkir-v3 once for all circuits and reports its exit status | `github:LFDT-Minokawa/compact/compiler/passes.ss` | `compile-many` `zkir returned a non-zero exit status` |
 | With no zkir-v3, the compiler skips the keys and exits 0 | `github:LFDT-Minokawa/compact/compiler/passes.ss` | `Warning: ZKIR not found; skipping final circuit compilation.` |
 | Parameters come from srs.midnight.network | `github:midnightntwrk/midnight-docs/docs/guides/local-proving.mdx` | `contacts one outside host, https://srs.midnight.network/` |
-| The networks' toolchain | `github:midnightntwrk/midnight-docs/docs/relnotes/compact.mdx` | `run ledger 9 and use toolchain 0.36.1` |
+| The networks' toolchain | `github:midnightntwrk/midnight-docs/docs/relnotes/compact.mdx` | `run ledger 9 and use toolchain 0.37.0` |
 | #616 is fixed in 0.36.1 | `github:midnightntwrk/midnight-docs/docs/relnotes/compact/toolchain-0.36.1.mdx` | `[Issue #616](https://github.com/LFDT-Minokawa/compact/issues/616)` |
 | A recompile needs new verifier keys on a deployed contract | `github:midnightntwrk/midnight-docs/docs/relnotes/ledger-9.mdx` | `### Recompiling a contract changes its verifier keys` |
 | The networks' proof server | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.mdx` | `\| Proof server                          \| 9.0.2     \|` |
