@@ -30,6 +30,8 @@ issue on behalf of a user vs. MNF/STL accounts triaging and authoring runbooks.
 | [DUST doesn't arrive after registering cNIGHT](cnight-dust-after-registration-runbook/cnight-dust-after-registration-runbook.md) | cNIGHT was registered for DUST in the cNgD DApp and no DUST has arrived, the DApp stays on "Registration Syncing" or says "NO REGISTRATION FOUND", or the DApp, the wallet and the indexer show different DUST figures. A read-only script reads the registration on Cardano and on Midnight and names the state: still inside the wait, removed, duplicated, generating for another DUST address, no cNIGHT on the key, or generating, with a DApp figure that counts only part of the NIGHT. |
 | [npm, yarn or Node fail while setting up a Midnight project](toolchain-project-setup-runbook/toolchain-project-setup-runbook.md) | npm or yarn fails before any Midnight code runs: no package.json, a missing script, Windows paths under WSL, a Node engine warning, EACCES on a global install, or a project made from an archived repo or create-mn-app. |
 | [Proving in the browser with WasmProver fails or never finishes](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) | A browser app proves its own transactions with WasmProver from @midnightntwrk/wallet-sdk-prover-client, and proving fails, often behind the app's own error code such as PROOF_GENERATION_ERROR, or never finishes: the default key host blocks cross-origin reads, the page is not a secure context, the key folder serves the wrong files, the key provider is for the wrong ledger, or the proof worker drops its first message. |
+| [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) | A team wants to add, change or remove a circuit on a deployed contract without redeploying, or the new build fails against the deployed contract (Not registered on the deployed state, Deployed verifier key differs from the local one, already defined, index out of bounds), or the maintenance key stopped working. |
+| [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) | A circuit that calls another contract fails locally, before submission, saying the call could not be bound to an implementation, that re-entrancy or a callee witness is not supported, or that no ZK artifact bundle matches the callee, or a contract that uses a contract type won't compile. |
 
 ## Error-string lookup
 
@@ -47,7 +49,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `TypeError: Invalid URL` at wallet build (placeholder `nodeWS`) | [Blockfrost](indexer-blockfrost-migration-runbook/indexer-blockfrost-migration-runbook.md) |
 | `exceeded block limit in transaction fee computation` | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) |
 | `Transaction would exhaust the block limits` (RPC 1010) | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) |
-| `Not registered on the deployed state` | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) |
+| `Not registered on the deployed state` | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) (and [Upgrade in place](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md)) |
 | `is undefined for contract` | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) |
 | `expected header tag 'midnight:verifier-key[v6]:', got 'midnight:verifier-key[v7]:'` | [Batched deploy](contract-batched-deploy-runbook/contract-batched-deploy-runbook.md) |
 | `1010: Invalid Transaction: Custom error:` | [Node rejects a transaction (1010, Custom error: N)](node-1010-custom-error-runbook/node-1010-custom-error-runbook.md) |
@@ -176,6 +178,24 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `Cannot read properties of undefined (reading 'digest')` while proving in a browser | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `prove action timed out` | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `PROOF_GENERATION_ERROR` from an app's own wrapper around browser proving | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
+| `Deployed verifier key differs from the local one` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) |
+| `is already defined for contract at address` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) |
+| `index out of bounds in idx` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) |
+| `Custom error: 135` on `insertVerifierKey`, `removeVerifierKey` or `replaceAuthority` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) (and [Node rejects a transaction (1010, Custom error: N)](node-1010-custom-error-runbook/node-1010-custom-error-runbook.md)) |
+| `could not be bound to an implementation` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `the module provider has no binding for this address` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `the circuit context carries no module provider` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `the resolved module does not implement the contract type` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `is not among the module's provable circuits` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `in the resolved module but` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `the deployed contract has no operation for this circuit, or its operation carries no verifier key` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `loading the resolved module rejected` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `Contract re-entrancy detected` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `calls to witnesses in non-root contracts are not yet supported` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `No ZK artifact bundle matches the deployed verifier key` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `a contract type cannot declare circuit` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `contract implements failure` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
+| `contract call contract reference might disclose the witness value` | [A cross-contract call fails before it is submitted](contract-cross-contract-call-errors-runbook/contract-cross-contract-call-errors-runbook.md) |
 
 ## Conventions for adding a runbook
 
