@@ -39,7 +39,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 
 If the app's code never calls `WasmProver.create`, this runbook does not apply:
 
-- **The app proves through a proof server, not in the page.** The errors name an HTTP prover or port 6300. See the [proof server proving failures runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md).
+- **The app proves through a proof server, not in the page.** Its `HttpProverClient` raises the same `ClientError: Failed to prove transaction`. See the [proof server proving failures runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/proof-server-proving-failures-runbook/proof-server-proving-failures-runbook.md).
 - **Proving succeeds but the node rejects the transaction.** That is a submission failure, not a proving one. A `1010` error goes to the [1010 runbook](https://github.com/midnightntwrk/servicedesk/blob/main/runbooks/node-1010-custom-error-runbook/node-1010-custom-error-runbook.md).
 - **The page hands proving to a browser wallet such as Lace.** Ask the wallet's support.
 
@@ -47,7 +47,7 @@ If the app's code never calls `WasmProver.create`, this runbook does not apply:
 
 1. **Cross-origin key downloads.** The v9 key provider reads from `srs.midnight.network` unless you pass a `source`. That host sends no `Access-Control-Allow-Origin` header (**measured**), so a page on another origin cannot read the files. It retries a failed transfer four times, so the error took about 18 seconds (**measured**).
 2. **Web Crypto.** Every file is checked against its declared SHA-256 with `crypto.subtle`. Browsers expose it only in a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), such as `https://` or `http://localhost`. A LAN `http://` page got the `digest` error within a second (**measured**).
-3. **Integrity.** A file that does not hash to the declared value is refused. A host that answers a missing path with its HTML page and status 200 fails this check (**measured** with Vite).
+3. **Integrity.** A file that does not hash to the declared value is refused. A missing path answered with the app's HTML page and status 200 fails this check (**measured** with Vite).
 4. **Ledger generation.** Each ledger's circuits have their own key generation, and a node rejects a Dust spend proved with another's. `makeV9KeyMaterialProvider` reads generation 10, the ledger 9 keys. The provider serves the wallet's own zswap and Dust circuits and returns nothing for any other circuit.
 5. **A lost first message ([servicedesk#393](https://github.com/midnightntwrk/servicedesk/issues/393)).** The page downloads the circuit files, starts the worker and posts the request at once; the worker would then ask the page for `bls_midnight_2p<k>`. When the bundler makes the worker's WebAssembly import asynchronous, as Vite with `vite-plugin-wasm` does (**measured**; other bundlers **not tested**), the request arrives before the worker listens and is dropped, so nothing happens until the 10-minute timeout. Node is not affected (**measured**).
 
@@ -97,7 +97,7 @@ If the app's code never calls `WasmProver.create`, this runbook does not apply:
 
    The paths are `<circuit>/10/<name>.prover`, `.verifier` and `.bzkir` for each circuit, and `bls_midnight_2p<k>` for each parameter size. Run the flow once: each missing file shows as a failed request with its path. A one-output shielded transaction needed `zswap/10/output.*` and `bls_midnight_2p14`, about 9 MB (**measured**). A transfer that spends coins and pays DUST needs the spend and Dust spend circuits too (**not tested**). Make sure a missing file returns 404, not your app's HTML page.
 
-   *Trade-off:* you host and update the files. When the installed package moves to a new ledger release, re-copy them, or proving fails the integrity check.
+   *Trade-off:* you host and update the files. Re-copy them when the installed package moves to a new ledger release.
 
 2. **Serve the page from a secure context.** Use `https://`, or `http://localhost` for development. To test from a phone or another device, use a preview deployment on `https://` rather than installing a development certificate on it.
 
@@ -105,7 +105,7 @@ If the app's code never calls `WasmProver.create`, this runbook does not apply:
 
 3. **Use the key provider for the network's ledger.** On a ledger 9 network, create the prover with `makeV9KeyMaterialProvider`, not `makeV8KeyMaterialProvider`.
 
-   *Trade-off:* a prover proves for one ledger version. An app that crosses a ledger upgrade needs a prover per version.
+   *Trade-off:* the key files change with each ledger.
 
 ## Confirm fixed
 
@@ -143,6 +143,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | A failed transfer is retried four times | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/KeyMaterial.js` | `Schedule.recurs(4)` |
 | The transfer error text | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/KeyMaterial.js` | `Could not fetch ${url.href}: ${String(cause)}` |
 | The integrity error text | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/KeyMaterial.js` | `hashes to ${actual}, but the ledger release declares ${expected}` |
+| A proof server client raises the same error | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/HttpProverClient.js` | `new ClientError({ message: 'Failed to prove transaction', cause: error })` |
 | Proving errors are wrapped with a cause | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/WasmProver.js` | `new ClientError({ message: 'Failed to prove transaction', cause: error })` |
 | The 10-minute proving deadline | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/WasmProver.js` | `const MAX_TIME_TO_PROCESS = 10 * 60 * 1000;` |
 | The timeout error text | `npm:@midnightntwrk/wallet-sdk-prover-client/dist/effect/WasmProver.js` | `action timed out` |
