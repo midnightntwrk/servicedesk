@@ -177,6 +177,7 @@ Triage shortcut: search the issue body or logs for these exact strings (a grep i
 | `but the ledger release declares` (`KeyMaterialIntegrityError`) | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `Cannot read properties of undefined (reading 'digest')` while proving in a browser | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `prove action timed out` | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
+| `Failed to construct 'Worker'` while proving in a browser | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `PROOF_GENERATION_ERROR` from an app's own wrapper around browser proving | [Proving in the browser with WasmProver](wallet-browser-wasm-prover-runbook/wallet-browser-wasm-prover-runbook.md) |
 | `Deployed verifier key differs from the local one` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) |
 | `is already defined for contract at address` | [Upgrading a deployed contract in place: new circuits, changed circuits, and the maintenance key](contract-upgrade-in-place-runbook/contract-upgrade-in-place-runbook.md) |
