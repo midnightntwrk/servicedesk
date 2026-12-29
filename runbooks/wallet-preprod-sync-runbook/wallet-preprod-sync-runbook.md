@@ -58,7 +58,7 @@ Each fact is in Key identifiers with its source. A claim marked **measured**, **
 ## Before you start
 
 - **You need** Node 22 or later, a Blockfrost project id for Midnight Preprod in `BLOCKFROST_PROJECT_ID` (the scripts read it and never print it), and the wallet SDK 2.x packages: `npm ls @midnightntwrk/wallet-sdk @midnightntwrk/wallet-sdk-dust-wallet`.
-- **Safety.** Diagnose is read-only and needs no keys; the remediations change only the app's code and files. Saved state lists the wallet's coins: keep it private. testkit-js's `MidnightWalletProvider.build` logs the master seed at INFO ([servicedesk#320](https://github.com/midnightntwrk/servicedesk/issues/320)): remove it before sharing a log.
+- **Safety.** Diagnose is read-only and needs no keys; the remediations change only the app's code and files. Saved state lists the wallet's coins: keep it private. testkit-js before 6.0.0 logs the master seed at INFO ([servicedesk#320](https://github.com/midnightntwrk/servicedesk/issues/320)): remove it before sharing a log.
 
 ## Diagnose
 
@@ -190,7 +190,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | The facade reports a `Crossing` phase | `npm:@midnightntwrk/wallet-sdk-facade/dist/index.d.ts` | `_tag: 'Crossing';` |
 | testkit-js logs the master seed | `npm:@midnight-ntwrk/testkit-js/dist/index.js` | `Your wallet seed is:` |
 | Slow DUST sync on Preprod, still open | `issue:midnightntwrk/servicedesk#319` | `open` |
-| testkit seed logging, still open | `issue:midnightntwrk/servicedesk#320` | `open` |
+| testkit seed logging, fixed | `issue:midnightntwrk/servicedesk#320` | `closed` |
 | A DUST stream that goes quiet on an open socket, still open | `issue:midnightntwrk/servicedesk#251` | `open` |
 | The wallet's indexer client doesn't retry network failures, still open | `issue:midnightntwrk/midnight-wallet#926` | `open` |
 

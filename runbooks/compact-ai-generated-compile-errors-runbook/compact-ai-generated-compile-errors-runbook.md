@@ -23,7 +23,7 @@ error_strings:
 review_when:
   - "The support matrix moves every network to a compiler other than 0.37.0: the checker's NETWORK_COMPILER and LANGUAGE, the pragma advice, and Remediation 8"
   - "A Compact release changes a message in the Symptom table: run `node scripts/test-check-compact.mjs --compile` to see which"
-  - "Compact makes contract implements reject callees that are pure without the keyword or call a witness (servicedesk#298): drop the implements-unprovable warning"
+  - "Compact makes contract implements reject callees that are pure without the keyword or call a witness (the language reference says it doesn't yet): drop the implements-unprovable warning"
 ---
 
 # Runbook: Compact contract won't compile (AI-written or copied code)
@@ -171,7 +171,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | `contract implements` rejects a circuit declared pure | `github:LFDT-Minokawa/compact/compiler/analysis-passes/infer-types.ss` | `it is declared pure, and a circuit declared in a contract type must have a proof` |
 | The signature checks are in the standard library | `github:LFDT-Minokawa/compact/compiler/ledger-9/standard-library.compact` | `export circuit secp256k1EcdsaVerify(` `export circuit ed25519Verify<#n>(` `export circuit jubjubSchnorrVerify<#N>(` |
 | A constructor can't call `kernel.self()` (0.37.0) | `github:LFDT-Minokawa/compact/compiler/ledger-9/midnight-ledger.ss` | `(function read self (allowed-in-constructor #f)` |
-| `contract implements` doesn't catch callees with no proof, still open | `issue:midnightntwrk/servicedesk#298` | `open` |
+| `contract implements` skips the proof check | `github:LFDT-Minokawa/compact/doc/compact-reference.mdx` | `does not check that` |
 | The deserialize crash in 0.35.0 and 0.36.0 is closed | `issue:LFDT-Minokawa/compact#856` | `closed` |
 
 ## Reference material
