@@ -23,7 +23,7 @@ error_strings:
 review_when:
   - "compact-runtime lifts the re-entrancy or the non-root witness limit: those rows become wrong. Re-read the toolchain release notes and rerun a call that hits each."
   - "midnight-js changes how a DApp supplies callee modules or keys (contractModuleProvider, nodeZkConfigRegistry): re-check Remediation 1 and 2."
-  - "servicedesk#298 is fixed: the compiler then rejects the bad callees in Diagnose 4, so move them to the compile-time rows."
+  - "Compact makes `contract implements` check for a proof: the compiler then rejects the bad callees in Diagnose 4, so move them to the compile-time rows."
 ---
 
 # Runbook: A cross-contract call fails before it is submitted
@@ -71,7 +71,7 @@ A deployed contract keeps its verifier keys and state on chain, not its code. To
 2. **The callee's proving keys.** The proof provider must find them, matched by the deployed verifier key.
 3. **A callee the runtime supports.** No re-entrant calls (A calls A, or A calls B calls A), no witness calls in the callee, and no callee circuit without a proof: one that touches no ledger state is pure even without the `pure` keyword (**inferred** from the compiler's rules, **measured** for both).
 
-The compiler's `contract implements` check still accepts the last two (servicedesk#298); they fail only at run time.
+The compiler's `contract implements` check still accepts the last two, a limitation the language reference documents; they fail only at run time (servicedesk#298).
 
 ## Before you start
 
@@ -169,7 +169,7 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | The compiler refuses a pure circuit in a contract type | `github:LFDT-Minokawa/compact/compiler/lparser-to-lsrc.ss` | `a contract type cannot declare circuit ~a pure` |
 | The compiler refuses an implementing circuit declared pure | `github:LFDT-Minokawa/compact/compiler/analysis-passes/infer-types.ss` | `contract implements failure` `a circuit declared in a contract type must have a proof` |
 | The compiler asks for disclose on a call's reference and arguments | `github:LFDT-Minokawa/compact/compiler/analysis-passes/track-witness-data.ss` | `contract call contract reference` `contract call argument ~d` |
-| The compiler still accepts witness-calling and implicitly pure callees | `issue:midnightntwrk/servicedesk#298` | `open` |
+| `contract implements` skips the proof check | `github:LFDT-Minokawa/compact/doc/compact-reference.mdx` | `does not check that` |
 
 ## Reference material
 
