@@ -56,7 +56,7 @@ What gives it away: the TTL is a few seconds before the "Current block" time, an
 | Node 1.0.300 | parent + 12 s for old blocks ([midnight-node#1932](https://github.com/midnightntwrk/midnight-node/pull/1932)) | pattern A |
 | Indexer from v4.3.800-rc.2 and v4.4.0-rc.6; node from 1.0.400 and 2.1.0-rc.4 | both times for old blocks, block time for new ones ([midnight-indexer#1610](https://github.com/midnightntwrk/midnight-indexer/pull/1610), [#1537](https://github.com/midnightntwrk/midnight-indexer/pull/1537); [midnight-node#2216](https://github.com/midnightntwrk/midnight-node/pull/2216)) | neither |
 
-The ranges come from those pull requests and the release notes; `check-sync-halt.mjs --versions` lists the fixed releases live.
+`check-sync-halt.mjs --versions` lists the fixed releases live.
 
 ## Before you start
 
@@ -91,24 +91,24 @@ The ranges come from those pull requests and the release notes; `check-sync-halt
    - **Exit 2, `Not a known pattern`**: the transaction is invalid at both times, so this isn't the cause. Go to Stop and escalate.
    - **Exit 1**: it could not run. Its message says why.
 
-3. **By hand, if you can't run the script.** Look up the transaction's block on an indexer (`{ transactions(offset: { hash: "<hash>" }) { block { height timestamp protocolVersion } } }`), then its parent's `timestamp`. Block timestamps are milliseconds; the error's are seconds. A TTL must be at or after the check time. A DUST time must be within 3 hours before it (**measured**: `dust_grace_period` 10800 s on all three networks, 2026-10-15). If the transaction is valid at the block's time or at parent + 12 s, and invalid at the time in the error, this runbook applies. Invalid at both means it doesn't.
+3. **By hand, if you can't run the script.** Look up the transaction's block on an indexer (`{ transactions(offset: { hash: "<hash>" }) { block { height timestamp protocolVersion } } }`), then its parent's `timestamp`. Block timestamps are milliseconds; the error's are seconds. A TTL must be at or after the check time. A DUST time must be within 3 hours before it (**measured**: `dust_grace_period` 10800 s on all three networks, 2026-10-15). If the transaction is valid at the block's time or at parent + 12 s, and invalid at the time in the error, this runbook applies.
 
 ## Remediation
 
-1. **Indexer: run the support matrix's indexer release.** Check that `check-sync-halt.mjs --versions` lists it with the fix. What the upgrade takes depends on what you run ([v4.4.101 release notes](https://github.com/midnightntwrk/midnight-indexer/releases/tag/v4.4.101)):
-   - **4.4.0-rc.6:** swap the images.
-   - **4.4.0-rc.5:** swap the images, unless it already indexed a ledger 8 to 9 upgrade; then as below.
-   - **Any 4.3 release, 4.4.0-rc.3 or earlier, or a `main` build:** stop the indexer, wipe the indexer database and the ledger DB together (`indexer-standalone` keeps both in SQLite under `/data`; the separate images use Postgres), and start the new release to re-index from genesis. Run `chain-indexer`, `indexer-api`, `wallet-indexer` and `spo-indexer` at the same tag. If you mount your own `config.yaml`, compare it with the one in the release's tag first.
+1. **Indexer: run the support matrix's indexer release.** Check that `check-sync-halt.mjs --versions` lists it with the fix. What the upgrade takes depends on what you run ([v4.4.200 release notes](https://github.com/midnightntwrk/midnight-indexer/releases/tag/v4.4.200)):
+   - **4.4.101:** swap the images, and plan a window: a one-time backfill runs on first start, for minutes to hours. A `ledger state root mismatch` halt after it means re-index as below.
+   - **4.4.0-rc.6, or rc.5 that hasn't indexed a ledger 8 to 9 upgrade:** swap the images.
+   - **Any 4.3 release, 4.4.0-rc.3 or earlier, or a `main` build:** stop the indexer, wipe the indexer database and the ledger DB together (`indexer-standalone` keeps both in SQLite under `/data`; the separate images use Postgres), and start the new release to re-index from genesis. Run every indexer image at the same tag. Compare any `config.yaml` you mount with the release tag's first.
 
-   *Trade-off:* a re-index takes the indexer's time to reach the tip, and the API serves incomplete data until then. Keep the old database until the new one is at the tip.
+   *Trade-off:* until a re-index reaches the tip, the API serves incomplete data. Keep the old database until the new one is at the tip.
 
-2. **Node: run your network's release from the support matrix:** 2.1.300 on Preprod and Mainnet, 2.1.101 on Preview. Snapshot the data directory first: once the 2.1 release opens it, 1.0.400 can't start on it again. Keep the default `separate` storage layout: a node set to `storage_separation=unified` on a 1.0.400 data directory stops importing blocks ([ledger 9 upgrade page](https://docs.midnight.network/relnotes/ledger-9)).
+2. **Node: run your network's release from the support matrix:** 2.1.300 on Preprod and Mainnet, the 2.2.0-rc.1 pre-release on Preview. Snapshot the data directory first: once the 2.1 release opens it, 1.0.400 can't start on it again. Keep the default `separate` storage layout: a node set to `storage_separation=unified` on a 1.0.400 data directory stops importing blocks ([ledger 9 upgrade page](https://docs.midnight.network/relnotes/ledger-9)).
 
    *Trade-off:* the snapshot needs as much disk as the data directory, and there's no way back to 1.0.400 without it.
 
 3. **If you can't upgrade yet.**
    - **A node:** keep a node that is already past the block, and sync new nodes from it. New blocks are checked at block time, as node 1.0.300 does, so it won't stop this way again.
-   - **An indexer on v4.3.3 or older:** this halt only happens at old blocks, so a database restored from a backup past the block won't meet it again. Whether that version follows your network's current ledger is a separate question: check its release notes.
+   - **An indexer on v4.3.3 or older:** it only stops at old blocks, so a backup restored past the block won't stop again.
    - **An indexer on v4.3.4 to v4.3.800-rc.1, or v4.4.0-rc.2 to rc.5:** no safe workaround. It checks new blocks at the wrong time too, so a backup past the block only delays the next halt. Upgrade.
 
    *Trade-off:* each of these leaves you on a release the networks no longer support.
@@ -147,9 +147,9 @@ Each row names a public source and text it must contain: a repo file (`github:`)
 | Only blocks from runtimes before 1.0.300 get the second time | `github:midnightntwrk/midnight-indexer/chain-indexer/src/domain/ledger_state.rs` | `const FIRST_UNSKEWED_NODE_1_0_SPEC_VERSION: u32 = 1_000_300;` |
 | The indexer fix and the runtime gate are released | `github:midnightntwrk/midnight-indexer/CHANGELOG.md` | `Accept the first regular transaction at either tblock (#1610)` `Gate first-tx tblock bump on the block's runtime (#1537)` |
 | The node checks an old first transaction at parent + 12 s, then retries at its block's own time | `github:midnightntwrk/midnight-node/ledger/src/ledger_8/mod.rs` | `const TBLOCK_CORRECTION_OFFSET_SECS: i128 = 12;` `Err(_) if strict_key.well_formed_tblock != block_context.tblock =>` |
-| Preview's node release (2.1.101) | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "node-2.1.101"` |
+| Preview's node release (2.2.0-rc.1) | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "node-2.2.0-rc.1"` |
 | Preprod and Mainnet need 2.1.300 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"version": "2.1.300"` `A node on 2.1.101 stops at the block that enacted this runtime` |
-| The matrix's indexer release (4.4.101 at the last check), and a Mainnet indexer re-indexes from genesis | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v4.4.101"` `Operators must re-index from genesis` |
+| The matrix's indexer release (4.4.200 at the last check), with no re-index from 4.4.101 | `github:midnightntwrk/midnight-docs/docs/relnotes/support-matrix.json` | `"tag": "v4.4.200"` `No re-index from 4.4.101` |
 | A `unified` node on a 1.0.400 data directory stops importing | `github:midnightntwrk/midnight-docs/docs/relnotes/ledger-9.mdx` | `storage_separation=unified` |
 | The checker's outcomes and the `--versions` flag | `github:midnightntwrk/servicedesk/runbooks/node-indexer-sync-halt-runbook/scripts/check-sync-halt.mjs` | `Known pattern A.` `Known pattern B.` `Not a known pattern` `'--versions'` |
 | The Mainnet 1788980 node halt is still open | `issue:midnightntwrk/midnight-node#2229` | `open` |
